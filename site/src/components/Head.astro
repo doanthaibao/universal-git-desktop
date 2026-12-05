@@ -39,7 +39,7 @@ const {
   ogTitle = title,
   ogDescription = description,
   ogImage = "/og-default.png",
-  ogImageAlt = "GitDesktop social card reading “The whole loop, one window.”, listing local git alongside pull requests, reviews, merges, CI and insights on GitHub, GitLab and Bitbucket",
+  ogImageAlt = "Universal Git Desktop social card reading “The whole loop, one window.”, listing local git alongside pull requests, reviews, merges, CI and insights on GitHub, GitLab and Bitbucket",
   ogType = "website",
   publishedTime,
   modifiedTime,
@@ -91,16 +91,16 @@ const graph: Record<string, unknown>[] = [
   {
     "@type": "Organization",
     "@id": new URL("#organization", homeUrl).href,
-    name: "GitDesktop",
+    name: "Universal Git Desktop",
     url: homeUrl,
     logo: new URL(withBase("/app-icon.svg"), site).href,
     description: canonicalSentence,
-    sameAs: ["https://github.com/theBGuy/GitDesktop"],
+    sameAs: ["https://github.com/doanthaibao/universal-git-desktop"],
   },
   {
     "@type": "WebSite",
     "@id": new URL("#website", homeUrl).href,
-    name: "GitDesktop",
+    name: "Universal Git Desktop",
     url: homeUrl,
     publisher: { "@id": new URL("#organization", homeUrl).href },
   },
@@ -184,7 +184,7 @@ const jsonLd = JSON.stringify({
 <meta property="og:description" content={ogDescription} />
 <meta property="og:type" content={ogType} />
 <meta property="og:url" content={canonicalUrl} />
-<meta property="og:site_name" content="GitDesktop" />
+<meta property="og:site_name" content="Universal Git Desktop" />
 <meta property="og:locale" content="en_US" />
 <meta property="og:image" content={ogImageUrl} />
 <meta property="og:image:width" content="1200" />
@@ -209,6 +209,6 @@ const jsonLd = JSON.stringify({
 <meta name="twitter:image:alt" content={ogImageAlt} />
 
 <link rel="sitemap" type="application/xml" href={sitemapUrl} />
-{feed && <link rel="alternate" type="application/rss+xml" title="GitDesktop blog" href={feedUrl} />}
+{feed && <link rel="alternate" type="application/rss+xml" title="Universal Git Desktop blog" href={feedUrl} />}
 
 <script type="application/ld+json" is:inline set:html={jsonLd} />

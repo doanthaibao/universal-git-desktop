@@ -1,10 +1,10 @@
 # Support
 
-Need help with GitDesktop? Here's where to look.
+Need help with Universal Git Desktop? Here's where to look.
 
-## Using GitDesktop
+## Using Universal Git Desktop
 
-- **Start with the [README](https://github.com/theBGuy/GitDesktop#readme)** — it
+- **Start with the [README](https://github.com/doanthaibao/universal-git-desktop#readme)** — it
   covers requirements (`git`, `gh`, an optional AI provider), setup, and what each
   feature does.
 - **AI setup** (providers, keys, custom instructions, AI-ignore patterns) is
@@ -13,12 +13,12 @@ Need help with GitDesktop? Here's where to look.
 ## Questions & discussion
 
 For "how do I…?", configuration help, or to share an idea before filing it, use
-**[GitHub Discussions](https://github.com/theBGuy/GitDesktop/discussions)**. This
+**[GitHub Discussions](https://github.com/doanthaibao/universal-git-desktop/discussions)**. This
 keeps the issue tracker focused on confirmed bugs and concrete feature requests.
 
 ## Found a bug or have a feature request?
 
-Open an issue with the right [template](https://github.com/theBGuy/GitDesktop/issues/new/choose):
+Open an issue with the right [template](https://github.com/doanthaibao/universal-git-desktop/issues/new/choose):
 
 - **Bug report** — something is broken or behaving unexpectedly.
 - **Feature request** — an idea or improvement.
@@ -27,9 +27,9 @@ Open an issue with the right [template](https://github.com/theBGuy/GitDesktop/is
 
 Please **do not** open a public issue for security vulnerabilities. Follow the
 private reporting process in
-[SECURITY.md](https://github.com/theBGuy/GitDesktop/blob/master/SECURITY.md).
+[SECURITY.md](https://github.com/doanthaibao/universal-git-desktop/blob/master/SECURITY.md).
 
 ## Contributing
 
 Want to fix it yourself? See
-[CONTRIBUTING.md](https://github.com/theBGuy/GitDesktop/blob/master/CONTRIBUTING.md).
+[CONTRIBUTING.md](https://github.com/doanthaibao/universal-git-desktop/blob/master/CONTRIBUTING.md).

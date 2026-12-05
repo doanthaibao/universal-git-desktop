@@ -14,7 +14,7 @@ import { OperationHistoryDialog } from "./OperationHistoryDialog";
 import { StashesDialog } from "./StashesDialog";
 
 /**
- * A calm, inform-only recovery line shown when GitDesktop's operation journal
+ * A calm, inform-only recovery line shown when Universal Git Desktop's operation journal
  * finds that a risky compound op was interrupted (e.g. by a crash or restart).
  * It attributes WHAT was interrupted and WHERE the repo was before it started;
  * it never resets or continues anything — the git-native Continue/Abort live in

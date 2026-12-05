@@ -2,11 +2,11 @@
 title: "Why your cherry-pick is 'now empty' when nothing conflicted"
 description: "Git calls your cherry-pick \"now empty, possibly due to conflict resolution\" when nothing conflicted. Why it stops, and whose name your next commit picks up."
 pubDate: 2026-10-28
-author: theBGuy
+author: Universal Git Desktop
 pillar: git-safety
 tags: ["git", "cherry-pick", "branches"]
 ogImage: "/og/cherry-pick-is-now-empty.png"
-ogImageAlt: "GitDesktop blog card reading “Why Your Cherry-Pick Is Now Empty” — a large mint equals sign beside three git log --cherry-mark rows, where the middle one, “= 45118be Fix EXIF rotation for portrait thumbnails”, is lit and the two marked “+” stay dim, captioned “the = row is the pick that will come up empty”."
+ogImageAlt: "Universal Git Desktop blog card reading “Why Your Cherry-Pick Is Now Empty” — a large mint equals sign beside three git log --cherry-mark rows, where the middle one, “= 45118be Fix EXIF rotation for portrait thumbnails”, is lit and the two marked “+” stay dim, captioned “the = row is the pick that will come up empty”."
 ---
 
 You're backporting a fix. Dana fixed portrait thumbnails coming out
@@ -225,7 +225,7 @@ spelling of `--empty=keep`.
 
 ## Or don't do any of this
 
-[GitDesktop](/features/) takes the `--skip` itself when a cherry-pick from
+[Universal Git Desktop](/features/) takes the `--skip` itself when a cherry-pick from
 **History** comes up empty, and says what happened in one line, such as
 "Nothing to cherry-pick — these changes are already on this branch." In
 the **Cherry-pick to branch** dialog, already-present commits are skipped

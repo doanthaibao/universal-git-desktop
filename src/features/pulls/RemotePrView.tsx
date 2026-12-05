@@ -1818,7 +1818,7 @@ export function RemotePrView({
       // Ordered as `detectStackOffer` refuses: the two fail-closed list guards
       // first, then the row-level fork exclusion.
       case openPrs.some((p) => p.stackUnknown === true):
-        return "Stack suggestions are paused — GitDesktop couldn't read every open pull request's stack state.";
+        return "Stack suggestions are paused — Universal Git Desktop couldn't read every open pull request's stack state.";
       case openPrs.length >= STACK_OFFER_PAGE_LIMIT:
         return "Stack suggestions are paused — too many open pull requests to scan reliably.";
       case forkChild:
@@ -1898,7 +1898,7 @@ export function RemotePrView({
     setStackWriteError(null);
   }
 
-  // Dissolve is offered only for a stack GitDesktop can actually write: a
+  // Dissolve is offered only for a stack Universal Git Desktop can actually write: a
   // GitHub-native one (a GitLab-inferred chain has no stack to dissolve).
   // Permission only enables: a viewer without push keeps the control, held
   // with `writeReason`, like Merge.
@@ -3521,7 +3521,7 @@ export function RemotePrView({
   ]);
 
   // GitHub-only: when every one of the three merge methods is disabled by the repo's
-  // settings or by a GitDesktop branch rule, a menu of all-disabled items is useless
+  // settings or by a Universal Git Desktop branch rule, a menu of all-disabled items is useless
   // — disable the Merge trigger itself with an explanation. `null`/unknown server
   // flags never count as disabled, so a failed settings fetch can't trip it.
   // GitLab/Bitbucket gate their methods elsewhere.

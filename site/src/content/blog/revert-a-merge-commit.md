@@ -2,11 +2,11 @@
 title: "How to revert a merge commit (and re-merge the branch later)"
 description: "git revert refuses a merge commit until -m picks a parent. What the numbers mean, why re-merging the branch brings nothing back, and the Reapply escape."
 pubDate: 2026-10-07
-author: theBGuy
+author: Universal Git Desktop
 pillar: git-safety
 tags: ["git", "merge", "recovery"]
 ogImage: "/og/revert-a-merge-commit.png"
-ogImageAlt: "GitDesktop blog card reading “Revert a Merge Commit. Survive the Re-merge.” — a terminal where git merge feature-notify answers “Already up to date.”, captioned “the reverted merge still counts as merged: ancestry says so”."
+ogImageAlt: "Universal Git Desktop blog card reading “Revert a Merge Commit. Survive the Re-merge.” — a terminal where git merge feature-notify answers “Already up to date.”, captioned “the reverted merge still counts as merged: ancestry says so”."
 ---
 
 The notification feature merged on Friday. By Monday morning it has
@@ -257,7 +257,7 @@ You get the same "Already up to date" you started with.
 ## Or don't do any of this
 
 A revert that conflicts pauses the whole repository, and that pause
-is the part [GitDesktop](/features/) is built to pick up. It reads
+is the part [Universal Git Desktop](/features/) is built to pick up. It reads
 the paused state from the repository itself (the same `REVERT_HEAD`
 and sequencer records `git status` reads), so it does not need to
 have started the operation to manage it. Run your `-m 1` revert in

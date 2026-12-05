@@ -6,7 +6,7 @@
 //! (`{siteHost, projectKey}`) is read server-side from `jira-links.json` via
 //! [`GitDesktopMcp::jira_link`] and is the single source of truth — these tools take NO
 //! `site`/`projectKey` param, so an agent can't point them at an arbitrary Jira site. A
-//! repo with no link returns an actionable "link one in GitDesktop" error. Results wrap
+//! repo with no link returns an actionable "link one in Universal Git Desktop" error. Results wrap
 //! in [`json_result_untrusted`] because Jira summaries, descriptions, and comments are
 //! third-party prose. Credentials are read headlessly from the OS keyring by the shared
 //! [`crate::forge::jira`] cores (never the `#[tauri::command]` wrappers).
@@ -35,7 +35,7 @@ struct JiraIssueKeyArg {
 impl GitDesktopMcp {
     #[tool(
         description = "List issues from the repository's LINKED Jira project. Jira is a per-repo \
-                       linked issue provider (configured in GitDesktop — repo menu → Link Jira \
+                       linked issue provider (configured in Universal Git Desktop — repo menu → Link Jira \
                        project), independent of the repo's git host — so this works on ANY repo \
                        with a Jira link (GitHub, GitLab, or Bitbucket), and errors with a link \
                        hint when the repo has none. It never takes a site or project — the stored \
@@ -64,7 +64,7 @@ impl GitDesktopMcp {
         description = "Get a Jira issue's full details (summary, status, type, priority, assignee, \
                        reporter, labels, description, and comments — bodies converted to markdown) \
                        by key, e.g. \"PROJ-123\", from the repository's LINKED Jira project \
-                       (configured in GitDesktop; errors with a link hint when the repo has none). \
+                       (configured in Universal Git Desktop; errors with a link hint when the repo has none). \
                        When the project uses them, agile fields are included too: story points, \
                        active sprint (name + state), parent (epic), components, and fix versions. \
                        Never takes a site or project — the stored link is the single source of \

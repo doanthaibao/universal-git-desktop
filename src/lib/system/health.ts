@@ -12,7 +12,7 @@ export interface ToolStatus {
   version: string | null;
   /** Login state for tools that have one; `unknown` doubles as "N/A" (git). */
   authed: AuthStatus;
-  /** The backend's standing sentence for a found binary GitDesktop will not run
+  /** The backend's standing sentence for a found binary Universal Git Desktop will not run
    *  (opencode only), else null. Rendered verbatim; only its presence is tested.
    *  Optional: older literals omit it. */
   unsupported?: string | null;
@@ -60,7 +60,7 @@ function atLeast(version: CliVersion, major: number, minor: number): boolean {
   );
 }
 
-/** The oldest version of one CLI that still supports the features GitDesktop
+/** The oldest version of one CLI that still supports the features Universal Git Desktop
  *  drives through it, with the sentence shown when it falls short. */
 interface CliFloor {
   major: number;
@@ -130,7 +130,7 @@ export function recheckSystemHealth(health: { refetch: () => unknown }) {
   }
 }
 
-/** OS/app diagnostics + the status of the CLIs GitDesktop shells out to, for
+/** OS/app diagnostics + the status of the CLIs Universal Git Desktop shells out to, for
  *  the Settings → About screen. Detection runs concurrently in Rust; a fresh
  *  load also invalidates every other query (but a board lens a date-shift chase
  *  holds) when its call settles. */

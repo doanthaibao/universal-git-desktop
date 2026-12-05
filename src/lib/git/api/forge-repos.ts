@@ -95,7 +95,7 @@ export const forgeRepoReadme = (
     defaultBranch,
   });
 
-/** What a provider supports and what GitDesktop has built for it — the gate the
+/** What a provider supports and what Universal Git Desktop has built for it — the gate the
  *  Explore surface reads to show only Fork/Star/README controls that work. */
 export const forgeProviderFeatures = (provider: ForgeProvider) =>
   invoke<ForgeProviderFeatures>("forge_provider_features", { provider });

@@ -359,7 +359,7 @@ export function McpServerDialog({
                   allowedHosts={allowedHosts}
                   onAllowHost={onAllowHost}
                   defaultNote={null}
-                  consequence="the agent CLI connects outside GitDesktop's AI allowlist, so allow it before saving."
+                  consequence="the agent CLI connects outside Universal Git Desktop's AI allowlist, so allow it before saving."
                 />
               )}
             </div>

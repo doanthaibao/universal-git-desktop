@@ -157,7 +157,7 @@ impl GitDesktopMcp {
         let mut branches = crate::git::branches::git_branches(self.repo.clone())
             .await
             .map_err(app_err)?;
-        // Drop GitDesktop agent-session branches (`gd/session/*`) — they're app-internal,
+        // Drop Universal Git Desktop agent-session branches (`gd/session/*`) — they're app-internal,
         // and the write-side tools refuse to touch them (see
         // `write_git::ensure_not_session_branch`). Filtering here keeps them off this
         // read surface too, matching every GUI branch list.

@@ -2075,7 +2075,7 @@ async function deliver(
         id: crypto.randomUUID(),
         body,
         createdAt: new Date().toISOString(),
-        author: "GitDesktop",
+        author: "Universal Git Desktop",
       },
     ],
   }));

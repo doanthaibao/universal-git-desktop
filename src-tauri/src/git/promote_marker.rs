@@ -223,7 +223,7 @@ fn begin_busy() -> AppError {
 /// The refusal an MCP branch tool returns while a promote holds the gate.
 pub(crate) fn promote_in_progress_refusal(branch: &str) -> AppError {
     AppError::Command(format!(
-        "A GitDesktop worktree promote is checking out {branch} in the main workspace — \
+        "A Universal Git Desktop worktree promote is checking out {branch} in the main workspace — \
          retry in a few seconds."
     ))
 }
@@ -545,7 +545,7 @@ mod tests {
             .expect("a live promote refuses the tool");
         assert_eq!(
             err.to_string(),
-            "A GitDesktop worktree promote is checking out feature in the main workspace — \
+            "A Universal Git Desktop worktree promote is checking out feature in the main workspace — \
              retry in a few seconds."
         );
 

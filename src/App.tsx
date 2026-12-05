@@ -130,7 +130,7 @@ function App() {
           })
           .catch(toastError);
     };
-    toast("GitDesktop sends anonymous usage data", {
+    toast("Universal Git Desktop sends anonymous usage data", {
       description:
         "No code, paths, or secrets — and no session recordings unless you opt in. Manage in Settings → General.",
       duration: 10000,

@@ -20,7 +20,7 @@ use serde::Serialize;
 use std::path::PathBuf;
 
 /// State of the `gitdesktop-mcp` command-line launcher, surfaced in Settings →
-/// "Use GitDesktop as an MCP server".
+/// "Use Universal Git Desktop as an MCP server".
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PathLauncherStatus {
@@ -28,7 +28,7 @@ pub struct PathLauncherStatus {
     /// PATH — the registry on Windows / `$PATH` on Unix — not this process's
     /// possibly-stale environment).
     pub on_path: bool,
-    /// GitDesktop installed the launcher itself, so **Remove** can undo it.
+    /// Universal Git Desktop installed the launcher itself, so **Remove** can undo it.
     /// `false` when `gitdesktop` is on PATH by other means (a manual edit, or a
     /// dev build already on PATH) — there is nothing of ours to remove.
     pub managed: bool,
@@ -319,7 +319,7 @@ mod platform {
         let env = open_user_env(KEY_READ | KEY_WRITE)?;
         let (current, vtype) = read_path_value(&env)?;
         // Remove BOTH the new dir and any leftover old install-dir entry — both
-        // are entries GitDesktop added, so both are ours to reverse.
+        // are entries Universal Git Desktop added, so both are ours to reverse.
         let mut next = current.clone();
         let mut changed = false;
         if path_contains(&next, &dir) {
@@ -506,7 +506,7 @@ mod platform {
             }
             Ok(_) => {
                 return Err(AppError::Command(format!(
-                    "{} isn't a symlink GitDesktop created — leaving it alone.",
+                    "{} isn't a symlink Universal Git Desktop created — leaving it alone.",
                     link.display()
                 )));
             }
@@ -548,7 +548,7 @@ use platform::{install_impl, remove_impl, status_impl};
 mod windows_path_tests {
     use super::platform::{norm, path_contains, path_with_dir_added, path_with_dir_removed};
 
-    const DIR: &str = r"C:\Users\me\AppData\Local\GitDesktop";
+    const DIR: &str = r"C:\Users\me\AppData\Local\Universal Git Desktop";
 
     #[test]
     fn norm_is_case_and_trailing_slash_insensitive() {
@@ -624,7 +624,7 @@ mod windows_registry_tests {
         );
 
         // Append our dir at the same type — the actual install mutation.
-        let dir = r"C:\Users\me\AppData\Local\GitDesktop";
+        let dir = r"C:\Users\me\AppData\Local\Universal Git Desktop";
         let next = path_with_dir_added(&val, dir).expect("dir is new");
         write_path_value(&key, &next, vtype).expect("append write");
         let (val2, vtype2) = read_path_value(&key).expect("read appended");

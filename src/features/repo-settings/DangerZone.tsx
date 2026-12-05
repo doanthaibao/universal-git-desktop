@@ -238,7 +238,7 @@ const DANGER_COPY: Record<
   },
   gitlab: {
     rename: {
-      desc: "Renaming changes the name and path; GitDesktop will update your local 'origin' remote automatically.",
+      desc: "Renaming changes the name and path; Universal Git Desktop will update your local 'origin' remote automatically.",
       toast: (name) => `Renamed to ${name} — origin remote updated`,
       invalid:
         "Start with a letter or digit, then use only letters, digits, '.', '-', and '_'",
@@ -256,7 +256,7 @@ const DANGER_COPY: Record<
       desc: "Move this project to another group or user namespace.",
       dialogTitle: "Transfer project",
       dialogDesc:
-        "Transferring moves the project (and its issues, merge requests, and settings) to the new namespace — a group you own or maintain. The project URL changes; GitDesktop will update your local 'origin' remote automatically.",
+        "Transferring moves the project (and its issues, merge requests, and settings) to the new namespace — a group you own or maintain. The project URL changes; Universal Git Desktop will update your local 'origin' remote automatically.",
       toast: "Project transferred — origin remote updated",
       ownerLabel: "New namespace (group path or username)",
       ownerPlaceholder: "group/subgroup or username",
@@ -270,7 +270,7 @@ const DANGER_COPY: Record<
   },
   bitbucket: {
     rename: {
-      desc: "Renaming changes the repository URL; GitDesktop will update your local 'origin' remote automatically.",
+      desc: "Renaming changes the repository URL; Universal Git Desktop will update your local 'origin' remote automatically.",
       toast: (name) => `Renamed to ${name} — origin remote updated`,
       invalid: "Use only letters, digits, '.', '-', and '_'",
     },

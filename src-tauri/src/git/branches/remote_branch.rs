@@ -73,12 +73,12 @@ async fn delete_remote_branch_at_tip(
     validate_branch_name(name)?;
     if !push_reaches_fetch_repository(repo_path, remote).await? {
         return Err(AppError::Command(format!(
-            "{remote} pushes to a different address than it fetches from, so GitDesktop can't check {name} before deleting it. Nothing was deleted."
+            "{remote} pushes to a different address than it fetches from, so Universal Git Desktop can't check {name} before deleting it. Nothing was deleted."
         )));
     }
     if !tracking_ref_is_branch_own(repo_path, remote, name).await? {
         return Err(AppError::Command(format!(
-            "GitDesktop can't confirm from this clone's fetch settings that {remote}/{name} came from {name} on {remote}, so it can't check {name} before deleting it. Nothing was deleted."
+            "Universal Git Desktop can't confirm from this clone's fetch settings that {remote}/{name} came from {name} on {remote}, so it can't check {name} before deleting it. Nothing was deleted."
         )));
     }
     match delete_remote_branch_leased(state, repo_path, remote, name, expected_tip).await {
@@ -2745,7 +2745,7 @@ mod tests {
         /// repository, the fetch repository and the tracking ref as they were, with no
         /// push, network read or ref update run.
         async fn assert_split_push_refused(f: &Fixture, push: &str, row: &str) {
-            const S3: &str = "origin pushes to a different address than it fetches from, so GitDesktop can't check old before deleting it. Nothing was deleted.";
+            const S3: &str = "origin pushes to a different address than it fetches from, so Universal Git Desktop can't check old before deleting it. Nothing was deleted.";
             let fetched = remote_refs(f).await;
             let (result, spawned) = delete_at_logged(f).await;
             assert!(
@@ -2905,7 +2905,7 @@ mod tests {
         /// The fetch-settings refusal for `name` on `origin`.
         fn unconfirmed(name: &str) -> String {
             format!(
-                "GitDesktop can't confirm from this clone's fetch settings that origin/{name} came from {name} on origin, so it can't check {name} before deleting it. Nothing was deleted."
+                "Universal Git Desktop can't confirm from this clone's fetch settings that origin/{name} came from {name} on origin, so it can't check {name} before deleting it. Nothing was deleted."
             )
         }
 

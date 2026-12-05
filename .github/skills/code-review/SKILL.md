@@ -1,11 +1,11 @@
 ---
 name: code-review
-description: Review playbook for GitDesktop pull requests — evidence standards for findings, deliberate repo conventions that are not defects, and repo-specific checks (changelog fragments, docs-sync, accessibility, IPC contracts). Use when reviewing any pull request in this repository.
+description: Review playbook for Universal Git Desktop pull requests — evidence standards for findings, deliberate repo conventions that are not defects, and repo-specific checks (changelog fragments, docs-sync, accessibility, IPC contracts). Use when reviewing any pull request in this repository.
 ---
 
-# GitDesktop pull-request review playbook
+# Universal Git Desktop pull-request review playbook
 
-GitDesktop is a keyboard-first Git desktop client: Tauri 2 (Rust backend in
+Universal Git Desktop is a keyboard-first Git desktop client: Tauri 2 (Rust backend in
 `src-tauri/`) + React 19/TypeScript (`src/`), with an Astro marketing site in
 `site/`. Biome handles lint + format; CI runs the TypeScript build (`tsc -b`),
 `biome ci`, and `cargo test` + `cargo clippy --all-targets -- -D warnings` on

@@ -91,7 +91,8 @@ const INERT_REASON: Record<
   empty: "This link has no address.",
   fragment: "Points to a section of this page.",
   notRepoPath: "Doesn't point to a file in this repository.",
-  repoNoForge: "GitDesktop can't open repository files from this view.",
+  repoNoForge:
+    "Universal Git Desktop can't open repository files from this view.",
 };
 
 /** The off-repo host a `//host/path` addresses, for the external reason. The
@@ -112,7 +113,7 @@ function inertExternalReason(href: string): string {
 function inertReason(variant: InertVariant, href: string): string {
   switch (variant) {
     case "scheme":
-      return `GitDesktop doesn't open ${href.slice(0, href.indexOf(":"))}: links.`;
+      return `Universal Git Desktop doesn't open ${href.slice(0, href.indexOf(":"))}: links.`;
     case "external":
       return inertExternalReason(href);
     default:

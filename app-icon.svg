@@ -1,6 +1,6 @@
 <svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
   <!--
-    GitDesktop app icon — full-bleed "app window" + git branch.
+    Universal Git Desktop app icon — full-bleed "app window" + git branch.
     Mint #4FE0C4 body + ink #0B2E35 title bar/branch. The window fills the
     whole icon (no padding) so the branch curve survives small sizes.
     Source of truth: design/logos/gitdesktop/final/gitdesktop-icon.svg.

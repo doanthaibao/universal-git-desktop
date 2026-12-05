@@ -34,7 +34,7 @@ export function useLastFetchedAt(repo: string): number | undefined {
  * don't poll the network for an app sitting in the background — matching the
  * app's `refetchIntervalInBackground: false` stance), plus a fetch when the
  * window regains focus or a repo opens *and* it's been at least one interval
- * since the last fetch. So returning to GitDesktop, or opening a repo, refreshes
+ * since the last fetch. So returning to Universal Git Desktop, or opening a repo, refreshes
  * right away without burning network while you're away.
  *
  * Every attempt is gated on: enabled + an `origin` remote + `navigator.onLine`

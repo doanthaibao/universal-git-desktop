@@ -57,8 +57,8 @@ function binaryStagePrompt(flags: MarkerFlag[], bulk: boolean) {
   return {
     title: binaryStageTitle(flags, bulk),
     body: one
-      ? `${flags[0].name} looks like a binary file, so GitDesktop can't merge it or check what it holds. Staging it marks the conflict resolved with the file exactly as it is on disk now.`
-      : `${flaggedNames(flags)} look like binary files, so GitDesktop can't merge them or check what they hold. Staging them marks those conflicts resolved with the files exactly as they are on disk now.`,
+      ? `${flags[0].name} looks like a binary file, so Universal Git Desktop can't merge it or check what it holds. Staging it marks the conflict resolved with the file exactly as it is on disk now.`
+      : `${flaggedNames(flags)} look like binary files, so Universal Git Desktop can't merge them or check what they hold. Staging them marks those conflicts resolved with the files exactly as they are on disk now.`,
     confirmLabel: "Stage anyway",
     confirmVariant: "destructive" as const,
   };

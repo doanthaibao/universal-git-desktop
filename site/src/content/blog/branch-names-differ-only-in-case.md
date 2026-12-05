@@ -2,11 +2,11 @@
 title: "Fix git fetch when two branch names differ only in case"
 description: "git fetch fails with \"references that only differ in casing\" or \"cannot lock ref\" on Windows and macOS. What one capital letter did, and two ways out."
 pubDate: 2026-11-25
-author: theBGuy
+author: Universal Git Desktop
 pillar: git-safety
 tags: ["git", "branches", "windows"]
 ogImage: "/og/branch-names-differ-only-in-case.png"
-ogImageAlt: "GitDesktop blog card reading “Branch Names That Differ Only in Case”, above a terminal command, $ git rev-parse origin/feature/offline-maps origin/Feature/offline-maps, answered twice with the same hash, 5d95f9ce9c35c61f38f1a6a10df1ed39b1882062. The lowercase f, the capital F and the first seven characters of each hash are lit. Captioned “two names, one file, one hash”."
+ogImageAlt: "Universal Git Desktop blog card reading “Branch Names That Differ Only in Case”, above a terminal command, $ git rev-parse origin/feature/offline-maps origin/Feature/offline-maps, answered twice with the same hash, 5d95f9ce9c35c61f38f1a6a10df1ed39b1882062. The lowercase f, the capital F and the first seven characters of each hash are lit. Captioned “two names, one file, one hash”."
 ---
 
 You fetch on your Windows laptop and a teammate's new branch comes in. A few
@@ -259,7 +259,7 @@ and run `git fetch --prune` so your own copies catch up.
 
 ## Or don't do any of this
 
-In [GitDesktop](/features/) you switch by picking a branch from the branch
+In [Universal Git Desktop](/features/) you switch by picking a branch from the branch
 list, so the spelling comes from your clone. On a disk that ignores case,
 the app also checks a new name against the branch names your clone stores
 before it creates or renames a branch, checks out a remote branch from

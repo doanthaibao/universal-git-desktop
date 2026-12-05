@@ -250,11 +250,11 @@ const REFUSAL_COPY: {
     advice: UNTICK,
   }),
   mirror: (n) => ({
-    reason: `${n.remote} is a mirror remote, so GitDesktop won't push to it.`,
+    reason: `${n.remote} is a mirror remote, so Universal Git Desktop won't push to it.`,
     advice: UNTICK,
   }),
   pushUrlDiffers: (n) => ({
-    reason: `${n.remote} pushes to a different address than it fetches from, so GitDesktop can't check it first.`,
+    reason: `${n.remote} pushes to a different address than it fetches from, so Universal Git Desktop can't check it first.`,
     advice: UNTICK,
   }),
   caseOnly: (n) => ({
@@ -536,7 +536,7 @@ function PullsBlock({
         <div className="min-w-0 space-y-1 wrap-break-word">
           <p>
             Couldn't check {names.remote} for open pull or merge requests:
-            GitDesktop can't identify the forge at {pulls.host}.
+            Universal Git Desktop can't identify the forge at {pulls.host}.
           </p>
           <p>
             A pull or merge request from {names.old} would lose its source

@@ -102,7 +102,7 @@ export function CloneRepoDialog({
         // GitHub repos); GitLab routes through glab so its token authenticates a
         // private repo that git's credential store doesn't know about. Bitbucket
         // clones over plain git too — a private Bitbucket repo relies on the
-        // user's git credential setup (e.g. Git Credential Manager); GitDesktop
+        // user's git credential setup (e.g. Git Credential Manager); Universal Git Desktop
         // does not inject the Atlassian API token into git.
         const clonedPath =
           tab === "url"

@@ -420,7 +420,7 @@ export const McpServersSection = withForm({
                       ? !server.command.trim()
                       : !server.url.trim();
                   // An http server whose URL host isn't on the AI allowlist: the
-                  // CLI still connects (outside GitDesktop's AI host gate), so
+                  // CLI still connects (outside Universal Git Desktop's AI host gate), so
                   // flag it non-blockingly. Empty URLs are covered by `needs
                   // setup`; stdio/allowlisted/local hosts show nothing.
                   const hostNotAllowed =
@@ -480,7 +480,7 @@ export const McpServersSection = withForm({
                           variant="secondary"
                           className={MCP_CHIP_CLASS}
                           label="host not allowed"
-                          detail="The CLI connects to this host outside GitDesktop's AI host allowlist. Allow the host in AI settings to clear this."
+                          detail="The CLI connects to this host outside Universal Git Desktop's AI host allowlist. Allow the host in AI settings to clear this."
                         />
                       )}
                       {server.description && (

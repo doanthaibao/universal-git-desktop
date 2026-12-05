@@ -47,22 +47,22 @@ pub enum AppError {
     },
     /// A push, Publish or Create PR refused because the branch carries the Keep local
     /// mark; the Display line is what GUI toasts and MCP clients read.
-    #[error("\"{branch}\" is marked Keep local, so GitDesktop won't push or publish it. Turn off Keep local in the branch menu to push it.")]
+    #[error("\"{branch}\" is marked Keep local, so Universal Git Desktop won't push or publish it. Turn off Keep local in the branch menu to push it.")]
     BranchKeptLocal { branch: String },
     /// A push refused before git runs because its remote is a mirror: a bare push there
     /// mirrors every ref and deletes what the clone lacks.
-    #[error("\"{remote}\" is a mirror remote, so GitDesktop won't push to it. Push from a terminal instead.")]
+    #[error("\"{remote}\" is a mirror remote, so Universal Git Desktop won't push to it. Push from a terminal instead.")]
     PushRemoteIsMirror { remote: String },
     /// A push refused because the branch tracks a LOCAL branch (upstream remote `.`): git
     /// would push into this repository. `upstream` is the bare local branch name.
     #[error("Push blocked — {branch} tracks a local branch ({upstream}), not a remote.")]
     PushUpstreamIsLocal { branch: String, upstream: String },
     /// A push or publish refused because the branch itself is an agent-session branch.
-    #[error("\"{branch}\" is in gd/session/, which is reserved for agent sessions, so GitDesktop won't push or publish it.")]
+    #[error("\"{branch}\" is in gd/session/, which is reserved for agent sessions, so Universal Git Desktop won't push or publish it.")]
     BranchIsAgentSession { branch: String },
     /// A push refused because it would land on an agent-session branch of `remote`;
     /// `branch` is the local branch, `dest` the remote branch it resolves to.
-    #[error("\"{branch}\" would push to {remote}/{dest}, which is in gd/session/ — reserved for agent sessions, so GitDesktop won't push to it.")]
+    #[error("\"{branch}\" would push to {remote}/{dest}, which is in gd/session/ — reserved for agent sessions, so Universal Git Desktop won't push to it.")]
     PushDestinationIsAgentSession {
         branch: String,
         remote: String,
@@ -188,7 +188,7 @@ fn push_remote_unusable_message(branch: &str, key: &str, value: &str) -> String 
     if value.is_empty() {
         format!("{key} is set but empty, so \"{branch}\" has no push destination and nothing was pushed. Unset {key}, or set it to the name of one of this repository's remotes.")
     } else {
-        format!("\"{branch}\" is set to push to \"{value}\" ({key}), which GitDesktop can't use as a push remote, so nothing was pushed. Set {key} to the name of one of this repository's remotes, or unset it.")
+        format!("\"{branch}\" is set to push to \"{value}\" ({key}), which Universal Git Desktop can't use as a push remote, so nothing was pushed. Set {key} to the name of one of this repository's remotes, or unset it.")
     }
 }
 
@@ -550,7 +550,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&err).unwrap(),
-            r#"{"kind":"branchKeptLocal","message":"\"feat/x\" is marked Keep local, so GitDesktop won't push or publish it. Turn off Keep local in the branch menu to push it.","branch":"feat/x"}"#
+            r#"{"kind":"branchKeptLocal","message":"\"feat/x\" is marked Keep local, so Universal Git Desktop won't push or publish it. Turn off Keep local in the branch menu to push it.","branch":"feat/x"}"#
         );
     }
 
@@ -562,7 +562,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&err).unwrap(),
-            r#"{"kind":"pushRemoteIsMirror","message":"\"origin\" is a mirror remote, so GitDesktop won't push to it. Push from a terminal instead.","remote":"origin"}"#
+            r#"{"kind":"pushRemoteIsMirror","message":"\"origin\" is a mirror remote, so Universal Git Desktop won't push to it. Push from a terminal instead.","remote":"origin"}"#
         );
     }
 
@@ -591,11 +591,11 @@ mod tests {
         };
         assert_eq!(
             err.to_string(),
-            "\"gd/session/x\" is in gd/session/, which is reserved for agent sessions, so GitDesktop won't push or publish it."
+            "\"gd/session/x\" is in gd/session/, which is reserved for agent sessions, so Universal Git Desktop won't push or publish it."
         );
         assert_eq!(
             serde_json::to_string(&err).unwrap(),
-            r#"{"kind":"branchIsAgentSession","message":"\"gd/session/x\" is in gd/session/, which is reserved for agent sessions, so GitDesktop won't push or publish it.","branch":"gd/session/x"}"#
+            r#"{"kind":"branchIsAgentSession","message":"\"gd/session/x\" is in gd/session/, which is reserved for agent sessions, so Universal Git Desktop won't push or publish it.","branch":"gd/session/x"}"#
         );
     }
 
@@ -609,11 +609,11 @@ mod tests {
         };
         assert_eq!(
             err.to_string(),
-            "\"topic\" would push to origin/gd/session/x, which is in gd/session/ — reserved for agent sessions, so GitDesktop won't push to it."
+            "\"topic\" would push to origin/gd/session/x, which is in gd/session/ — reserved for agent sessions, so Universal Git Desktop won't push to it."
         );
         assert_eq!(
             serde_json::to_string(&err).unwrap(),
-            r#"{"kind":"pushDestinationIsAgentSession","message":"\"topic\" would push to origin/gd/session/x, which is in gd/session/ — reserved for agent sessions, so GitDesktop won't push to it.","branch":"topic","remote":"origin","dest":"gd/session/x"}"#
+            r#"{"kind":"pushDestinationIsAgentSession","message":"\"topic\" would push to origin/gd/session/x, which is in gd/session/ — reserved for agent sessions, so Universal Git Desktop won't push to it.","branch":"topic","remote":"origin","dest":"gd/session/x"}"#
         );
     }
 
@@ -660,7 +660,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&err).unwrap(),
-            r#"{"kind":"pushRemoteUnusable","message":"\"feat\" is set to push to \"nope\" (branch.feat.pushRemote), which GitDesktop can't use as a push remote, so nothing was pushed. Set branch.feat.pushRemote to the name of one of this repository's remotes, or unset it.","branch":"feat","key":"branch.feat.pushRemote","value":"nope"}"#
+            r#"{"kind":"pushRemoteUnusable","message":"\"feat\" is set to push to \"nope\" (branch.feat.pushRemote), which Universal Git Desktop can't use as a push remote, so nothing was pushed. Set branch.feat.pushRemote to the name of one of this repository's remotes, or unset it.","branch":"feat","key":"branch.feat.pushRemote","value":"nope"}"#
         );
         let empty = AppError::PushRemoteUnusable {
             branch: "feat".to_string(),

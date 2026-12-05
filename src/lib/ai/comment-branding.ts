@@ -33,13 +33,14 @@ export interface AiCommentParts {
 }
 
 /**
- * The domain link every GitDesktop-authored comment carries in its footer — the
+ * The domain link every Universal Git Desktop-authored comment carries in its footer — the
  * stable anchor by which the app recognizes its OWN comments on a PR later (both
  * this AI-review footer and the MCP agent footer embed it; their wording differs,
  * so detection keys off this URL, never the phrasing). Keep it a bare string so a
  * simple `body.includes(GD_COMMENT_ANCHOR)` is the whole test.
  */
-export const GD_COMMENT_ANCHOR = "https://gitdesktop.app";
+export const GD_COMMENT_ANCHOR =
+  "https://github.com/doanthaibao/universal-git-desktop";
 
 /** Trigger characters that autolink per provider — mirrors the NUMERIC triggers of
  *  the app's renderer (`src/components/markdown/markdown-refs.ts`), whose `@`
@@ -1283,7 +1284,7 @@ export function formatRefList(refs: string[]): string {
   return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
 }
 
-/** Wraps raw AI review text in the branded GitDesktop AI-comment body. */
+/** Wraps raw AI review text in the branded Universal Git Desktop AI-comment body. */
 export function buildAiCommentBody({
   kind,
   model,
@@ -1314,5 +1315,5 @@ export function buildAiCommentBody({
   } else if (missed) {
     disclosure = `\n\n_This automated run could not neutralize ${missed} — verify before trusting any links it created._`;
   }
-  return `🤖 **GitDesktop AI ${kind}** · \`${model}\`${meta}\n\n---\n\n${body}\n\n---\n\n_Posted by [GitDesktop](${GD_COMMENT_ANCHOR}) — AI output, verify before acting on it._${disclosure}`;
+  return `🤖 **Universal Git Desktop AI ${kind}** · \`${model}\`${meta}\n\n---\n\n${body}\n\n---\n\n_Posted by [Universal Git Desktop](${GD_COMMENT_ANCHOR}) — AI output, verify before acting on it._${disclosure}`;
 }

@@ -1,7 +1,7 @@
 //! Cross-process claim files for automation dispatch.
 //!
 //! Automations (AI PR reviews on pr-open / pr-sync / commit) dispatch in the frontend.
-//! Two GitDesktop instances watching the SAME repository (a main checkout and a linked
+//! Two Universal Git Desktop instances watching the SAME repository (a main checkout and a linked
 //! worktree share a worktree-stable identity) would each decide to run and post the
 //! same PAID review: the pre-existing dedup is per-process only (an in-memory per-PR
 //! fired-head list plus a tauri-store covered set whose cache is per-process, and which

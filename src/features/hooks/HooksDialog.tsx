@@ -72,7 +72,7 @@ const CodeEditor = lazy(() =>
 const DEFAULT_HOOK = "#!/bin/sh\n\n";
 
 const MANAGED_GUARD_LEAD =
-  "This pre-push hook is the terminal push guard GitDesktop installed to stop git push for branches marked Keep local.";
+  "This pre-push hook is the terminal push guard Universal Git Desktop installed to stop git push for branches marked Keep local.";
 
 /** What Save, Disable and Delete ask first on the managed guard. The app's own
  *  push refusal doesn't read the hook, so it holds whatever these write. */
@@ -93,13 +93,13 @@ const MANAGED_CONFIRM: Record<
   },
   disable: {
     title: "Disable the terminal push guard?",
-    body: `${MANAGED_GUARD_LEAD} While it is disabled, git push in a terminal can publish those branches. GitDesktop still refuses to push them itself.`,
+    body: `${MANAGED_GUARD_LEAD} While it is disabled, git push in a terminal can publish those branches. Universal Git Desktop still refuses to push them itself.`,
     confirmLabel: "Disable",
     confirmVariant: "destructive",
   },
   delete: {
     title: "Delete the terminal push guard?",
-    body: `${MANAGED_GUARD_LEAD} Deleting it moves the file to the recycle bin, and git push in a terminal can then publish those branches. GitDesktop still refuses to push them itself, and you can install the guard again from a kept-local branch's menu.`,
+    body: `${MANAGED_GUARD_LEAD} Deleting it moves the file to the recycle bin, and git push in a terminal can then publish those branches. Universal Git Desktop still refuses to push them itself, and you can install the guard again from a kept-local branch's menu.`,
     confirmLabel: "Delete",
     confirmVariant: "destructive",
   },
@@ -778,7 +778,7 @@ export function HooksDialog({
                       <span className="truncate font-mono">{e.name}</span>
                       {e.managed && (
                         <span className="text-[10px] text-muted-foreground">
-                          Managed by GitDesktop
+                          Managed by Universal Git Desktop
                         </span>
                       )}
                     </span>

@@ -275,7 +275,7 @@ function useWindowGeometry(): WindowGeo | null {
 
 /**
  * Settings → About: app/OS info plus the status of every external CLI
- * GitDesktop relies on (installed?, version, path, sign-in), with a download
+ * Universal Git Desktop relies on (installed?, version, path, sign-in), with a download
  * link for any that are missing or too old for a feature that needs them.
  */
 export function AboutSection() {
@@ -299,8 +299,9 @@ export function AboutSection() {
       <div>
         <h2 className="text-sm font-semibold">About</h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          Your environment and the tools GitDesktop depends on. Several features
-          quietly degrade when a CLI is missing, outdated, or signed out.
+          Your environment and the tools Universal Git Desktop depends on.
+          Several features quietly degrade when a CLI is missing, outdated, or
+          signed out.
         </p>
       </div>
 

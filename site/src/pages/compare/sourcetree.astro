@@ -1,5 +1,5 @@
 ---
-// GitDesktop vs Sourcetree — "sourcetree alternative" is high-intent search,
+// Universal Git Desktop vs Sourcetree — "sourcetree alternative" is high-intent search,
 // and Sourcetree ships Windows+macOS only, so every Linux searcher is
 // winnable. Windows and Mac Sourcetree are SEPARATE apps on separate release
 // lines; rows say which platform a fact applies to when they differ.
@@ -16,7 +16,7 @@ import SiteLayout from "../../layouts/SiteLayout.astro";
 import { type Group, verifiedOn } from "../../lib/compare";
 
 const base = import.meta.env.BASE_URL;
-const repo = "https://github.com/theBGuy/GitDesktop";
+const repo = "https://github.com/doanthaibao/universal-git-desktop";
 const download = `${base}download/`;
 
 const VERIFIED_ON = verifiedOn.sourcetree;
@@ -262,16 +262,16 @@ const groups: Group[] = [
 
 const faqs = [
   {
-    q: "Is GitDesktop a good Sourcetree alternative?",
-    a: "For Git work, yes. GitDesktop covers the fundamentals Sourcetree is loved for (staging by file, hunk, or line, interactive rebase, stashes, submodules) and adds what Sourcetree hands to the browser: creating, reviewing, and merging pull requests, CI runs and their step logs, and issues, across GitHub, GitLab, and Bitbucket. On Bitbucket, issues go through a linked Jira project. It's free, open source (Apache-2.0), and needs no vendor account. If you rely on Mercurial or git-flow, Sourcetree keeps those, and the table above says so.",
+    q: "Is Universal Git Desktop a good Sourcetree alternative?",
+    a: "For Git work, yes. Universal Git Desktop covers the fundamentals Sourcetree is loved for (staging by file, hunk, or line, interactive rebase, stashes, submodules) and adds what Sourcetree hands to the browser: creating, reviewing, and merging pull requests, CI runs and their step logs, and issues, across GitHub, GitLab, and Bitbucket. On Bitbucket, issues go through a linked Jira project. It's free, open source (Apache-2.0), and needs no vendor account. If you rely on Mercurial or git-flow, Sourcetree keeps those, and the table above says so.",
   },
   {
     q: "Is there a Sourcetree for Linux?",
-    a: "No. Atlassian ships Sourcetree for Windows and macOS only, and its staff said in July 2026 that there are no plans to add Linux support. GitDesktop ships Windows, macOS, and Linux builds, including an AppImage and a Homebrew cask.",
+    a: "No. Atlassian ships Sourcetree for Windows and macOS only, and its staff said in July 2026 that there are no plans to add Linux support. Universal Git Desktop ships Windows, macOS, and Linux builds, including an AppImage and a Homebrew cask.",
   },
   {
     q: "Do you need an Atlassian account to use Sourcetree?",
-    a: "Usually. Atlassian's install documentation says you need an Atlassian account to use Sourcetree, and the app asks you to register at first launch; a company Bitbucket Server login can register it instead. GitDesktop has no vendor account at all: you sign in only to the forges you actually use (GitHub via gh, GitLab via glab, Bitbucket with an API token), and none of it is needed for local-only work.",
+    a: "Usually. Atlassian's install documentation says you need an Atlassian account to use Sourcetree, and the app asks you to register at first launch; a company Bitbucket Server login can register it instead. Universal Git Desktop has no vendor account at all: you sign in only to the forges you actually use (GitHub via gh, GitLab via glab, Bitbucket with an API token), and none of it is needed for local-only work.",
   },
   {
     q: "Is Sourcetree still maintained?",
@@ -281,13 +281,13 @@ const faqs = [
 ---
 
 <SiteLayout
-  title="GitDesktop vs Sourcetree — a verified comparison"
-  description="GitDesktop vs Sourcetree, verified November 2026: Linux support, the in-app PR loop, CI, issues, optional AI, and no vendor account — plus what Sourcetree still does better."
-  ogTitle="GitDesktop vs Sourcetree"
+  title="Universal Git Desktop vs Sourcetree — a verified comparison"
+  description="Universal Git Desktop vs Sourcetree, verified November 2026: Linux support, the in-app PR loop, CI, issues, optional AI, and no vendor account — plus what Sourcetree still does better."
+  ogTitle="Universal Git Desktop vs Sourcetree"
   ogDescription="Linux support, the in-app PR loop, CI, issues, optional AI, and no vendor account — a verified, dated comparison."
   breadcrumbs={[
     { name: "Compare", path: "/compare/" },
-    { name: "GitDesktop vs Sourcetree", path: "/compare/sourcetree/" },
+    { name: "Universal Git Desktop vs Sourcetree", path: "/compare/sourcetree/" },
   ]}
   active="compare"
 >
@@ -299,7 +299,7 @@ const faqs = [
         style="transition-delay:60ms"
         class="mt-5 max-w-[24ch] text-[clamp(1.9rem,4.5vw,3rem)] font-semibold tracking-tight"
       >
-        GitDesktop vs Sourcetree
+        Universal Git Desktop vs Sourcetree
       </h1>
       {/* Answer-first: the paragraph a search snippet or answer engine lifts. */}
       <p
@@ -307,7 +307,7 @@ const faqs = [
         style="transition-delay:120ms"
         class="mt-6 max-w-[62ch] text-base leading-relaxed text-body sm:text-lg"
       >
-        GitDesktop is a free, open-source Sourcetree alternative that runs on
+        Universal Git Desktop is a free, open-source Sourcetree alternative that runs on
         <span class="text-ink">Linux as well as Windows and macOS</span>, needs
         no vendor account, and keeps the pull-request loop (create, review,
         merge, CI) in the app instead of the browser, across
@@ -337,7 +337,7 @@ const faqs = [
           <span class="mt-px select-none text-add" aria-hidden="true">+</span>
           <span>
             <span class="text-ink">Nothing else to install.</span> Sourcetree
-            bundles its own Git (system Git optional). GitDesktop needs system
+            bundles its own Git (system Git optional). Universal Git Desktop needs system
             Git, plus <code class="text-ink">gh</code> or
             <code class="text-ink">glab</code> for GitHub and GitLab features
             (Bitbucket skips the CLI and signs in with an API token). Sign-in
@@ -349,7 +349,7 @@ const faqs = [
           <span>
             <span class="text-ink">Mercurial.</span> Sourcetree is the rare
             mainstream client still shipping Mercurial support, on both
-            platforms, with Hg-flow to match. GitDesktop is Git-only; if your
+            platforms, with Hg-flow to match. Universal Git Desktop is Git-only; if your
             repos are hg, Sourcetree remains the tool.
           </span>
         </li>
@@ -358,7 +358,7 @@ const faqs = [
           <span>
             <span class="text-ink">Git-flow, one menu item.</span> Initialize a
             repo and the whole branch ceremony (feature, release, hotfix) is
-            driven from the UI. GitDesktop has no git-flow support.
+            driven from the UI. Universal Git Desktop has no git-flow support.
           </span>
         </li>
         <li class="flex items-start gap-2.5 leading-relaxed text-body">
@@ -366,7 +366,7 @@ const faqs = [
           <span>
             <span class="text-ink">Scripts bound into the UI.</span>
             Custom actions put your scripts in the Actions menu and context
-            menus, with optional keyboard shortcuts. GitDesktop's Tasks tab
+            menus, with optional keyboard shortcuts. Universal Git Desktop's Tasks tab
             runs saved and inline scripts in a terminal, without menu binding.
           </span>
         </li>
@@ -374,7 +374,7 @@ const faqs = [
           <span class="mt-px select-none text-add" aria-hidden="true">+</span>
           <span>
             <span class="text-ink">Git LFS tooling.</span>
-            Initialize and track LFS from the menu. GitDesktop relies on system
+            Initialize and track LFS from the menu. Universal Git Desktop relies on system
             <code class="text-ink">git-lfs</code> with no dedicated UI.
           </span>
         </li>
@@ -413,15 +413,15 @@ const faqs = [
         <a
           href={`${base}compare/github-desktop/`}
           class="text-mint underline-offset-4 hover:underline"
-          >GitDesktop vs GitHub Desktop</a
+          >Universal Git Desktop vs GitHub Desktop</a
         >, <a
           href={`${base}compare/gitkraken/`}
           class="text-mint underline-offset-4 hover:underline"
-          >GitDesktop vs GitKraken</a
+          >Universal Git Desktop vs GitKraken</a
         >, and <a
           href={`${base}compare/tower/`}
           class="text-mint underline-offset-4 hover:underline"
-          >GitDesktop vs Tower</a
+          >Universal Git Desktop vs Tower</a
         > — or see <a
           href={`${base}compare/`}
           class="text-mint underline-offset-4 hover:underline"
@@ -441,14 +441,14 @@ const faqs = [
           Sourcetree's "Create Pull Request" opens a browser tab, and reading,
           reviewing, or merging one was never added. Atlassian's own answer has
           stood since 2018: "we don't currently support listing or viewing PRs
-          in Sourcetree." In GitDesktop the whole loop lives next to your
+          in Sourcetree." In Universal Git Desktop the whole loop lives next to your
           staging and history.
         </p>
       </div>
       <figure data-reveal style="transition-delay:120ms" class="window mt-10">
         <Image
           src={appGithubPr}
-          alt="A pull request open in GitDesktop: a label, a rollup of 3 passed checks, Conversation, Commits, Files, and Review tabs, and the description"
+          alt="A pull request open in Universal Git Desktop: a label, a rollup of 3 passed checks, Conversation, Commits, Files, and Review tabs, and the description"
           widths={[720, 1080, 1440]}
           sizes="(min-width: 1024px) 1100px, 94vw"
           format="webp"
@@ -488,12 +488,12 @@ const faqs = [
       </h2>
       <p data-reveal style="transition-delay:80ms" class="mx-auto mt-5 max-w-[48ch] leading-relaxed text-body">
         Free, open source, and no account to create. Keep Sourcetree right
-        where it is. Open one repo in GitDesktop and see which window you
+        where it is. Open one repo in Universal Git Desktop and see which window you
         keep.
       </p>
       <div data-reveal style="transition-delay:140ms" class="mt-8 flex flex-wrap items-center justify-center gap-3">
         <a href={download} class="rounded-lg bg-mint px-6 py-3 font-medium text-mint-ink transition-opacity hover:opacity-90">
-          Download GitDesktop
+          Download Universal Git Desktop
         </a>
         <a href={`${base}features/`} class="rounded-lg border border-line-2 px-6 py-3 font-medium text-ink transition-colors hover:bg-surface">
           See every feature

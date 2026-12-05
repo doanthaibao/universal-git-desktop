@@ -357,7 +357,7 @@ pub(crate) async fn update_branch_from(
                 &holder,
                 branch,
                 format!(
-                    "{branch} is checked out in a worktree GitDesktop manages at {holder}, so \
+                    "{branch} is checked out in a worktree Universal Git Desktop manages at {holder}, so \
                      it is not updated from here. {branch} is unchanged."
                 ),
             ));
@@ -698,7 +698,7 @@ async fn update_in_holder(
     } else {
         None
     };
-    // Our own residue only: the hold serializes GitDesktop, not the user's editor, so a
+    // Our own residue only: the hold serializes Universal Git Desktop, not the user's editor, so a
     // tracked edit saved during the merge is theirs and never reads as a failed restore.
     let restored = abort_failure.is_none() && !merge_head_present(holder).await;
     if !restored {

@@ -25,7 +25,7 @@ export interface AiSettings {
    *  means auto-detect on PATH and the known install locations. */
   cliPath?: string;
   /** Agentic review: let the review model explore — repo files and PR context
-   *  via GitDesktop's read-only tools. CLI agents read the checked-out files and
+   *  via Universal Git Desktop's read-only tools. CLI agents read the checked-out files and
    *  attach the MCP server; HTTP models get a native tool loop. Slower and
    *  pricier. (Field name unchanged — persisted.) */
   cliRepoAware?: boolean;
@@ -229,7 +229,7 @@ export interface ReviewPromptInput {
    *  header-only section saying findings may exist unread. Absent/false ⇒ no
    *  disclosure line (prompt unchanged). */
   externalIncomplete?: boolean;
-  /** One formatted block per comment attributed to GitDesktop on this PR — agent
+  /** One formatted block per comment attributed to Universal Git Desktop on this PR — agent
    *  follow-ups (refutations / "fixed in `<sha>`" replies) and thread replies,
    *  oldest first — so the model resolves what it already covered instead of
    *  re-raising it. Our own posted AI review/audit bodies are excluded (redundant
@@ -274,7 +274,7 @@ export interface ReviewPromptInput {
   agentic?: {
     /** The PR's files are checked out in the agent's working directory. */
     filesOnDisk: boolean;
-    /** GitDesktop is attached as a read-only MCP server (`gitdesktop` tools). */
+    /** Universal Git Desktop is attached as a read-only MCP server (`gitdesktop` tools). */
     mcpTools: boolean;
     /** HTTP provider with a native AI-SDK tool loop — same explore capability,
      *  no files on disk. */

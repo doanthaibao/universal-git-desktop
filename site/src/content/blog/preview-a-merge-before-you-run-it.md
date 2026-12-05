@@ -2,11 +2,11 @@
 title: "Will this merge conflict? Find out without merging"
 description: "git merge-tree does the whole merge in memory and names every file that would conflict — without touching your working tree, your index, or your branch."
 pubDate: 2026-07-29
-author: theBGuy
+author: Universal Git Desktop
 pillar: git-safety
 tags: ["git", "merge", "conflicts"]
 ogImage: "/og/preview-a-merge-before-you-run-it.png"
-ogImageAlt: "GitDesktop blog card reading “Will This Merge Conflict? Find Out Without Merging” — git merge --no-commit passing through your working tree versus git merge-tree --write-tree in memory: the same answer."
+ogImageAlt: "Universal Git Desktop blog card reading “Will This Merge Conflict? Find Out Without Merging” — git merge --no-commit passing through your working tree versus git merge-tree --write-tree in memory: the same answer."
 ---
 
 You're about to merge a long-running branch and you'd like to know, first,
@@ -283,7 +283,7 @@ free, and that `-X ours` can't rescue a `modify/delete`, makes you harder to
 surprise. But it's also a shell pipeline you have to remember, at the
 exact moment you're trying to decide something else.
 
-In [GitDesktop](/features/) a `merge-base` check runs before the merge button
+In [Universal Git Desktop](/features/) a `merge-base` check runs before the merge button
 does anything, and that same `merge-tree` call runs when it's needed: already up
 to date, fast-forward, clean, or conflicted with the file list already on screen
 — and if you change the on-conflict strategy, the preview re-runs with that

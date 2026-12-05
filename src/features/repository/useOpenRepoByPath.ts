@@ -209,7 +209,7 @@ export function useOpenRepoByPath() {
           (oldRow && repoDisplayName(oldRow)) || repoNameFromPath(oldPath);
         const confirmed = await useConfirm.getState().ask({
           title: `Relocate "${oldName}"?`,
-          body: `GitDesktop will point this entry at ${info.root} — its alias, local PRs, issues, review history, and settings will follow the folder. If this is a different repository, that data is merged in and can't be undone.`,
+          body: `Universal Git Desktop will point this entry at ${info.root} — its alias, local PRs, issues, review history, and settings will follow the folder. If this is a different repository, that data is merged in and can't be undone.`,
           confirmLabel: "Relocate",
           scope: "app",
         });

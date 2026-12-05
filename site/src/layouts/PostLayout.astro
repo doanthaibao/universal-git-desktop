@@ -26,7 +26,7 @@ const { post, headings, prev, next } = Astro.props;
 
 const { data } = post;
 const base = import.meta.env.BASE_URL;
-const repo = "https://github.com/theBGuy/GitDesktop";
+const repo = "https://github.com/doanthaibao/universal-git-desktop";
 const minutes = readingTime(post);
 
 // h2/h3 only: h4 in a table of contents is noise at this article length.
@@ -41,7 +41,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
     { name: "Blog", path: "/blog/" },
     { name: data.title, path: postUrl(post) },
   ]}
-  title={`${data.title} — GitDesktop`}
+  title={`${data.title} — Universal Git Desktop`}
   description={data.description}
   ogTitle={data.title}
   ogDescription={data.description}
@@ -239,7 +239,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
       <div class="grid-bg pointer-events-none absolute inset-0 opacity-60"></div>
       <div class="relative mx-auto max-w-6xl px-5 py-16 text-center md:py-20">
         <h2 class="text-balance text-2xl tracking-tight sm:text-3xl">
-          Written while building GitDesktop.
+          Written while building Universal Git Desktop.
         </h2>
         <p class="mx-auto mt-5 max-w-[48ch] leading-relaxed text-body">
           A desktop Git client for GitHub, GitLab and Bitbucket — free and open
@@ -250,7 +250,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
             href={`${base}download/`}
             class="rounded-lg bg-mint px-6 py-3 font-medium text-mint-ink transition-opacity hover:opacity-90"
           >
-            Download GitDesktop
+            Download Universal Git Desktop
           </a>
           <a
             href={`${base}blog/`}

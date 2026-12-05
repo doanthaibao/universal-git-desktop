@@ -1,4 +1,4 @@
-//! Cross-process advisory lock for GitDesktop's shared app-data JSON stores.
+//! Cross-process advisory lock for Universal Git Desktop's shared app-data JSON stores.
 //!
 //! `opslog.json`, `review-notes.json`, `local-prs.json`, `local-issues.json` and
 //! `jira-field-maps.json` are whole-file read→modify→write stores with TWO writing

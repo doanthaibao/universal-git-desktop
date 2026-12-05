@@ -152,7 +152,7 @@ test("a rate-limited refresh names the provider's limit", () => {
     read({ error: { kind, message }, isError: true, errorUpdatedAt: 2 });
   const held = limited(
     "gh",
-    "GitHub's GraphQL API rate limit has been reached, so GitDesktop didn't send this request. Try again once the limit lifts.",
+    "GitHub's GraphQL API rate limit has been reached, so Universal Git Desktop didn't send this request. Try again once the limit lifts.",
   );
   assert.equal(
     boardNotice([card(held), card(failedWithData)], false, summarize)?.message,

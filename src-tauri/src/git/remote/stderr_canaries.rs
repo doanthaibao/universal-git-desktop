@@ -202,7 +202,7 @@ fatal: unable to access 'https://github.com/example/archived.git/': The requeste
 ";
 
     /// A push to a Gitea pull-mirror over plain HTTP, from the user report the
-    /// read-only marker was written for (GitDesktop 0.10.0 on Linux, self-hosted
+    /// read-only marker was written for (Universal Git Desktop 0.10.0 on Linux, self-hosted
     /// Gitea). The marker-bearing `remote:` line is verbatim; the report's paste
     /// wraps the `fatal:` line after the colon, which git emits on one line, and
     /// the `99xx` port is the reporter's own masking.

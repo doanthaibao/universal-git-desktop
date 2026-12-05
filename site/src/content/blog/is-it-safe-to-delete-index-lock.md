@@ -2,11 +2,11 @@
 title: "Is it safe to delete .git/index.lock?"
 description: "Git says another process seems to be running. What .git/index.lock is, the one check to run before deleting it, and what a hard kill leaves behind."
 pubDate: 2026-09-16
-author: theBGuy
+author: Universal Git Desktop
 pillar: git-safety
 tags: ["git", "recovery"]
 ogImage: "/og/is-it-safe-to-delete-index-lock.png"
-ogImageAlt: "GitDesktop blog card reading “Is It Safe to Delete .git/index.lock?” over Git's own refusal message, ending with the highlighted line: remove the file manually to continue."
+ogImageAlt: "Universal Git Desktop blog card reading “Is It Safe to Delete .git/index.lock?” over Git's own refusal message, ending with the highlighted line: remove the file manually to continue."
 ---
 
 You ran an ordinary Git command and got a refusal with a file path
@@ -320,7 +320,7 @@ Look at the suspect list in Git's error message one more time:
 seconds; it fetches while you read; it is the thing most likely to
 be holding, or meeting, that lock at the moment you get unlucky.
 The error message reads as an accusation of exactly my category of
-software, so I treat it as a conduct code for [GitDesktop](/features/),
+software, so I treat it as a conduct code for [Universal Git Desktop](/features/),
 in three clauses.
 
 Every Git command the client itself runs goes through one spawn

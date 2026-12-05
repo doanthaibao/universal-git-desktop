@@ -14,7 +14,7 @@ export interface LocalPrComment {
   id: string;
   body: string;
   createdAt: string;
-  /** Display name of a synthetic author (e.g. "GitDesktop" for AI-posted
+  /** Display name of a synthetic author (e.g. "Universal Git Desktop" for AI-posted
    *  reviews). Optional: user-authored comments have none, and comments stored
    *  before this field existed stay valid (rendered authorless). */
   author?: string;

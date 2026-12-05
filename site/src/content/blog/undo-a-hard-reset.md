@@ -2,11 +2,11 @@
 title: "Undo a hard reset: how far the reflog reaches"
 description: "git reset --hard didn't destroy your commits. How to read the reflog, point a branch back at lost work, and know where the journal has holes."
 pubDate: 2026-09-23
-author: theBGuy
+author: Universal Git Desktop
 pillar: git-safety
 tags: ["git", "recovery", "reflog"]
 ogImage: "/og/undo-a-hard-reset.png"
-ogImageAlt: "GitDesktop blog card reading “Undo a Hard Reset. How Far the Reflog Reaches.” — git log's answer with the two lost commits struck out, beside git reflog's answer where the same commits are still listed: the history that won next to the history that happened."
+ogImageAlt: "Universal Git Desktop blog card reading “Undo a Hard Reset. How Far the Reflog Reaches.” — git log's answer with the two lost commits struck out, beside git reflog's answer where the same commits are still listed: the history that won next to the history that happened."
 ---
 
 You ran `git reset --hard HEAD~2` because the last two commits looked
@@ -279,7 +279,7 @@ is [the dropped-stash post](/blog/recover-a-dropped-git-stash/).
 
 ## Or don't do any of this
 
-Two of [GitDesktop](/features/)'s safety checks are reflog readers,
+Two of [Universal Git Desktop](/features/)'s safety checks are reflog readers,
 and both had to answer the question this last section raises: what do
 you do when the reflog isn't there?
 

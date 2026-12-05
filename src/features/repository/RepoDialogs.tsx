@@ -76,8 +76,8 @@ export function RepoAliasDialog({
             </DialogTitle>
             <DialogDescription>
               A display name for <span className="font-mono">{repo?.name}</span>{" "}
-              inside GitDesktop. It doesn't rename the folder or the repository.
-              Leave empty to remove the alias.
+              inside Universal Git Desktop. It doesn't rename the folder or the
+              repository. Leave empty to remove the alias.
             </DialogDescription>
           </DialogHeader>
           <form.AppField name="alias">
@@ -100,7 +100,7 @@ export function RepoAliasDialog({
 }
 
 /**
- * Remove a repo from GitDesktop, optionally moving the folder to the OS
+ * Remove a repo from Universal Git Desktop, optionally moving the folder to the OS
  * recycle bin. Closes the repo first when it's the one currently open.
  */
 export function RemoveRepoDialog({
@@ -143,7 +143,7 @@ export function RemoveRepoDialog({
       toast.success(
         moveToTrash
           ? `${display} moved to the ${trashName}`
-          : `${display} removed from GitDesktop`,
+          : `${display} removed from Universal Git Desktop`,
       );
       setMoveToTrash(false);
       onClose();
@@ -188,7 +188,7 @@ export function RemoveRepoDialog({
         <DialogHeader>
           <DialogTitle className="pr-8">Remove {display}?</DialogTitle>
           <DialogDescription>
-            Removes the repository from GitDesktop. The folder at{" "}
+            Removes the repository from Universal Git Desktop. The folder at{" "}
             <span className="font-mono">{shownRepo?.path}</span> is kept unless
             you also move it to the {trashName}.
           </DialogDescription>

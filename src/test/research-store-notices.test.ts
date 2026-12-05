@@ -41,7 +41,7 @@ vi.mock("@/features/sessions/watching", () => ({
 }));
 
 const RESET =
-  "GitDesktop could not continue the earlier opencode conversation, so this turn started a new one. The agent does not remember the earlier turns.";
+  "Universal Git Desktop could not continue the earlier opencode conversation, so this turn started a new one. The agent does not remember the earlier turns.";
 
 interface Run {
   args: AgentSessionArgs;

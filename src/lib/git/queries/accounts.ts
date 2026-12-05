@@ -320,7 +320,7 @@ export function forgeSupports(
   return Boolean(status?.capabilities[capability]);
 }
 
-/** Whether a hosted *feature* is usable here: the integration is ready AND GitDesktop
+/** Whether a hosted *feature* is usable here: the integration is ready AND Universal Git Desktop
  *  has built that feature for this provider. Exactly `forgeReady` on GitHub; false on a
  *  *ready* GitLab/Bitbucket repo whose panel isn't wired yet, so it shows "coming
  *  soon". Its `"pullRequests"` reading (with `forgeReady`) has a Rust twin,
@@ -364,7 +364,7 @@ export function forgeAwaitingFirstAnswer(q: {
 
 const FORGE_PROBE_REASONS: Record<ForgeProbe, (action: string) => string> = {
   unreachable: (action) =>
-    `GitDesktop couldn't reach this repository's host, so you can't ${action} right now. Check your network connection.`,
+    `Universal Git Desktop couldn't reach this repository's host, so you can't ${action} right now. Check your network connection.`,
   checking: () => "Checking this repository's host…",
 };
 

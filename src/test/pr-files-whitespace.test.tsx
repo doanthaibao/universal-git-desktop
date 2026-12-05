@@ -1628,7 +1628,7 @@ describe("Pull request Files tab: a GitHub record naming no head", () => {
     );
     await waitFor(() =>
       expect(requestChanges).toHaveAccessibleDescription(
-        "GitDesktop couldn't confirm this diff is the pull request's latest. It checks again when the pull request refreshes.",
+        "Universal Git Desktop couldn't confirm this diff is the pull request's latest. It checks again when the pull request refreshes.",
       ),
     );
     expect(requestChanges).toHaveAttribute("aria-disabled", "true");

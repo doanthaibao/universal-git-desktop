@@ -311,7 +311,7 @@ export function CliProviderConfig({
             Checking for {PROVIDER_LABELS[value.provider]}…
           </span>
         ) : unsupported ? (
-          // A binary GitDesktop won't run gets no success mark or sign-in
+          // A binary Universal Git Desktop won't run gets no success mark or sign-in
           // steer: the row below says why.
           <span className="text-muted-foreground">Found{version}</span>
         ) : info?.found && info.authed === "notAuthed" ? (
@@ -610,8 +610,8 @@ function AllowedHostsField({
       <div>
         <h3 className="text-sm font-medium">Allowed hosts</h3>
         <p className="text-xs text-muted-foreground">
-          Hosts GitDesktop may reach for AI inference, beyond the built-in
-          providers and localhost — add a LAN or self-hosted Ollama /
+          Hosts Universal Git Desktop may reach for AI inference, beyond the
+          built-in providers and localhost — add a LAN or self-hosted Ollama /
           OpenAI-compatible server as <code className="font-mono">host</code> or{" "}
           <code className="font-mono">host:port</code>.
         </p>

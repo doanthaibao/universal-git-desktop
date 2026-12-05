@@ -190,10 +190,10 @@ function GitHubAccounts() {
       <div>
         <h2 className="text-sm font-medium">GitHub</h2>
         <p className="text-xs text-muted-foreground">
-          GitDesktop acts as whichever account is active in the GitHub CLI —
-          pull requests, issues, and pushes all use it. Works with github.com
-          and GitHub Enterprise hosts alike. (GitLab signs in the same way, via{" "}
-          <span className="font-mono">glab auth login</span>.)
+          Universal Git Desktop acts as whichever account is active in the
+          GitHub CLI — pull requests, issues, and pushes all use it. Works with
+          github.com and GitHub Enterprise hosts alike. (GitLab signs in the
+          same way, via <span className="font-mono">glab auth login</span>.)
         </p>
       </div>
 
@@ -322,7 +322,7 @@ function GitHubAccounts() {
               >
                 winget upgrade GitHub.cli
               </button>
-              , then restart GitDesktop.
+              , then restart Universal Git Desktop.
             </p>
           )}
         </>
@@ -561,10 +561,10 @@ function GitLabAccount() {
       <div>
         <h2 className="text-sm font-medium">GitLab</h2>
         <p className="text-xs text-muted-foreground">
-          GitDesktop acts as whichever account is signed in to the GitLab CLI
-          (glab) — merge requests, issues, and pushes all use it. Works with
-          gitlab.com and self-managed GitLab hosts alike; signing in from here
-          covers gitlab.com, so for your own instance run{" "}
+          Universal Git Desktop acts as whichever account is signed in to the
+          GitLab CLI (glab) — merge requests, issues, and pushes all use it.
+          Works with gitlab.com and self-managed GitLab hosts alike; signing in
+          from here covers gitlab.com, so for your own instance run{" "}
           <span className="font-mono">glab auth login --hostname …</span> in a
           terminal and it appears below.
         </p>
@@ -919,7 +919,7 @@ function BitbucketAccount() {
                   </form.AppField>
                   <p className="text-[11px] text-muted-foreground">
                     Shown when Atlassian created the token (max 1 year). Lets
-                    GitDesktop warn you before it expires.
+                    Universal Git Desktop warn you before it expires.
                   </p>
                 </div>
 

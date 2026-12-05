@@ -532,8 +532,8 @@ export function BranchRulesDialog({
                     No promotion branches. Add a pattern (e.g.{" "}
                     <span className="font-mono">staging</span> or{" "}
                     <span className="font-mono">release/*</span>) to mark pull
-                    requests from that branch as promotions — GitDesktop won't
-                    offer to update them from their base.
+                    requests from that branch as promotions — Universal Git
+                    Desktop won't offer to update them from their base.
                   </p>
                 ) : (
                   <div className="space-y-2">

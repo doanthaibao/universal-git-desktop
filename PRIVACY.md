@@ -1,22 +1,22 @@
-# Privacy Policy — GitDesktop
+# Privacy Policy — Universal Git Desktop
 
 _Last updated: 2026-07-25_
 
-> The canonical, hosted version of this policy is at <https://gitdesktop.app/privacy>.
+> The canonical, hosted version of this policy is at <https://github.com/doanthaibao/universal-git-desktop/blob/master/PRIVACY.md>.
 
-GitDesktop is a desktop Git client. This policy explains the limited, anonymous
+Universal Git Desktop is a desktop Git client. This policy explains the limited, anonymous
 data it collects to improve the app, the third-party services your activity can
 reach, what the gitdesktop.app website measures, and your choices. It is not
 legal advice.
 
 ## Who we are
 
-GitDesktop's maintainer, theBGuy ("we"), is the data controller for the analytics described here.
-Contact: thebguy.github@gmail.com.
+Universal Git Desktop's maintainer, doanthaibao ("we"), is the data controller for the analytics described here.
+Contact: the repository maintainers (via GitHub).
 
 ## What we collect
 
-GitDesktop is built to **never** collect your code, file contents, file names,
+Universal Git Desktop is built to **never** collect your code, file contents, file names,
 repository paths, branch names, commit message text, secrets, or environment
 variables. It does not read or transmit the contents of your repositories to us.
 
@@ -45,7 +45,7 @@ contents.
 ## How we use it and our legal basis
 
 We use this data solely to understand usage and fix problems, in order to improve
-GitDesktop. Our legal basis is our **legitimate interest** in improving the
+Universal Git Desktop. Our legal basis is our **legitimate interest** in improving the
 product for anonymous usage analytics, and your **consent** for session recording
 (which is why it is off until you opt in).
 
@@ -64,7 +64,7 @@ their own privacy policies, not ours:
   the corresponding API requests, and your IP address, reach GitHub. Update
   checks and downloads are fetched from GitHub Releases.
 - **AI providers (only if you enable AI features).** When you use an AI feature,
-  GitDesktop sends the context needed for that action — for example a diff or an
+  Universal Git Desktop sends the context needed for that action — for example a diff or an
   issue's text — to the AI provider you have configured (such as Anthropic,
   OpenAI, or OpenRouter). With a local **Ollama** model or the local **Claude
   Code / Codex CLI** agents, this stays on your machine. We never receive or
@@ -113,12 +113,12 @@ further anonymized.
 - **Reset your identifier** with **"Reset analytics identity"** in Settings, so
   future data can't be linked to past data.
 - You may request access to or deletion of the data associated with your device
-  identifier by emailing thebguy.github@gmail.com. Because the data is anonymous,
+  identifier by emailing the repository maintainers (via GitHub). Because the data is anonymous,
   we may need that device identifier to locate it.
 
 ## Children
 
-GitDesktop is not directed to children under 16.
+Universal Git Desktop is not directed to children under 16.
 
 ## Changes
 

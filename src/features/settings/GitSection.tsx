@@ -156,9 +156,9 @@ export function GitSection() {
       <div>
         <h2 className="text-sm font-medium">Default branch</h2>
         <p className="text-xs text-muted-foreground">
-          The branch new repositories start on — used by GitDesktop and a
-          command-line <span className="font-mono">git init</span> alike. Saved
-          to your global git config (init.defaultBranch) and applied
+          The branch new repositories start on — used by Universal Git Desktop
+          and a command-line <span className="font-mono">git init</span> alike.
+          Saved to your global git config (init.defaultBranch) and applied
           immediately.
         </p>
       </div>

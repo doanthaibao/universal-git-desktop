@@ -173,7 +173,7 @@ pub async fn git_global_default_branch() -> AppResult<String> {
 }
 
 /// Writes the global default branch — the branch `git init` gives new
-/// repositories, so GitDesktop and a command-line `git init` agree.
+/// repositories, so Universal Git Desktop and a command-line `git init` agree.
 #[tauri::command]
 pub async fn git_set_global_default_branch(branch: String) -> AppResult<()> {
     let branch = branch.trim();

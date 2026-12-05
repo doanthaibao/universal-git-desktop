@@ -63,8 +63,8 @@ export const UpdatesSection = withForm({
         <div>
           <h2 className="text-sm font-medium">Updates</h2>
           <p className="text-xs text-muted-foreground">
-            GitDesktop updates itself from GitHub Releases — signed and
-            verified, installed only with your consent. Current version:{" "}
+            Universal Git Desktop updates itself from GitHub Releases — signed
+            and verified, installed only with your consent. Current version:{" "}
             <span className="font-mono">v{version || "…"}</span>.
           </p>
         </div>

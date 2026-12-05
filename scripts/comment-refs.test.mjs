@@ -1933,7 +1933,7 @@ test("formatRefList names five references and counts the rest", () => {
 /** The shipped template, spelled out rather than derived — a drift tripwire is
  *  worthless if it recomputes the thing it is pinning. Both seams post this. */
 const GOLDEN =
-  "🤖 **GitDesktop AI review** · `sonnet` · automated\n" +
+  "🤖 **Universal Git Desktop AI review** · `sonnet` · automated\n" +
   "\n" +
   "---\n" +
   "\n" +
@@ -1941,7 +1941,7 @@ const GOLDEN =
   "\n" +
   "---\n" +
   "\n" +
-  "_Posted by [GitDesktop](https://gitdesktop.app) — AI output, verify before acting on it._";
+  "_Posted by [Universal Git Desktop](https://github.com/doanthaibao/universal-git-desktop) — AI output, verify before acting on it._";
 
 const PARTS = {
   kind: "review",

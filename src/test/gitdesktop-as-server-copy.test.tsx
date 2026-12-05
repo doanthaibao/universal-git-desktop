@@ -43,7 +43,9 @@ async function pressCopy(user = userEvent.setup()) {
     </QueryClientProvider>,
   );
   await user.click(
-    screen.getByRole("button", { name: /Use GitDesktop as an MCP server/ }),
+    screen.getByRole("button", {
+      name: /Use Universal Git Desktop as an MCP server/,
+    }),
   );
   // Copy is held until the launcher path resolves into the snippet.
   await screen.findByText(new RegExp(LAUNCHER));

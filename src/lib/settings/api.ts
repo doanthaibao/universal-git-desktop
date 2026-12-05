@@ -148,10 +148,10 @@ export interface McpKeyValue {
 }
 
 /**
- * A managed MCP (Model Context Protocol) server the user has registered. GitDesktop passes
+ * A managed MCP (Model Context Protocol) server the user has registered. Universal Git Desktop passes
  * *exactly* the opted-in servers to the CLI in strict / only-these mode, so a run never
  * silently inherits whatever MCP servers happen to be on the machine. The CLIs are the MCP
- * *hosts* — GitDesktop only generates their config. Secret values live in the OS keychain
+ * *hosts* — Universal Git Desktop only generates their config. Secret values live in the OS keychain
  * keyed by `mcp-server/<id>/<entry-key>` and are never written to settings.json;
  * `secretKeys` names which env (stdio) / header (http) entries are secret, resolved at
  * session-launch time.

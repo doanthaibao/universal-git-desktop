@@ -1,4 +1,4 @@
-//! Headless reader for GitDesktop's global settings store.
+//! Headless reader for Universal Git Desktop's global settings store.
 //!
 //! The GUI persists app settings via the Tauri Store plugin
 //! (`src/lib/settings/api.ts`, `load("settings.json")` → a top-level `"settings"`

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Interactive release driver for GitDesktop. One command drives the whole
+// Interactive release driver for Universal Git Desktop. One command drives the whole
 // release runbook: checks preconditions, previews what's shipping, proposes a
 // patch/minor/major bump, then (on confirmation) runs release:prepare, syncs
 // Cargo.lock, and commits + tags + pushes. Usage:
@@ -144,7 +144,7 @@ function bump(v, kind) {
 
 async function main() {
   say("");
-  say(`🚀 ${bold("GitDesktop release")}${dryRun ? dim("  (dry run)") : ""}`);
+  say(`🚀 ${bold("Universal Git Desktop release")}${dryRun ? dim("  (dry run)") : ""}`);
   rule();
 
   // === 1. Preconditions =====================================================

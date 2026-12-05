@@ -33,7 +33,7 @@ export function guardedFetch(
       const allowed = allowedOverride ?? (await loadSettings()).aiAllowedHosts;
       if (!isHostAllowed(url, allowed)) {
         throw new Error(
-          `GitDesktop blocked a network request to "${hostLabel(url)}". Add it ` +
+          `Universal Git Desktop blocked a network request to "${hostLabel(url)}". Add it ` +
             "under Settings → AI → Allowed hosts to use a custom AI server.",
         );
       }

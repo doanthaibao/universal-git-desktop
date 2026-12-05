@@ -1,6 +1,6 @@
 //! Headless reader for the per-repo Jira link store (`jira-links.json`).
 //!
-//! **The Jira link is GitDesktop's own app-data** — a per-repo pointer at a linked
+//! **The Jira link is Universal Git Desktop's own app-data** — a per-repo pointer at a linked
 //! Jira project (`{siteHost, projectKey, projectName}`), never written into the repo
 //! itself. The GUI persists it via the Tauri Store plugin (`src/lib/jira/store.ts`);
 //! this module is the headless mirror the MCP server (which has NO `AppHandle`) uses to

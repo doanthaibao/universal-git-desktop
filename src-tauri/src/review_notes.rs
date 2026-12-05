@@ -1,6 +1,6 @@
 //! Reviewer-notes storage core for the MCP server's write tool and the GUI.
 //!
-//! **Reviewer notes are GitDesktop's own app-data deposits** — no forge or remote writes
+//! **Reviewer notes are Universal Git Desktop's own app-data deposits** — no forge or remote writes
 //! are involved. An agent session deposits a per-branch note ("Notes for reviewers") keyed
 //! by repo + branch; the GUI later seeds its Create-PR dialog's "Notes for reviewers" field
 //! from this store. This module owns every WRITE to that file: the MCP server (which has NO
@@ -15,13 +15,13 @@
 //! ## Storage-dir mirroring contract
 //!
 //! `tauri-plugin-store` v2 resolves a relative store path against `BaseDirectory::AppData`
-//! (`dirs::data_dir()/<identifier>`), and our identifier is `com.thebguy.gitdesktop`. So the
+//! (`dirs::data_dir()/<identifier>`), and our identifier is `com.doanthaibao.universal-git-desktop`. So the
 //! file is:
 //!
 //! ```text
-//!   Windows: %APPDATA%\com.thebguy.gitdesktop\review-notes.json
-//!   macOS:   ~/Library/Application Support/com.thebguy.gitdesktop/review-notes.json
-//!   Linux:   $XDG_DATA_HOME (or ~/.local/share)/com.thebguy.gitdesktop/review-notes.json
+//!   Windows: %APPDATA%\com.doanthaibao.universal-git-desktop\review-notes.json
+//!   macOS:   ~/Library/Application Support/com.doanthaibao.universal-git-desktop/review-notes.json
+//!   Linux:   $XDG_DATA_HOME (or ~/.local/share)/com.doanthaibao.universal-git-desktop/review-notes.json
 //! ```
 //!
 //! We resolve it here with the SAME `dirs::data_dir()` the Tauri path layer uses, joined with
@@ -390,7 +390,7 @@ mod tests {
             crate::oplog::test_fallback_dir("gd-reviewnotes-test")
         );
         // 3. No override + non-test → the real app-data dir, so the production path
-        //    stays …/com.thebguy.gitdesktop/review-notes.json, unchanged by the seam.
+        //    stays …/com.doanthaibao.universal-git-desktop/review-notes.json, unchanged by the seam.
         let real = resolve_store_base(None, false).unwrap();
         assert_eq!(real, dirs::data_dir().unwrap().join(APP_IDENTIFIER));
     }

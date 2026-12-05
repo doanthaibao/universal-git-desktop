@@ -9,7 +9,7 @@ export const KEPT_LOCAL_CHIP_TEXT = "kept local";
 
 /** The chip's hover text and accessible label. */
 export const KEPT_LOCAL_CHIP_LABEL =
-  "Kept local. GitDesktop won't push or publish this branch.";
+  "Kept local. Universal Git Desktop won't push or publish this branch.";
 
 /** The branch menu's checkbox item. */
 export const KEEP_LOCAL_ITEM = "Keep local";
@@ -20,8 +20,8 @@ export function keepLocalOnTitle(branch: string): string {
 
 /** The turned-on toast's description; MCP is an AI feature, so Hide AI drops it. */
 export const KEEP_LOCAL_ON_DESCRIPTION: Record<"ai" | "noAi", string> = {
-  ai: "GitDesktop and its MCP server won't push or publish it.",
-  noAi: "GitDesktop won't push or publish it.",
+  ai: "Universal Git Desktop and its MCP server won't push or publish it.",
+  noAi: "Universal Git Desktop won't push or publish it.",
 };
 
 export function keepLocalOffTitle(branch: string): string {
@@ -73,8 +73,8 @@ export const KEEP_LOCAL_HOOK_OFFER_TITLE = "Block terminal pushes too?";
 
 /** The not-installed state's body; MCP is an AI feature, so Hide AI drops it. */
 export const KEEP_LOCAL_HOOK_OFFER_BODY: Record<"ai" | "noAi", string> = {
-  ai: "GitDesktop and its MCP server already refuse to push a branch marked Keep local. A pre-push hook makes git push stop as well, in a terminal or in an agent's own shell.",
-  noAi: "GitDesktop already refuses to push a branch marked Keep local. A pre-push hook makes git push stop as well when it runs in a terminal.",
+  ai: "Universal Git Desktop and its MCP server already refuse to push a branch marked Keep local. A pre-push hook makes git push stop as well, in a terminal or in an agent's own shell.",
+  noAi: "Universal Git Desktop already refuses to push a branch marked Keep local. A pre-push hook makes git push stop as well when it runs in a terminal.",
 };
 
 /** The first bullet splits around the hook's path, which renders as a path. */
@@ -100,13 +100,13 @@ export const KEEP_LOCAL_HOOK_BLOCKED: Record<
   (manager: string | null) => string
 > = {
   hookManager: (manager) =>
-    `This repository's hooks are managed by ${manager ?? "a hook manager"}, so GitDesktop won't add a pre-push hook of its own.`,
+    `This repository's hooks are managed by ${manager ?? "a hook manager"}, so Universal Git Desktop won't add a pre-push hook of its own.`,
   foreignHook: () =>
-    "This clone already has a pre-push hook, so GitDesktop won't replace it.",
+    "This clone already has a pre-push hook, so Universal Git Desktop won't replace it.",
   customHooksPath: () =>
-    "This repository keeps its hooks in a custom folder, so GitDesktop won't add a pre-push hook there.",
+    "This repository keeps its hooks in a custom folder, so Universal Git Desktop won't add a pre-push hook there.",
   linkedHook: () =>
-    "This clone's pre-push hook is a link to a file that carries GitDesktop's guard. Installing or removing the guard here leaves a linked hook alone, so change or delete the link yourself.",
+    "This clone's pre-push hook is a link to a file that carries Universal Git Desktop's guard. Installing or removing the guard here leaves a linked hook alone, so change or delete the link yourself.",
 };
 
 /** The `hookManager` state's note on using the check under a manager, rendered
@@ -122,10 +122,10 @@ export const KEEP_LOCAL_HOOK_MANAGER_NOTE: Partial<
 export const KEEP_LOCAL_HOOK_SNIPPET_LEAD =
   "Add this check to your pre-push hook, above anything else that reads the pushed refs, to get the same guard:";
 
-/** The can't-install state's line over Remove, while GitDesktop's own hook file
+/** The can't-install state's line over Remove, while Universal Git Desktop's own hook file
  *  is still in a hooks folder git no longer reads. */
 export const KEEP_LOCAL_HOOK_INERT =
-  "A GitDesktop hook from an earlier install is still in this clone, but it no longer runs because the hooks folder changed.";
+  "A Universal Git Desktop hook from an earlier install is still in this clone, but it no longer runs because the hooks folder changed.";
 
 /** The check's code block's accessible name. */
 export const KEEP_LOCAL_HOOK_SNIPPET_LABEL =

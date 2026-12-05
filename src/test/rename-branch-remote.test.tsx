@@ -1780,12 +1780,12 @@ describe("the check and the lookup", () => {
     [
       "mirror",
       { code: "mirror" },
-      "origin is a mirror remote, so GitDesktop won't push to it. Untick to rename only here.",
+      "origin is a mirror remote, so Universal Git Desktop won't push to it. Untick to rename only here.",
     ],
     [
       "pushUrlDiffers",
       { code: "pushUrlDiffers" },
-      "origin pushes to a different address than it fetches from, so GitDesktop can't check it first. Untick to rename only here.",
+      "origin pushes to a different address than it fetches from, so Universal Git Desktop can't check it first. Untick to rename only here.",
     ],
     [
       "caseOnly",
@@ -2104,7 +2104,7 @@ describe("the check and the lookup", () => {
     [
       "an unidentified forge",
       { status: "unidentified", host: "github-work" },
-      /Couldn't check origin for open pull or merge requests: GitDesktop can't identify the forge at github-work\.A pull or merge request from feat would lose its source branch\./,
+      /Couldn't check origin for open pull or merge requests: Universal Git Desktop can't identify the forge at github-work\.A pull or merge request from feat would lose its source branch\./,
     ],
   ])("requires Rename anyway for %s", async (_n, answer, text) => {
     vi.mocked(forgePrsOnRemoteBranch).mockResolvedValue(answer);

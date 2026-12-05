@@ -2,11 +2,11 @@
 title: "Force push without overwriting your teammate's work"
 description: "git push --force-with-lease protects you only until something fetches. The gap, demonstrated live, and the flag that closes it: --force-if-includes."
 pubDate: 2026-08-26
-author: theBGuy
+author: Universal Git Desktop
 pillar: git-safety
 tags: ["git", "force-push", "workflow"]
 ogImage: "/og/force-push-without-overwriting-work.png"
-ogImageAlt: "GitDesktop blog card reading “Force Push Without Overwriting Your Teammate's Work” — --force-with-lease asks if the remote is still where I last saw it; --force-if-includes asks if my branch ever contained the remote's tip."
+ogImageAlt: "Universal Git Desktop blog card reading “Force Push Without Overwriting Your Teammate's Work” — --force-with-lease asks if the remote is still where I last saw it; --force-if-includes asks if my branch ever contained the remote's tip."
 ---
 
 You pushed a commit, then spotted what it was missing: the config file
@@ -255,7 +255,7 @@ prove you don't mean it by accident.
 ## Or don't do any of this
 
 The demo above doubled as a bug report against my own client.
-[GitDesktop](/features/) force pushed with `--force-with-lease`
+[Universal Git Desktop](/features/) force pushed with `--force-with-lease`
 alone, and it auto-fetches every ten minutes by default so your
 behind-counts stay current without pressing Fetch. That combination
 was the fetch that breaks it, running on a schedule: the app was

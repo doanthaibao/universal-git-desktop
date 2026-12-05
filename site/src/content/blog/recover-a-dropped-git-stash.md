@@ -2,11 +2,11 @@
 title: "Recovering a dropped stash: what git fsck can still find"
 description: "A dropped or lost git stash is almost never gone. How to find it with git fsck, tell the real stash commit from its index twin, and get the work back."
 pubDate: 2026-07-25
-author: theBGuy
+author: Universal Git Desktop
 pillar: git-safety
 tags: ["git", "recovery", "stash"]
 ogImage: "/og/recover-a-dropped-git-stash.png"
-ogImageAlt: "GitDesktop blog card reading “Recovering a Dropped Stash: What git fsck Can Still Find” — a commit graph where stash@{0} is struck out as dropped but the two-parent stash commit is still findable by hash."
+ogImageAlt: "Universal Git Desktop blog card reading “Recovering a Dropped Stash: What git fsck Can Still Find” — a commit graph where stash@{0} is struck out as dropped but the two-parent stash commit is still findable by hash."
 ---
 
 You stashed something, moved on, and now it's gone. Maybe you ran `git stash
@@ -135,7 +135,7 @@ anyone. But at the moment you actually need it, you're stressed, you're
 guessing at SHAs, and the failure mode is silently restoring the wrong half
 of your work.
 
-In [GitDesktop](/#recover) that same `fsck` walk runs behind a list:
+In [Universal Git Desktop](/#recover) that same `fsck` walk runs behind a list:
 recoverable stashes, each with its message, its date, and a diff you can read
 before you commit to anything. Same objects, same operation, minus the shell
 pipeline and minus the chance of applying the index twin by mistake.

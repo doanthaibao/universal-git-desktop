@@ -161,7 +161,7 @@ export const removeWorktree = async (
 export const pruneWorktrees = (repoPath: string) =>
   invoke<void>("git_worktree_prune", { repoPath });
 
-/** Opens a promote's window: until {@link endPromoteWindow}, GitDesktop's MCP
+/** Opens a promote's window: until {@link endPromoteWindow}, Universal Git Desktop's MCP
  *  server refuses branch, stash and history changes in this repository.
  *  Resolves to the token to close it with, or null when no marker could be
  *  placed (the promote then runs unmarked); rejects when another promote or an

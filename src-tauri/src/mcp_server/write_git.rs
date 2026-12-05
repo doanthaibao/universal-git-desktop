@@ -27,7 +27,7 @@
 //! (`git::promote_marker`), mirroring the set the GUI's `promotionBlocksCheckout`
 //! refuses: checkout_branch, create_branch's checkout arm, rename_branch,
 //! delete_branch, pull, merge_branch, rebase_branch, revert_commit, cherry_pick,
-//! undo_last_commit, reset_to_commit and the stash tools. A GitDesktop worktree promote
+//! undo_last_commit, reset_to_commit and the stash tools. A Universal Git Desktop worktree promote
 //! frees a branch, may stash the main workspace, and checks the branch out across
 //! several GUI calls; one of these landing inside that window would move the branch out
 //! from under it or shift the stash its "Pop latest stash" recovery points at. commit,
@@ -185,13 +185,13 @@ fn push_remedy(branch: &str, remote: &str, push_remote: Option<&str>) -> String 
     if let Some(push_remote) = push_remote {
         return format!(
             "Retry with branch: \"{branch}\" and remote: \"{push_remote}\" to push it to \
-             {push_remote}/{branch} and leave its upstream as it is, or push from GitDesktop \
+             {push_remote}/{branch} and leave its upstream as it is, or push from Universal Git Desktop \
              to choose the destination."
         );
     }
     format!(
         "Retry with branch: \"{branch}\" and set_upstream: true to publish it as \
-         {remote}/{branch} and track that, or push from GitDesktop to choose the destination."
+         {remote}/{branch} and track that, or push from Universal Git Desktop to choose the destination."
     )
 }
 
@@ -200,19 +200,19 @@ fn force_push_remedy(branch: &str, remote: &str, push_remote: Option<&str>) -> S
         return format!(
             "Force push isn't available while the names differ. Retry with the push tool \
              (branch: \"{branch}\", remote: \"{push_remote}\") to push it to {push_remote}/{branch} \
-             and leave its upstream as it is, or push from GitDesktop to choose the destination."
+             and leave its upstream as it is, or push from Universal Git Desktop to choose the destination."
         );
     }
     format!(
         "Force push isn't available while the names differ. Retry with the push tool \
          (branch: \"{branch}\", set_upstream: true) to publish it as {remote}/{branch} and \
-         track that, or push from GitDesktop to choose the destination."
+         track that, or push from Universal Git Desktop to choose the destination."
     )
 }
 
 impl GitDesktopMcp {
     /// The promote gate for a tool that moves HEAD, a branch, or the stash list (the
-    /// module doc lists them): refuses while a GitDesktop worktree promote is
+    /// module doc lists them): refuses while a Universal Git Desktop worktree promote is
     /// mid-window, and otherwise returns a shared hold the tool keeps until its git work
     /// is done, so a promote cannot open between the check and the act. Taken after
     /// argument checks, which never touch the repo.
@@ -859,7 +859,7 @@ impl GitDesktopMcp {
         description = "Create a branch in the bound repository, optionally checking it out and/or \
                        starting from a given branch/tag/commit (defaults to HEAD), optionally with \
                        no upstream (noTrack — recommended when starting a new branch from a \
-                       remote-tracking ref). Refuses to create a GitDesktop agent-session branch \
+                       remote-tracking ref). Refuses to create a Universal Git Desktop agent-session branch \
                        (gd/session/*, in any letter case). Requires --allow-git-write.",
         annotations(read_only_hint = false, destructive_hint = false)
     )]
@@ -895,7 +895,7 @@ impl GitDesktopMcp {
 
     #[tool(
         description = "Check out (switch to) an existing local branch in the bound repository. \
-                       Refuses GitDesktop agent-session branches (gd/session/*, in any letter case). \
+                       Refuses Universal Git Desktop agent-session branches (gd/session/*, in any letter case). \
                        Requires --allow-git-write.",
         annotations(read_only_hint = false, destructive_hint = false)
     )]
@@ -918,7 +918,7 @@ impl GitDesktopMcp {
     }
 
     #[tool(
-        description = "Rename a branch in the bound repository. Refuses to rename a GitDesktop \
+        description = "Rename a branch in the bound repository. Refuses to rename a Universal Git Desktop \
                        agent-session branch (gd/session/*, in any letter case), or to rename INTO \
                        that namespace. Requires --allow-git-write.",
         annotations(read_only_hint = false, destructive_hint = false)
@@ -956,9 +956,9 @@ impl GitDesktopMcp {
                        on that remote has a different name is refused; \
                        set_upstream: true publishes it under its own \
                        name instead. Uses git's native credential flow. Never force-pushes — use \
-                       force_push (destructive) for that. Refuses a GitDesktop agent-session branch \
+                       force_push (destructive) for that. Refuses a Universal Git Desktop agent-session branch \
                        (gd/session/*, in any letter case) or a branch marked Keep local in \
-                       GitDesktop, whether named in `branch` or checked out when `branch` is \
+                       Universal Git Desktop, whether named in `branch` or checked out when `branch` is \
                        omitted, and refuses when the checked-out branch can't be read. Refuses to \
                        push a branch into the local branch it tracks (upstream remote `.`), and \
                        refuses a push that resolves to a gd/session/* branch on the remote or \
@@ -1351,7 +1351,7 @@ impl GitDesktopMcp {
                        restored); commits only that branch held stay until git prunes them. \
                        Optional expectedTip: delete only while the branch still points at that \
                        full commit id, otherwise nothing is deleted and the error names where \
-                       the branch is now. Refuses to delete a GitDesktop agent-session branch \
+                       the branch is now. Refuses to delete a Universal Git Desktop agent-session branch \
                        (gd/session/*, in any letter case). Requires --allow-git-write AND \
                        --allow-destructive.",
         annotations(read_only_hint = false, destructive_hint = true)
@@ -1460,8 +1460,8 @@ impl GitDesktopMcp {
                        background fetch has updated the remote-tracking ref; on a Git older than \
                        2.30, or a branch with no reflog for the check to read, the push falls back \
                        to the lease alone). Rewrites the remote branch. Refuses when the checked-out \
-                       branch is a GitDesktop agent-session branch (gd/session/*, in any letter case) \
-                       or a branch marked Keep local in GitDesktop, or can't be read. Refuses to \
+                       branch is a Universal Git Desktop agent-session branch (gd/session/*, in any letter case) \
+                       or a branch marked Keep local in Universal Git Desktop, or can't be read. Refuses to \
                        push the checked-out branch into the local branch it tracks, and refuses \
                        when its push resolves to a gd/session/* branch or would go to a remote \
                        configured as a mirror. Requires --allow-git-write AND --allow-destructive.",
@@ -1499,7 +1499,7 @@ impl GitDesktopMcp {
 
     #[tool(
         description = "Delete a branch on a remote (git push <remote> --delete) in the bound \
-                       repository. The remote branch is removed. Refuses a GitDesktop \
+                       repository. The remote branch is removed. Refuses a Universal Git Desktop \
                        agent-session branch (gd/session/*, in any letter case), and refuses \
                        when the remote is configured as a mirror. \
                        Requires --allow-git-write AND --allow-destructive.",
@@ -1571,7 +1571,7 @@ impl GitDesktopMcp {
                 format!(
                     "A concurrent stash operation raced this drop: a different stash \
                      ({dropped_sha}) was dropped and could not be restored. Recover it with \
-                     `git stash store {dropped_sha}` or under GitDesktop's View stashes → \
+                     `git stash store {dropped_sha}` or under Universal Git Desktop's View stashes → \
                      Recoverable."
                 ),
                 None,
@@ -1684,14 +1684,14 @@ mod tests {
             force_push_remedy("x", "parent", None),
             "Force push isn't available while the names differ. Retry with the push tool \
              (branch: \"x\", set_upstream: true) to publish it as parent/x and \
-             track that, or push from GitDesktop to choose the destination."
+             track that, or push from Universal Git Desktop to choose the destination."
         );
         let force = force_push_remedy("x", "parent", Some("mine"));
         assert_eq!(
             force,
             "Force push isn't available while the names differ. Retry with the push tool \
              (branch: \"x\", remote: \"mine\") to push it to mine/x and leave its upstream as it is, \
-             or push from GitDesktop to choose the destination."
+             or push from Universal Git Desktop to choose the destination."
         );
         assert!(!force.contains("set_upstream"));
     }
@@ -1718,7 +1718,7 @@ mod tests {
                 .to_string(),
             "Push blocked — feat/y tracks origin/feat/x, which has a different name. Retry with \
              branch: \"feat/y\" and set_upstream: true to publish it as origin/feat/y and track \
-             that, or push from GitDesktop to choose the destination."
+             that, or push from Universal Git Desktop to choose the destination."
         );
         let other = with_mcp_remedy(&missing, AppError::Timeout(5), None, push_remedy).await;
         assert!(matches!(other, AppError::Timeout(5)), "{other:?}");
@@ -1737,7 +1737,7 @@ mod tests {
                 .to_string(),
             "Push blocked — feat/y tracks origin/feat/x, which has a different name. Retry with \
              branch: \"feat/y\" and set_upstream: true to publish it as origin/feat/y and track \
-             that, or push from GitDesktop to choose the destination."
+             that, or push from Universal Git Desktop to choose the destination."
         );
         let force = with_mcp_remedy(&repo, refusal(), None, force_push_remedy)
             .await
@@ -1747,7 +1747,7 @@ mod tests {
             "Push blocked — feat/y tracks origin/feat/x, which has a different name. Force push \
              isn't available while the names differ. Retry with the push tool (branch: \
              \"feat/y\", set_upstream: true) to publish it as origin/feat/y and track that, or \
-             push from GitDesktop to choose the destination."
+             push from Universal Git Desktop to choose the destination."
         );
         assert!(force.contains("set_upstream: true"), "{force}");
         assert!(force.contains("branch: \"feat/y\""), "{force}");
@@ -2755,9 +2755,9 @@ mod tests {
     const TRIANGULAR_REFUSAL: &str =
         "Push blocked — x tracks parent/main, which has a different name. ";
     const TRIANGULAR_REMEDY: &str =
-        "Retry with branch: \"x\" and remote: \"mine\" to push it to mine/x and leave its upstream as it is, or push from GitDesktop to choose the destination.";
+        "Retry with branch: \"x\" and remote: \"mine\" to push it to mine/x and leave its upstream as it is, or push from Universal Git Desktop to choose the destination.";
     const TRACKED_REMEDY: &str =
-        "Retry with branch: \"x\" and set_upstream: true to publish it as parent/x and track that, or push from GitDesktop to choose the destination.";
+        "Retry with branch: \"x\" and set_upstream: true to publish it as parent/x and track that, or push from Universal Git Desktop to choose the destination.";
 
     async fn assert_triangular_refusal(work: &str, remote: Option<&str>, remedy: &str, what: &str) {
         let h = GitDesktopMcp::with_options(work.into(), false, false, true, false);
@@ -2914,7 +2914,7 @@ mod tests {
             "Push blocked — x tracks parent/main, which has a different name. \
              Force push isn't available while the names differ. Retry with the push tool \
              (branch: \"x\", remote: \"mine\") to push it to mine/x and leave its upstream as it is, \
-             or push from GitDesktop to choose the destination."
+             or push from Universal Git Desktop to choose the destination."
         );
         assert_eq!(
             with_mcp_remedy(&work, refusal(), Some("parent"), push_remedy)
@@ -3086,7 +3086,7 @@ mod tests {
             assert_eq!(error.code, rmcp::model::ErrorCode::INVALID_PARAMS);
             assert_eq!(
                 error.message,
-                "\"gd/session/abc\" is in gd/session/, which is reserved for agent sessions, so GitDesktop won't push or publish it."
+                "\"gd/session/abc\" is in gd/session/, which is reserved for agent sessions, so Universal Git Desktop won't push or publish it."
             );
             assert!(!git(&sess, &["ls-remote", "origin"])
                 .await
@@ -3909,7 +3909,7 @@ mod tests {
         }
     }
 
-    /// While a GitDesktop promote holds its window, the branch, stash and history tools
+    /// While a Universal Git Desktop promote holds its window, the branch, stash and history tools
     /// refuse with the promote named and the repo untouched; once it ends, they run.
     #[tokio::test]
     async fn branch_stash_and_history_tools_refuse_during_a_worktree_promote() {
@@ -4025,7 +4025,7 @@ mod tests {
         for err in refusals {
             assert!(
                 err.to_string().contains(
-                    "A GitDesktop worktree promote is checking out feature in the main \
+                    "A Universal Git Desktop worktree promote is checking out feature in the main \
                      workspace — retry in a few seconds."
                 ),
                 "got: {err}"

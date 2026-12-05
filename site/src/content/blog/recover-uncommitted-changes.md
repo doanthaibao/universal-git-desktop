@@ -2,11 +2,11 @@
 title: "Recover uncommitted changes after git reset --hard"
 description: "git reset --hard took work you never committed. If you ever staged it, Git kept a blob: how to dig it back out with git fsck and git show."
 pubDate: 2026-09-30
-author: theBGuy
+author: Universal Git Desktop
 pillar: git-safety
 tags: ["git", "recovery"]
 ogImage: "/og/recover-uncommitted-changes.png"
-ogImageAlt: "GitDesktop blog card reading “Recover Uncommitted Changes. What git add Already Saved.” — a terminal where git reset --hard is followed by git fsck listing three dangling blobs, one highlighted as “← the fix you staged”."
+ogImageAlt: "Universal Git Desktop blog card reading “Recover Uncommitted Changes. What git add Already Saved.” — a terminal where git reset --hard is followed by git fsck listing three dangling blobs, one highlighted as “← the fix you staged”."
 ---
 
 The little loader that reads `.env` files ate your morning. First a
@@ -229,7 +229,7 @@ when a sweep can start on its own. Run your `fsck` first.
 
 A Git client has to pick a policy for the working tree, because it's
 the one place Git's own undo machinery doesn't cover. One distinction
-drives [GitDesktop](/features/)'s policy: refuse when losing tracked
+drives [Universal Git Desktop](/features/)'s policy: refuse when losing tracked
 edits would be a side effect of something else you asked for, and
 when discarding is the thing you asked for, save what can be saved
 and confirm the rest.

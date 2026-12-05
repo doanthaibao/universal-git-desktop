@@ -50,7 +50,7 @@ export type AgentToolKind =
   | "other";
 
 /** One piece of an agent turn's rendered transcript, in the order it happened: a run of
- *  streamed prose, a tool step interleaved between prose, or a note from GitDesktop
+ *  streamed prose, a tool step interleaved between prose, or a note from Universal Git Desktop
  *  itself (a `notice` event: never the agent's output). Built live from the stream
  *  events so the UI reads as one chronological log (text → tool → text). */
 export type TranscriptSegment =
@@ -309,7 +309,7 @@ export interface AgentReviewArgs {
   repoPath: string;
   /** Tier 2: allow the agent read-only access to the repo for context. */
   repoAware: boolean;
-  /** Attach GitDesktop's own read-only MCP server (`gitdesktop` tools) to the run so an
+  /** Attach Universal Git Desktop's own read-only MCP server (`gitdesktop` tools) to the run so an
    *  agentic reviewer can pull the full PR diff, read files at any ref, blame, and list PR
    *  comments. Reviews only; default off. */
   mcpSelf?: boolean;
@@ -515,7 +515,7 @@ const RESUME_MISS_LABELS: Record<"claude" | "copilot", string> = {
 /** The note for a turn that started a new conversation; one template with the Rust
  *  `NOTICE_RESET_GENERIC` and `fresh_start_note`. */
 export function resumeMissNote(label: string): string {
-  return `GitDesktop could not continue the earlier ${label} conversation, so this turn started a new one. The agent does not remember the earlier turns.`;
+  return `Universal Git Desktop could not continue the earlier ${label} conversation, so this turn started a new one. The agent does not remember the earlier turns.`;
 }
 
 /** Whether `event` is the CLI's own answer that conversation `sessionId` does not

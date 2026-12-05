@@ -23,13 +23,13 @@ const NO_MODEL =
 const HAS_VARIANT =
   "This model name already picks a variant, so effort is off.";
 const UNREADABLE =
-  "GitDesktop could not read opencode's model list, so effort is off. Try again in a moment.";
+  "Universal Git Desktop could not read opencode's model list, so effort is off. Try again in a moment.";
 const LONG_MODEL =
   "openrouter/some-provider/an-extremely-long-model-identifier-v2";
 const NONE_DECLARED = `${LONG_MODEL} has no effort settings in opencode.`;
 const LEVEL_UNAVAILABLE = `Not offered by ${LONG_MODEL} in opencode.`;
 const CONTAINER_NEEDS_HOST =
-  "Effort isn't available for this container session. GitDesktop reads each model's effort settings from the opencode installed on this computer, and that needs opencode 2.2 or later here.";
+  "Effort isn't available for this container session. Universal Git Desktop reads each model's effort settings from the opencode installed on this computer, and that needs opencode 2.2 or later here.";
 const NOT_FOUND =
   "opencode CLI not found. Install it or set its path in Settings.";
 

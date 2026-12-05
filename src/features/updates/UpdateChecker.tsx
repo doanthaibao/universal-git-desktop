@@ -21,7 +21,8 @@ export function UpdateChecker() {
     if (!update || notifiedVersion.current === update.version) return;
     notifiedVersion.current = update.version;
     const id = toast(`Update available: v${update.version}`, {
-      description: "A new version of GitDesktop is ready to install.",
+      description:
+        "A new version of Universal Git Desktop is ready to install.",
       duration: Number.POSITIVE_INFINITY,
       action: {
         label: "Install & restart",

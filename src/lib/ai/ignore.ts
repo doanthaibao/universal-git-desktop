@@ -159,7 +159,7 @@ export function emptyDiffCause(filtered: {
  * Drops every AI-ignored file from an already-resolved unified diff and its
  * changed-file list, client-side — the one recipe for both diff sources, since
  * the server-side route (`gitBranchDiff`'s `exclude`) only exists where
- * GitDesktop runs the diff itself and a forge-supplied PR diff arrives whole.
+ * Universal Git Desktop runs the diff itself and a forge-supplied PR diff arrives whole.
  *
  * Candidates are the UNION of the diff's own section keys and the file list,
  * and the keys are the load-bearing half: a provider's file list can be capped

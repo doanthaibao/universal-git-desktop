@@ -6,7 +6,7 @@ export interface HookEntry {
   state: "active" | "disabled" | "inactive";
   /** Whether git's stock `<name>.sample` is present. */
   hasSample: boolean;
-  /** GitDesktop's own Keep local pre-push guard: the active `pre-push` in the
+  /** Universal Git Desktop's own Keep local pre-push guard: the active `pre-push` in the
    *  folder the guard manages, carrying the app's marker. */
   managed: boolean;
 }
@@ -35,7 +35,7 @@ export interface KeepLocalHookStatus {
     | null;
   /** Non-null exactly when `blocked` is "hookManager". */
   manager: "husky" | "pre-commit" | "lefthook" | null;
-  /** GitDesktop's own marked pre-push file is in the clone's own hooks folder:
+  /** Universal Git Desktop's own marked pre-push file is in the clone's own hooks folder:
    *  always true when installed, false when absent, either when blocked. */
   managedHookPresent: boolean;
   /** <common>/hooks is a link, junction or other non-directory: nothing is written or deleted through it. */

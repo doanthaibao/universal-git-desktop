@@ -57,7 +57,7 @@ type HookWrite = "install" | "remove";
 
 /** Whether a write's returned status counts as done; anything else (an install
  *  that lost a race comes back blocked) leaves the dialog open. A remove is done
- *  once GitDesktop's file is gone, the hooks folder is no link (nothing is
+ *  once Universal Git Desktop's file is gone, the hooks folder is no link (nothing is
  *  deleted through one) and no pre-push link to a guard-marked file remains,
  *  since a remove leaves that link in place. */
 const WRITE_DONE: Record<HookWrite, (after: KeepLocalHookStatus) => boolean> = {

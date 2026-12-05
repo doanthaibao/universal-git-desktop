@@ -6114,7 +6114,7 @@ async fn refuse_session_holder(
         || (is_under(managed_base, &holder) && !update_checkout);
     if session {
         return Err(AppError::Command(format!(
-            "{head} is checked out in a worktree GitDesktop manages at {holder}, so \
+            "{head} is checked out in a worktree Universal Git Desktop manages at {holder}, so \
              it is not updated from here. {head} is unchanged."
         )));
     }
@@ -6843,7 +6843,7 @@ async fn update_closed_entry(
         }
     }
     Err(AppError::Command(format!(
-        "This update is no longer on record as unfinished, so GitDesktop can't confirm \
+        "This update is no longer on record as unfinished, so Universal Git Desktop can't confirm \
          {head} hasn't moved. {UPDATE_RESTART}"
     )))
 }
@@ -23299,7 +23299,7 @@ mod tests {
         let AppError::Command(message) = err else {
             panic!("expected the session refusal, got {err:?}");
         };
-        let lead = format!("{head} is checked out in a worktree GitDesktop manages at ");
+        let lead = format!("{head} is checked out in a worktree Universal Git Desktop manages at ");
         let tail = format!(", so it is not updated from here. {head} is unchanged.");
         let named = message
             .strip_prefix(&lead)
@@ -23789,7 +23789,7 @@ mod tests {
         resolve_update(&out).await;
         let (wt, id) = handles(&out);
         let refusal = format!(
-            "This update is no longer on record as unfinished, so GitDesktop can't confirm \
+            "This update is no longer on record as unfinished, so Universal Git Desktop can't confirm \
              feature hasn't moved. {UPDATE_RESTART}"
         );
         let unknown = f
@@ -24445,7 +24445,7 @@ mod tests {
         assert_eq!(
             err.to_string(),
             format!(
-                "This update is no longer on record as unfinished, so GitDesktop can't \
+                "This update is no longer on record as unfinished, so Universal Git Desktop can't \
                  confirm feature hasn't moved. {UPDATE_RESTART}"
             )
         );

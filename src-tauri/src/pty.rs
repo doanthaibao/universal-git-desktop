@@ -788,7 +788,7 @@ fn task_terminal_script(
         line.push_str(&quote_arg(a)?);
     }
     Ok(format!(
-        "{}title GitDesktop task\r\ncd /d {cwd}\r\n{line}\r\necho.\r\necho (task exited) Press any key to close...\r\npause >nul\r\nexit\r\n",
+        "{}title Universal Git Desktop task\r\ncd /d {cwd}\r\n{line}\r\necho.\r\necho (task exited) Press any key to close...\r\npause >nul\r\nexit\r\n",
         crate::agent_sandbox::CMD_SCRIPT_PRELUDE
     ))
 }
@@ -804,7 +804,10 @@ fn spawn_terminal(cwd: &str, bin: &str, argv: &[String], interpreter: &str) -> A
     let path = crate::agent_sandbox::write_temp_script("gd-task-run-", ".cmd", &script, false)
         .map_err(AppError::Io)?;
     let mut c = std::process::Command::new("cmd");
-    c.raw_arg(format!("/c start \"GitDesktop\" \"{}\"", path.display()));
+    c.raw_arg(format!(
+        "/c start \"Universal Git Desktop\" \"{}\"",
+        path.display()
+    ));
     c.creation_flags(CREATE_NO_WINDOW);
     crate::agent_sandbox::discard_script_on_err(&path, c.spawn().map(|_| ()).map_err(AppError::Io))
 }
@@ -1476,7 +1479,7 @@ mod tests {
             "@echo off\r\n",
             "chcp 65001 >nul\r\n",
             "setlocal DisableDelayedExpansion\r\n",
-            "title GitDesktop task\r\n",
+            "title Universal Git Desktop task\r\n",
             "cd /d \"C:\\Users\\José\\rate 100%%\\repo\"\r\n",
             "\"C:\\Program Files\\nodejs\\node.exe\" \"C:\\Users\\dev\\AppData\\Local\\Temp\\gd-task-inline-1-0.js\" \"out dir\\\\\" \"R&D (v2)^!\"\r\n",
             "echo.\r\n",
@@ -1529,7 +1532,7 @@ mod tests {
             "@echo off\r\n",
             "chcp 65001 >nul\r\n",
             "setlocal DisableDelayedExpansion\r\n",
-            "title GitDesktop task\r\n",
+            "title Universal Git Desktop task\r\n",
             "cd /d \"C:\\repos\"\r\n",
             "\"C:\\Windows\\System32\\cmd.exe\" \"/c\" \"C:\\repos\\task.cmd\" \"out dir\\\"\r\n",
             "echo.\r\n",

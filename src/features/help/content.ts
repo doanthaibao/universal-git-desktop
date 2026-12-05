@@ -30,24 +30,24 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   {
     id: "getting-started",
     label: "Getting started",
-    body: `# Welcome to GitDesktop
+    body: `# Welcome to Universal Git Desktop
 
-GitDesktop is a desktop Git client{{ai}} with AI built in{{/ai}}: GitHub Desktop-style
+Universal Git Desktop is a desktop Git client{{ai}} with AI built in{{/ai}}: GitHub Desktop-style
 fundamentals — status, staging, branches, history, diffs, sync — plus the full
 pull-request lifecycle, GitHub Actions, issues, discussions, releases, repository
 insights{{ai}}, and write-capable AI agent sessions{{/ai}}, all in one app.
 
 A few things worth knowing up front:
 
-- **Git is required.** GitDesktop drives your system \`git\`, so anything it does is
+- **Git is required.** Universal Git Desktop drives your system \`git\`, so anything it does is
   standard Git you could do on the command line.
 - **GitHub features use the GitHub CLI (\`gh\`).** Pull requests, issues, discussions,
   Actions, and repository settings appear once \`gh\` is installed and you've signed in —
   from inside the app (**Settings → Accounts**, or the **Sign in** button right on the
   Pull Requests / Issues tabs), or from a terminal with \`gh auth login\`. There's no
-  separate GitDesktop sign-in, and the app never stores your tokens. Plain Git
+  separate Universal Git Desktop sign-in, and the app never stores your tokens. Plain Git
   (clone/fetch/pull/push) works against any remote without GitHub.
-- **GitHub Enterprise works too.** GitDesktop follows \`gh\`, which detects each repo's
+- **GitHub Enterprise works too.** Universal Git Desktop follows \`gh\`, which detects each repo's
   host from its remote — so sign in to your Enterprise server with
   \`gh auth login --hostname your.github.example\` and its repos get the same PR, issue,
   and Actions features. **Settings → Accounts** lists every signed-in host and lets you
@@ -68,7 +68,7 @@ A few things worth knowing up front:
 ## Open your first repository
 
 Use the welcome screen's buttons, the repo switcher in the header, or the command
-palette. Once GitDesktop has found Git, these actions and their shortcuts work
+palette. Once Universal Git Desktop has found Git, these actions and their shortcuts work
 wherever you are in the app, except while a dialog is open:
 
 - **Open repository** ({{kbd:add-local-repository}}) — point at a folder that's already
@@ -79,8 +79,8 @@ wherever you are in the app, except while a dialog is open:
   README, \`.gitignore\`, and license.
 
 On macOS, the menu bar mirrors these: **File → New / Open / Clone Repository…** plus
-an **Open Recent** list of your last ten repos, with **Settings…** in the **GitDesktop**
-menu. Once GitDesktop has found Git, menu items work from any screen except while a
+an **Open Recent** list of your last ten repos, with **Settings…** in the **Universal Git Desktop**
+menu. Once Universal Git Desktop has found Git, menu items work from any screen except while a
 dialog is open.
 
 ## Finding your way around
@@ -142,7 +142,7 @@ Click the **⋮** menu next to the repo name for repo-wide actions:
   **Fork** is for repositories outside your own space. It doesn't come up on a
   **GitHub** repository you own personally, since the in-app fork always lands under
   your own account (organization repositories stay forkable), or on a **Bitbucket**
-  repository in a workspace you belong to, which GitDesktop reads from your workspaces
+  repository in a workspace you belong to, which Universal Git Desktop reads from your workspaces
   on the host. GitLab's fork page asks where the fork should go, so the item stays
   offered on any project, including your own.
 - **Insights** (analytics), **manage files**, **submodules**, the **remote URL**,
@@ -227,7 +227,7 @@ contributors, language makeup, activity, traffic), open **Insights** from the me
 The app remembers each window's **position and size** across launches, including which
 monitor it was on. Your layout is saved as you arrange the window, so an unexpected
 shutdown doesn't lose it. The window goes down to a narrow, split-screen width (the
-floor grows with your interface zoom), so GitDesktop can sit beside your editor on
+floor grows with your interface zoom), so Universal Git Desktop can sit beside your editor on
 half a screen. See **Settings → About** for the current coordinates.`,
   },
   {
@@ -271,7 +271,7 @@ Selecting a result opens a detail pane with its **description**, **stars**, **la
 and **last-updated** time, plus a **README preview** (loaded when you open the result).
 From here:
 
-- **Clone** — pick a folder to clone into; GitDesktop opens the repo once it finishes.
+- **Clone** — pick a folder to clone into; Universal Git Desktop opens the repo once it finishes.
 - **Fork** — create a fork of the repository. On **GitHub** and **GitLab** it lands
   under your own account; on **Bitbucket** the host picks the destination workspace.
   The fork is created in the background, and you'll be told how it went even if you've
@@ -351,29 +351,29 @@ The keyboard flow lives in that box: **↑ / ↓** move the highlight through th
 rows and **Enter** opens the highlighted one, so you can type, arrow, and open without
 leaving it. Clicking a row does the same thing.
 
-Where a row opens depends on whether GitDesktop recognizes its repository as one of
-yours. An item from a repository you've added usually opens **in the app**: GitDesktop
+Where a row opens depends on whether Universal Git Desktop recognizes its repository as one of
+yours. An item from a repository you've added usually opens **in the app**: Universal Git Desktop
 switches to that repository and lands on the pull request or issue. An issue from any
 other repository opens **on its own host in your browser**. A pull or merge request
 from one offers to **clone the repository** instead, because reading its changes and
-commenting on them in the app needs a clone: choose a folder and GitDesktop clones,
+commenting on them in the app needs a clone: choose a folder and Universal Git Desktop clones,
 opens the repository and lands on that request, or take **Open on** the host from the
 same dialog. The match reads each repo's resolved owner,
 host, and the name its remote spells, so a clone sitting in a folder you renamed still
-counts as yours once GitDesktop has looked at it; one you added moments ago, before any
+counts as yours once Universal Git Desktop has looked at it; one you added moments ago, before any
 of that is resolved, can still go to the browser. The **↗** on a row marks the ones
-GitDesktop has no clone of; a row without it can still land there
+Universal Git Desktop has no clone of; a row without it can still land there
 when its checkout can't be confirmed at open time, or not within a moment (a folder on a
 drive that doesn't answer, say). The inbox itself changes nothing: it finds the item
 and hands you to the place where you can act on it.
 
 A pull request usually lands where its branch already is. When one of the repository's
-worktrees has that pull request's head branch checked out, GitDesktop opens it there
+worktrees has that pull request's head branch checked out, Universal Git Desktop opens it there
 rather than in the main workspace, so you arrive in the checkout the work lives in.
 Confirming the branch really belongs to that pull request takes a quick background
 check, and whatever it can't confirm opens the main workspace instead: a pull
 request from a fork, a branch that isn't checked out anywhere, a slow network. A row
-shows a small spinner while GitDesktop works out where to open it, and a screen reader
+shows a small spinner while Universal Git Desktop works out where to open it, and a screen reader
 hears that it's opening. Issues skip the branch check and open in the main workspace.
 
 {{Secondaryclick}} a row for **Open on GitHub / GitLab / Bitbucket** (whichever host
@@ -481,7 +481,7 @@ menu item appears only when you have it, greyed out while your access is being c
   request/response payloads, with one-click **re-send**. A hook GitLab auto-disabled
   after failures shows a **disabled** badge.
 - **Danger zone** — **rename** (name + path) and **transfer** to a new namespace
-  (GitDesktop updates your local \`origin\` remote automatically for both),
+  (Universal Git Desktop updates your local \`origin\` remote automatically for both),
   **archive / unarchive**, **change visibility**, and **delete**. The Owner-only
   actions disable with an explanation when you're a Maintainer.
 
@@ -513,7 +513,7 @@ menu item appears only when you have it, greyed out while your access is being c
 - **Webhooks** — create, edit, and delete webhooks with a payload URL, an active toggle,
   and an event checklist. Bitbucket has no delivery-log API, so there's no deliveries
   view.
-- **Danger zone** — **rename** (this changes the repository's URL slug; GitDesktop
+- **Danger zone** — **rename** (this changes the repository's URL slug; Universal Git Desktop
   updates your local \`origin\` remote automatically), **change visibility**
   (public / private), **transfer** (a link out to Bitbucket, which handles transfers on
   the web), and **delete**. Bitbucket has no archive, so that action isn't shown. Your
@@ -647,7 +647,7 @@ the last list up, with a line above it saying it couldn't refresh.
   Windows-reserved device name (below), and a repository that replaced a tracked file,
   which Git deletes outright, commits included — the confirm says so whenever one is
   present. On a large working tree that can take a while,
-  and another GitDesktop action started meanwhile waits for it: if the discard is still
+  and another Universal Git Desktop action started meanwhile waits for it: if the discard is still
   going after ten seconds, that action stops with *A discard is still running — try
   again when it finishes.* rather than landing partway through. On Windows, if any new
   file Git lists sits behind a junction or other link, or has a path part ending in a dot,
@@ -1084,12 +1084,12 @@ The branch name in the header opens the **branch switcher** ({{kbd:show-branches
   lost work** (see *Stash*).
 - **Keep a branch local.** Tick **Keep local** in a branch's context menu, or toggle the
   current branch with *Turn Keep local on or off for the current branch* in the command
-  palette, and GitDesktop{{ai}} and its MCP server{{/ai}} won't push or publish it. Push,
+  palette, and Universal Git Desktop{{ai}} and its MCP server{{/ai}} won't push or publish it. Push,
   Publish branch, force push, creating a pull request, publishing a local pull request and
   publishing the repository are held with the reason, the branch's row shows a **kept
   local** chip, and its menu's push and publish items read **(kept local)**. Resolving a
   hosted pull request's conflicts won't push a kept-local branch either: when the pull
-  request's head branch is marked here, GitDesktop won't start or finish the resolve. Any
+  request's head branch is marked here, Universal Git Desktop won't start or finish the resolve. Any
   local branch can be marked, the current and default branch included; marking one that's
   already on a remote stops further pushes, and unticking the item lifts the mark. A
   kept-local branch's menu also offers **Block terminal pushes too…**, which opens a dialog
@@ -1099,7 +1099,7 @@ The branch name in the header opens the **branch switcher** ({{kbd:show-branches
   it's installed the menu item reads **Terminal push guard (on)…** and the dialog offers
   **Remove hook**.
   When the clone already has a pre-push hook file of its own, keeps its hooks in a custom
-  folder, or uses a hook manager, GitDesktop doesn't add one and shows the check to paste
+  folder, or uses a hook manager, Universal Git Desktop doesn't add one and shows the check to paste
   into your own hook instead (put it above anything else in the hook that reads the
   pushed refs); if a hook from an earlier install is still in the clone, that dialog
   offers **Remove hook** too.
@@ -1248,7 +1248,7 @@ The branch name in the header opens the **branch switcher** ({{kbd:show-branches
   has a branch of that name this clone hasn't fetched, at another commit, the publish
   stops, says so, and leaves that branch alone. Otherwise the list stays open while the
   push runs, so you can keep switching and browsing, and the branch's row shows a spinner
-  naming where the push is going: **Preparing to push to _…_** while GitDesktop checks
+  naming where the push is going: **Preparing to push to _…_** while Universal Git Desktop checks
   whether the push creates the branch there, **Publishing to _…_** when it does, and
   **Pushing to _…_** otherwise; a push that your push settings route away from the
   branch's upstream reads **Pushing to _…_** either way. A push from the sync bar may not
@@ -1295,8 +1295,8 @@ The branch name in the header opens the **branch switcher** ({{kbd:show-branches
   everyone (protected names are blocked; it removes the branch only at the commit the app
   had read for it when the confirmation opened, so a branch that changed on the remote
   since is kept; and it can't be undone from the app). It's refused, with nothing deleted,
-  when the remote has more than one push address, or a push address GitDesktop can't match
-  to the repository it fetches from. It's also refused when GitDesktop can't confirm from
+  when the remote has more than one push address, or a push address Universal Git Desktop can't match
+  to the repository it fetches from. It's also refused when Universal Git Desktop can't confirm from
   your clone's fetch settings that the listed branch came from the remote's branch of the
   same name (a pull request fetched as \`origin/pr/5\`, for example).
 - The **Merge** dialog previews the result before you commit to it — *fast-forward*, *already
@@ -1321,7 +1321,7 @@ it first, so a resolution you've already staged can't be swept out of the operat
 **Recover lost work** (in the branch ⋮ menu, or the command palette) opens the
 **Recoverable** tab in the stashes dialog, whose title reads **Recover lost work** there
 and **Stashes** on the other tab. Its **Deleted branches** list shows each branch you
-deleted in GitDesktop with its short commit id, when it was deleted, and a **Keep local**
+deleted in Universal Git Desktop with its short commit id, when it was deleted, and a **Keep local**
 tag if it was kept local; arrow keys walk it, and **Restore branch** re-creates the
 selected one at that commit without checking it out. A row whose commit Git has removed
 says it can't be restored and offers **Remove from list**. A row whose name is in use
@@ -1344,7 +1344,7 @@ saying it couldn't refresh and a **Retry**. One that fails to load says why and 
 **Retry**.
 
 **Operation history** (in the branch ⋮ menu, or the command palette) opens a
-journal of the *risky* operations GitDesktop runs: local PR merges and local PR branch
+journal of the *risky* operations Universal Git Desktop runs: local PR merges and local PR branch
 updates, cherry-picks, history edits, interactive rebases, and a rebase pull that drops
 commits. Each is recorded with the exact branch and commit it started from, and whether
 it finished, failed, is paused on conflicts, is still pending, or **ended outside the app**
@@ -1412,7 +1412,7 @@ deletion, allowed merge methods, require-PR, and force-push blocking. They're en
 inside the app, can be shared with your team via a committed file, and can be imported
 from a repo's GitHub branch-protection rules. The same dialog keeps a **Promotion
 branches** list: a pull request from a branch you name there carries work onward rather
-than catching up, so GitDesktop stops offering to update it from its base. That applies
+than catching up, so Universal Git Desktop stops offering to update it from its base. That applies
 to the repository's own pull requests — one from a fork keeps the update offer even if
 its branch shares the name. The branch switcher reads the same list: on a branch named
 there, **Update from _the default branch_** is withheld from the menus and the shortcut,
@@ -1482,7 +1482,7 @@ sits in the collapsed "Archived" section, and filter text can hide the rest.
 A repository you leave from one of its linked worktrees reopens in that worktree:
 pick it from the welcome screen's **Repositories** list, the header's repository
 switcher, or *File → Open Recent* on macOS and you land back where you were.
-Leaving from the main workspace is remembered the same way, and GitDesktop keeps
+Leaving from the main workspace is remembered the same way, and Universal Git Desktop keeps
 track across restarts. A row that will reopen a worktree shows that worktree's
 folder name with a tree icon under its path; hover it for the way back to main.
 {{key:shift}}-click the row or press {{key:shift+enter}} to open the main
@@ -1556,7 +1556,7 @@ right on the **Push** and **Pull** buttons.
 - On a branch marked **Keep local** (see *Branches & compare*), **Push**, **Publish
   branch** and force push are held with the reason, and so are the Push menu's items;
   {{kbd:push}} says why instead of pushing.{{ai}} A checked-out agent-session branch is
-  never pushed or published by GitDesktop: its push buttons are held the same way.{{/ai}}
+  never pushed or published by Universal Git Desktop: its push buttons are held the same way.{{/ai}}
 - A push to a **mirror remote** (one set up with \`remote.<name>.mirror\`), including a tag
   push and deleting a branch or tag there, is refused with the reason before Git runs,
   since a mirror push can remove branches on that remote. So is a push of a branch into
@@ -1567,7 +1567,7 @@ right on the **Push** and **Pull** buttons.
 A repo with no remote gets **Publish repository…** in the sync bar, and in the panel that
 stands in for the forge tabs until a remote exists. On **GitHub** the dialog opens with an
 **Owner** select above the name: your own account first, then your organizations (up to
-100). Whichever you pick is where the repository is created — GitDesktop then adds it as
+100). Whichever you pick is where the repository is created — Universal Git Desktop then adds it as
 \`origin\` and pushes the current branch. Organizations that don't let you create
 repositories stay in the list, disabled, with **Can't create repositories** on the row.
 
@@ -1598,7 +1598,7 @@ in its worktrees.
 
 ## Stash and reapply
 
-When a **Pull** would overwrite uncommitted changes, git refuses it — and GitDesktop offers
+When a **Pull** would overwrite uncommitted changes, git refuses it — and Universal Git Desktop offers
 **Stash and reapply**: your changes are set aside in the stash (untracked files included),
 the pull runs, then they come back on top of it. If reapplying them hits conflicts, the
 banner in **Changes** says so, the conflicted files appear there to resolve as usual, and
@@ -1621,15 +1621,15 @@ uncommitted changes would otherwise block the operation.
 
 Ignored files are handled differently. When a pull that merges or fast-forwards, a merge,
 or an update of the branch you're on would replace a file Git ignores (a private config
-or local build output, say), GitDesktop stops before touching your branch or files and
+or local build output, say), Universal Git Desktop stops before touching your branch or files and
 names the files in the way (the first few, with a count of the rest): move them aside,
-then run it again. No stash prompt appears for this, because the stash GitDesktop makes
+then run it again. No stash prompt appears for this, because the stash Universal Git Desktop makes
 leaves ignored files where they are.
 
 ## Safer pull with rebase
 
 The Pull menu's caret offers **Pull with rebase**, which replays your local commits on top
-of the upstream's. Before it runs, GitDesktop checks whether the upstream's history was
+of the upstream's. Before it runs, Universal Git Desktop checks whether the upstream's history was
 rewritten past commits that are still on your branch, which is the case where Git's own
 fork-point rule replays them away with no conflict to stop it. When there are any, the pull
 stops, names those commits, and asks whether to keep or drop them: keeping replays them on
@@ -1652,7 +1652,7 @@ touches \`upstream\`, so this is how a fork sees the source repo's new commits.)
 
 ## Auto-fetch
 
-By default, GitDesktop quietly fetches in the background so the ahead/behind counts stay
+By default, Universal Git Desktop quietly fetches in the background so the ahead/behind counts stay
 current without pressing **Fetch**. It runs on an interval while the window is focused, once
 more when you return to the app or open a repo, and again right after you **merge a pull
 request** so the merge shows up locally without a manual Fetch. It only updates your view of the remote
@@ -1664,7 +1664,7 @@ when the repo was last fetched. Turn it off, or change the interval, under
 ## Safer force push
 
 If your local history was rewritten (for example, after amending a commit that was
-already pushed), GitDesktop detects the divergence and turns Push into a **confirmed
+already pushed), Universal Git Desktop detects the divergence and turns Push into a **confirmed
 force push using \`--force-with-lease --force-if-includes\`** — which refuses to overwrite
 work someone else pushed unless your branch already includes it, even when auto-fetch has
 already updated your view of the remote. On a Git older than 2.30, or a branch with no
@@ -1729,7 +1729,7 @@ disabled, saying so, until every conflict is resolved. When one side of a confli
 a file, the editor names the removal instead of showing regions, and the same whole-file
 accept actions choose between keeping the file and taking the deletion; when you've edited
 the surviving file yourself, **Mark resolved** keeps that edit. A file you resolved outside
-GitDesktop (its conflict markers gone, but Git still listing it as conflicted) offers
+Universal Git Desktop (its conflict markers gone, but Git still listing it as conflicted) offers
 **Mark resolved** too, staging it exactly as it is on disk, and so does one you emptied,
 deleted while both sides still have a version of it, or left with markers the editor can't
 split into regions. **Mark resolved** asks before staging a file that still has conflict
@@ -1764,7 +1764,7 @@ on the file's context menu, and in the command palette ({{kbd:command-palette}})
 file's sides and streams a proposal; you review it as a diff against your side, flip to the
 proposed file or the *ours* / *theirs* / *base* versions, then **Accept & stage** to apply
 it — nothing is written until you accept. A file with any version over 80,000 characters
-is too large for AI, and GitDesktop says so instead of sending it. If the file changed on
+is too large for AI, and Universal Git Desktop says so instead of sending it. If the file changed on
 disk after the proposal started, accepting writes nothing and the proposal stays on screen
 until you regenerate it from the file as it is now. **Regenerate** for another attempt, or
 **Discard** to drop the proposal. When a proposal still has conflict markers, a warning
@@ -1795,7 +1795,7 @@ that runs the sign-in in-app, and if a session **expired or was revoked** it bec
 instead of a dead end. When GitHub's **API rate limit** is in effect, the tab says so,
 with the time access resumes when GitHub reports it; your sign-in is untouched, so
 there's nothing to reconnect. GitLab does the same when its CLI names the limit.) While a
-GitHub limit is in effect, GitDesktop holds back most of the requests the limit covers
+GitHub limit is in effect, Universal Git Desktop holds back most of the requests the limit covers
 until it lifts, and most actions that need one say so. When a token is within a week of
 expiring, a quiet **dismissible notice** at the top of this tab (and the Issues tab)
 reminds you to reconnect before it lapses.
@@ -1883,7 +1883,7 @@ when that's refused. A worktree that already contains the pull request's tip rep
 "Worktree already up to date." and is left as it is. If the two histories have diverged,
 updating asks first (**Reset this worktree to the PR?**, or **…the MR?** on GitLab),
 listing the commits that resetting would discard (the newest 20, with a note when there
-are more), and noting when its uncommitted changes would go too. When GitDesktop can
+are more), and noting when its uncommitted changes would go too. When Universal Git Desktop can
 locate the worktree's folder, the success message offers **Open worktree**, which
 switches to it right away. The new worktree shows up in **Worktrees…** like any other.
 
@@ -1903,7 +1903,7 @@ requested: me**, **My teams**) alongside searchable **author** and **label** row
 showing how many of the loaded rows it covers, with long lists scrolling inside the
 popup. On **GitHub** and **GitLab** the filtering happens on the server, across the
 whole repository you're currently viewing. On a very large GitLab repository a filter
-can need more of the list than GitDesktop searches, and the list says so rather than
+can need more of the list than Universal Git Desktop searches, and the list says so rather than
 guessing. Type any author or label name and the funnel offers to filter by exactly
 that, whether or not the list has shown it. Several picks within one group widen the
 list (any of them matches), while picks in different groups narrow it. The **Mine**
@@ -2074,7 +2074,7 @@ reason, with an **Open on GitHub** link unless the image is itself a link.
 Those references are links once a body is rendered. On **GitHub** and **GitLab**, a
 **#123** in a description, comment, review thread,{{ai}} AI review,{{/ai}} or release note opens that
 pull request or issue right here in the app — GitHub numbers issues and pull requests in
-one sequence, so GitDesktop works out which of the two you meant and takes you to the
+one sequence, so Universal Git Desktop works out which of the two you meant and takes you to the
 matching tab (a body you're viewing under a fork's other remote opens the item on the
 forge instead, so the number always lands where it belongs); on GitLab, **#123** is an
 issue and **!123** a merge request. **@user** opens that person's profile in your
@@ -2089,13 +2089,13 @@ code block stays plain text everywhere.
 Web and **mailto:** links get a card of their own. Pause the pointer on a link in
 any rendered body, or land on it with Tab, and the card names where it goes right
 away: a web link's domain and full URL, or the address a **mailto:** link would
-write to. Esc dismisses it, the same as a reference card. For a web link GitDesktop
+write to. Esc dismisses it, the same as a reference card. For a web link Universal Git Desktop
 then fills in the page's title, description, and image where the site publishes
 them. That lookup is **Fetch link previews** under **Settings → General**, on by
 default; turn it off and the cards show the destination alone. Pages on private or
 local network addresses are never fetched.
 
-In a description, comment, or other body GitDesktop renders with its repository
+In a description, comment, or other body Universal Git Desktop renders with its repository
 in view, a link written relative to that repository opens on **GitHub**,
 **GitLab**, or **Bitbucket** in your browser, with its card naming the path and
 the forge. Anywhere a link can't be opened (one leading outside the repository,
@@ -2119,7 +2119,7 @@ with \`main\`** when the forge (or the local prediction below) finds none; where
 can answer, it says the conflicts can't be checked. When a pull request no longer merges
 cleanly into its base, the strip says so, naming the base branch. On a hosted pull
 request that status stays on one line: a line too long for the panel is cut short; hover
-it to read the rest. Whenever GitDesktop can work out
+it to read the rest. Whenever Universal Git Desktop can work out
 **which files clash**, it lists them right under that sentence — up to five paths, then
 *and N more* (hover it for the rest). **GitHub** and **GitLab** answer that question
 themselves; while a forge is still working it out the strip keeps reading **Checking for
@@ -2132,7 +2132,7 @@ empty checks list there means *never ran*, not *passed*. In the list, **GitHub**
 **GitLab** rows carry a **Conflicts** chip (icon plus the word) on open pull requests,
 so you can spot a conflicting one without opening it.
 
-On a hosted pull request, **Resolve conflicts** settles it right here. GitDesktop
+On a hosted pull request, **Resolve conflicts** settles it right here. Universal Git Desktop
 merges the base branch into the pull request's **head** branch in an
 **isolated worktree** (your own branch and working tree are untouched, the same way a
 local PR's merge works; see *Local PRs* below) and
@@ -2168,7 +2168,7 @@ the head up to date on the forge — a merge of the base into it. GitHub runs th
 update as a background job, so the strip switches to **GitHub is updating this branch from
 \`main\`…** — controls disabled, the reason on hover — and holds there until a fresh
 comparison shows the head caught up, which is when the confirmation arrives. If GitHub
-is still working by the time GitDesktop stops watching, a notice says so and the strip
+is still working by the time Universal Git Desktop stops watching, a notice says so and the strip
 falls back to whatever the mergeability read is reporting by then — usually **Couldn't
 determine mergeability.** with a **Retry**, since GitHub leaves the answer undecided
 while it works and the mergeability check has stopped asking by then. The caret
@@ -2197,7 +2197,7 @@ A pull request can merge cleanly and still be refused, and the strip names the r
 on both **GitHub** and **GitLab**.
 
 On **GitHub** the refusal is the base branch's rules going unmet, and the line names
-what is outstanding: **Merge is blocked — waiting on: build, fragment.** GitDesktop
+what is outstanding: **Merge is blocked — waiting on: build, fragment.** Universal Git Desktop
 asks GitHub what that branch requires and matches it against the checks on this pull
 request, counting a context as outstanding when it has never reported, or when its most
 recent run failed, was cancelled, is still running, or has gone stale. Four are named,
@@ -2223,7 +2223,7 @@ pull request never loses the route to updating it — except on a promotion pull
 request, where the update stays withheld for the same reason as above.
 
 **Merge** stays available throughout. Whoever holds bypass permission on those rules
-can merge anyway, and nothing GitDesktop can read from here says whether you're one of
+can merge anyway, and nothing Universal Git Desktop can read from here says whether you're one of
 them — so the button stays live and the call stays yours. If the forge does refuse the
 merge, the notice carries that same line beside the forge's own words. **Bitbucket**
 publishes no mergeability of its own, so no blocked line arms there.
@@ -2274,29 +2274,29 @@ dialog stays open with your text, loads the new default, and you can merge again
 with an older gh, a merge with an edited message isn't sent and the error says to
 update gh.
 
-Before a pull request or merge request merges, GitDesktop reads its state from the
+Before a pull request or merge request merges, Universal Git Desktop reads its state from the
 forge. One that was closed (declined or superseded on **Bitbucket**) or already merged
 since you opened it isn't merged, and the message says which; on GitHub and GitLab,
 reopen a closed one first if you still want it merged. A **GitLab** merge request that
 is already being merged is left as it is: check it again in a moment to see the result.
 If the state read fails (the forge can't be reached, refuses the read, or sends an
-answer GitDesktop can't read), nothing is merged and you can try again.
-Merges an agent sends through GitDesktop's MCP server get the same check.
+answer Universal Git Desktop can't read), nothing is merged and you can try again.
+Merges an agent sends through Universal Git Desktop's MCP server get the same check.
 
 The **Delete _branch_ on the remote after merging** checkbox starts ticked when **After
 merging** is on in *Branch rules*, except for a pull request from a fork, the default
 branch, a promotion branch, an agent session's branch, or a branch a rule blocks from
-deletion; if the merge dialog opens while GitDesktop is still loading the branch rules,
+deletion; if the merge dialog opens while Universal Git Desktop is still loading the branch rules,
 or when it can't tell which branch is the default, the setting doesn't tick it.
 Otherwise a **GitLab** merge request or **Bitbucket** pull request starts the checkbox
 from its own delete choice made on the forge, forks included, and a **GitHub** pull
 request starts unticked. An agent session's branch and a branch a rule blocks from
 deletion can't be deleted from the dialog, and the default branch gets no checkbox.
-GitDesktop asks the forge to delete the branch only when the checkbox is ticked.
+Universal Git Desktop asks the forge to delete the branch only when the checkbox is ticked.
 On **GitHub** it deletes the branch only once GitHub reports the pull request merged, so
 a pull request a merge queue takes, one GitHub merges once its requirements pass, or one
 GitHub hasn't reported merged yet keeps its branch and shows **Queued to merge** until
-GitDesktop sees it merged. GitHub's own **Automatically delete head branches**
+Universal Git Desktop sees it merged. GitHub's own **Automatically delete head branches**
 repository setting can still delete the branch after a merge, whatever the checkbox
 says.
 
@@ -2314,11 +2314,11 @@ things follow from that (**GitHub** only — the fork model here is GitHub's):
 - **Push follow-up commits to the contributor's branch.** When you've committed on top
   of a fork pull request's head locally, publishing that branch would put a stray copy
   in your own repository. When the branch's history shows it's that pull request's
-  work, GitDesktop offers to push your commits to its **branch on the fork** instead,
+  work, Universal Git Desktop offers to push your commits to its **branch on the fork** instead,
   wiring up the remote it needs — the pull request picks them up. That takes the contributor's
   *Allow edits by maintainers*; without it the offer says so, and publishing to your
   own remote anyway is still one click away. When publishing asks first, its prompt opens
-  while GitDesktop looks for that pull request and holds **Publish** for up to 10
+  while Universal Git Desktop looks for that pull request and holds **Publish** for up to 10
   seconds; the offer takes the prompt's place as soon as the pull request turns up. A
   **Publish** pressed after those 10 seconds, before the pull request turns up, goes
   ahead without the offer, and so does a publish whose check itself fails (for example
@@ -2347,7 +2347,7 @@ Bitbucket don't expose that hunk, so their cards show the line chip alone. Revie
 \`suggestion\` blocks render as a **Suggested change** diff — the anchored lines against
 the proposed replacement (a labeled block of just the replacement where the originals
 can't be recovered). That block gets an **Apply** button on **GitHub, GitLab, and
-Bitbucket** PRs alike — GitDesktop's
+Bitbucket** PRs alike — Universal Git Desktop's
 local answer to GitHub's *Commit suggestion* (which has no public API): it writes the
 change straight to your **working tree**, first verifying the target lines still match what
 the reviewer saw (it refuses honestly if the file has drifted) and preserving the file's
@@ -2420,7 +2420,7 @@ changes, the file's earlier version stays on screen until you close the comment,
 A **Review in progress** bar shows the pending count with **Submit review…** and
 **Discard**. Submitting opens a dialog to choose a **verdict** — **Comment**, **Approve**,
 or **Request changes**. All three always show: one that isn't usable yet stays on screen,
-disabled, and names what it's waiting on — *available once GitDesktop connects to GitLab*
+disabled, and names what it's waiting on — *available once Universal Git Desktop connects to GitLab*
 (or Bitbucket) — so you can see the option exists and what makes it work.
 **Request changes** requires a summary. Submit posts all your pending drafts as one batch
 review (it works with no drafts too, for a plain verdict + summary). To keep a retry from
@@ -2432,7 +2432,7 @@ the command palette ({{kbd:command-palette}}).
 
 The dialog's **Submit**, and the pull request's own **Approve** and **Request changes**
 buttons, wait the same way while an update's new diff loads. Line comments and those
-three also wait while GitDesktop checks that the diff is the comparison the pull request
+three also wait while Universal Git Desktop checks that the diff is the comparison the pull request
 names, a check that runs as the diff first loads, and when it can't confirm that, they
 say so and it checks again when the pull request refreshes. If that first load fails,
 **Retry** on the Files tab loads it again. Revoking your approval or your change
@@ -2532,7 +2532,7 @@ The same **Generate** button is on the **Edit** dialog too, so you can
 write or regenerate an existing PR's title and description at any time — including for pull
 requests from forks. The Create dialog also has an optional collapsed **Notes for
 reviewers** field below the description — it pre-fills from any notes an agent (or another
-MCP client with write access) deposited for the head branch via the GitDesktop MCP, and
+MCP client with write access) deposited for the head branch via the Universal Git Desktop MCP, and
 you can edit or clear it. When you create the PR, the notes post as its **first
 conversation comment** (under a *🗒️ Notes for reviewers* header, from your own account)
 before any automated review runs, and that review reads them as context; on GitHub and
@@ -2635,7 +2635,7 @@ stack: one that navigates as a unit and **merges bottom-up as a single operation
 this repository's own pull requests can chain — a **fork** pull request never joins a
 stack — and where a repository has more open pull requests than fit one page, it won't
 guess at a chain it can't see whole. When one of those holds it back, a short note sits
-where the offer would: too many open pull requests to scan, stack state GitDesktop couldn't
+where the offer would: too many open pull requests to scan, stack state Universal Git Desktop couldn't
 read, or a fork pull request targeting this branch. (GitLab finds stacked merge requests on its own and
 Bitbucket has no stacks, so this is GitHub-only.)
 
@@ -2671,7 +2671,7 @@ has no labels or review-request events, so those don't appear. Its **CI checks**
 from the PR head commit's build statuses — name, state, and a **link out** to each status;
 Bitbucket exposes no fetchable job logs, so these don't peek inline the way GitHub Actions
 and GitLab pipeline jobs do. Bitbucket publishes no mergeability field either, so a
-conflict here is **predicted locally** — GitDesktop merges your fetched copies of the two
+conflict here is **predicted locally** — Universal Git Desktop merges your fetched copies of the two
 branches in memory and labels the strip as a local prediction — and **Resolve conflicts**
 then works just as it does elsewhere (see *Conflicts with the base branch* above). That
 same local prediction stands in anywhere the forge answer is missing, including a GitHub
@@ -2686,7 +2686,7 @@ written into the repo. When you're ready, **promote** a local PR to a real pull 
 on GitHub or Bitbucket, or a merge request on GitLab, in one click, history preserved.
 On a GitHub or GitLab repo the description and comment box complete **@** mentions and
 **#** references (**!** merge requests too on GitLab) like the hosted ones, and render
-them as links you can click through. Rename a branch in GitDesktop (in the app or through
+them as links you can click through. Rename a branch in Universal Git Desktop (in the app or through
 its MCP server) and open local PRs whose head or base used the old name follow it.
 The create dialog, **New local pull request**, opens its **Merge** and **Base** pickers the
 way the hosted **Create pull request** dialog does for a pull request within your own
@@ -2734,7 +2734,7 @@ first. A promotion PR keeps the Approve-then-Merge route. **Resolve pull request
 conflicts** in the command palette ({{kbd:command-palette}}) does the same for the
 selected local PR.
 
-If a merge does hit conflicts, GitDesktop runs it in an **isolated worktree** —
+If a merge does hit conflicts, Universal Git Desktop runs it in an **isolated worktree** —
 your branch and working tree are left untouched, so you don't need a clean tree (unless
 you're merging into the branch you're currently on). The PR view opens a **resolve
 surface** with the conflicted files and the in-app conflict editor (see *Syncing &
@@ -2755,10 +2755,10 @@ On any PR (GitHub, or a GitLab MR), run a streamed **code review** or a focused
 **security audit** of its changes using your chosen review model, and optionally post
 the result as a comment. A general review builds on **soft context** where it exists:
 your prior review of the PR, findings other AI reviewers (Copilot, CodeRabbit) left, and
-**GitDesktop's own earlier comments on the PR**, replies GitDesktop itself posted inside
+**Universal Git Desktop's own earlier comments on the PR**, replies Universal Git Desktop itself posted inside
 review threads included, so on a re-review it treats a finding it already refuted or
 marked fixed as resolved instead of raising it cold. It also reads any **Notes for
-reviewers** the author left (deposited per branch by an agent through the GitDesktop
+reviewers** the author left (deposited per branch by an agent through the Universal Git Desktop
 MCP, or typed into the Create PR dialog and posted as the PR's first comment) as
 first-class grounding context, so a deliberate, documented decision isn't re-flagged.
 Those notes reach **every** review of a GitHub or GitLab PR: the automated ones, and the
@@ -2828,7 +2828,7 @@ tools so that, instead of relying on the prompt's truncated summary, it pulls th
 diff**, reads any file at any ref, searches the repo, runs history, and reads the
 PR's existing comments and threads — so big PRs stop hedging about the part they couldn't
 see. It works two ways depending on your review model. **CLI agent models** (Claude,
-Copilot, opencode) get the tools through GitDesktop attaching to the run as a **read-only
+Copilot, opencode) get the tools through Universal Git Desktop attaching to the run as a **read-only
 MCP server**. **HTTP/API models** (Anthropic, OpenAI, Google AI Studio,
 OpenAI-compatible, OpenRouter, Ollama) get a **native, read-only tool loop**
 instead — with **no review workspace to prepare**, so those reviews start instantly
@@ -2847,14 +2847,14 @@ click to turn on agentic review for full coverage. A couple of caveats: each too
 call, so agentic runs are slower and pricier than a one-shot review; and small local models
 (some Ollama models) may not support tool calling — the review fails with a clear message
 suggesting you turn agentic off or pick another model. (Codex reviews already explore the
-repo on their own but can't attach the GitDesktop tools, so they get the file-exploration
+repo on their own but can't attach the Universal Git Desktop tools, so they get the file-exploration
 framing without the PR tools.) When an agentic run finishes, the panel shows only its
 final review; the exploration narration it streamed along the way is tucked under a
 collapsible **Thought process** disclosure below the review (and saved with it in
 *Previous reviews*).
 
-Every AI-posted review is **clearly machine-authored**: a branded GitDesktop header and
-footer on the comment, and on a **local PR** a "GitDesktop" bot author with a robot avatar.
+Every AI-posted review is **clearly machine-authored**: a branded Universal Git Desktop header and
+footer on the comment, and on a **local PR** a "Universal Git Desktop" bot author with a robot avatar.
 On **GitLab**, add a project or group access token in **Settings → Accounts** (see
 *Settings & updates*) and your AI reviews post as the real **GitLab project bot** rather
 than your signed-in \`glab\` account.{{/ai}}`,
@@ -3043,7 +3043,7 @@ it.
 
 **Referenced issues follow your work.** When a **branch name**, a commit's message (in the
 commit detail view), or a pull request's title or description mentions one of the linked
-project's issue keys (e.g. \`PROJ-123\`), GitDesktop shows a compact **referenced Jira
+project's issue keys (e.g. \`PROJ-123\`), Universal Git Desktop shows a compact **referenced Jira
 issues** row there. Click a key to jump to that issue in the **Jira** section of the Issues
 tab. Only the **linked project's** key is matched — no other project and no generic key
 pattern.
@@ -3119,7 +3119,7 @@ The switch is for this visit only (nothing is saved), and the command palette ca
 **Restore card** on an archived card's own menu puts it back on the board, in place and
 with no prompt, since archiving was the step that asked. The card stops being archived as
 you click, and stays that way: GitHub's own read of it can lag by a few seconds, so
-GitDesktop keeps the answer the write gave rather than asking again. Under a saved view
+Universal Git Desktop keeps the answer the write gave rather than asking again. Under a saved view
 the card is back straight away too, and the next refresh settles whether that view's
 filter keeps it. **Remove from project…** is still there too, and still confirms. Four
 rows would change what the card IS: **Move to**, **Position**, **Edit draft…** and
@@ -3176,7 +3176,7 @@ date, and how long ago it was posted. A project with no updates shows no strip a
 Click the strip, or press {{key:enter}} or {{key:space}} on it, to fold out the history
 below it, newest first. Each entry carries its status, who posted it, when, its start and
 target dates, and its note rendered as Markdown. {{key:up}} and {{key:down}} move
-between entries and {{key:home}} and {{key:end}} reach the first and last. GitDesktop
+between entries and {{key:home}} and {{key:end}} reach the first and last. Universal Git Desktop
 reads the newest 25; when there are more, the history ends with **Older updates are on
 GitHub**. The history starts folded each time you pick a project.
 
@@ -3233,7 +3233,7 @@ there too.
 The **⋯** menu beside **Project** looks after the project itself:
 
 - **New project…** creates one under this repository's owner and puts it on screen. It
-  is linked to this repository whenever GitDesktop could read the repository; the dialog
+  is linked to this repository whenever Universal Git Desktop could read the repository; the dialog
   names the repository it links to, or says the project will be created unlinked under the
   owner's account. It starts with a single table view and GitHub's default fields. A
   repository with no projects offers **New project…** in place of the board.
@@ -3364,7 +3364,7 @@ iteration when an iteration field places it, stopping at the first and last.
 {{key:alt+shift+left}} and {{key:alt+shift+right}} move the target date alone, never to
 before the start; an item placed by an iteration can't be resized that way. On the title
 cell these keys say to move to the timeline first. The bar moves as you press and the
-toolbar shows the write on its way; hold the keys down and GitDesktop keeps saving to
+toolbar shows the write on its way; hold the keys down and Universal Git Desktop keeps saving to
 catch up with the bar. A very long hold can stop short of it, and then the roadmap
 refreshes to show the dates GitHub saved. A write GitHub refuses puts the dates back and
 says why. When a shift can't happen (no dates to move, a sign-in or access that can't
@@ -3392,7 +3392,7 @@ board.
 Open an issue or pull request from its card and it lands on its own tab. A card from the
 other side of a fork's **Fork | Upstream** lens switches sides and opens there. One from
 another repository opens in the app too when a clone of it is among your repositories:
-GitDesktop switches to it and opens the item, a pull request in the worktree that has its
+Universal Git Desktop switches to it and opens the item, a pull request in the worktree that has its
 branch checked out when there is one, an issue in the main workspace. A card with no
 clone among your repositories opens on GitHub in your browser, and so does one whose
 clone can't be confirmed in time, or turns out not to be that repository (its folder is
@@ -3539,7 +3539,7 @@ organization doesn't let you set its fields; a move across a selection takes onl
 issues it can. An ungrouped board has no columns to move between, so its cards carry
 no **Move to** section, and a card whose contents you can't see carries none either.
 
-{{ai}}An agent connected to GitDesktop's MCP server can read this repository's boards too.
+{{ai}}An agent connected to Universal Git Desktop's MCP server can read this repository's boards too.
 With remote writes allowed it can add, move, archive and restore cards, set their fields,
 edit drafts and post status updates (see *Agent sessions*).
 
@@ -3563,9 +3563,9 @@ outside the columns cancels the drag without writing anything, and letting go on
 card's own place changes nothing.
 
 Hold the keys down and the board keeps up: the cards move as fast as you press, and
-GitDesktop writes where the card finally rests rather than every step it passed through.
+Universal Git Desktop writes where the card finally rests rather than every step it passed through.
 The card holds its new spot until GitHub's answer is known. GitHub sometimes reports a
-failure for a move it did make, so while the board is on screen GitDesktop reads it again
+failure for a move it did make, so while the board is on screen Universal Git Desktop reads it again
 before saying anything: a move that landed stays where you put it with no message, and one
 GitHub refused goes back, with a message saying why. It goes back with that message too
 if no fresh read arrives in time, or straight away once no view on screen can check the
@@ -3680,7 +3680,7 @@ part in GitHub Discussions for the repo. (Discussions must be enabled on the rep
   the thread**.
 - **Create a discussion**, or **create an issue from a discussion** when a thread turns
   into actionable work (the new issue links back to it).
-- If GitDesktop can see that your GitHub sign-in can't write discussions, the
+- If Universal Git Desktop can see that your GitHub sign-in can't write discussions, the
   discussion list, the New discussion dialog, and the thread all say so up front and
   offer an in-app reconnect (or a copyable refresh command) before a write fails.
 - A discussion you're reading stays on screen if a background refresh fails, with a line
@@ -3766,7 +3766,7 @@ pipelines show here too (see below).
   fork pull request — says so in the run, and **Approve and run** (it confirms first)
   releases it. The same offer appears above the pull request's checks list,
   and in the command palette with no default shortcut. Run approval is a GitHub feature,
-  so GitDesktop offers it there only — there's no approval action on GitLab or Bitbucket
+  so Universal Git Desktop offers it there only — there's no approval action on GitLab or Bitbucket
   pipelines.
 - **Run workflow…** manually dispatches a workflow (one with a \`workflow_dispatch\`
   trigger) on a branch you choose. The workflow's \`workflow_dispatch\` inputs show as
@@ -3943,7 +3943,7 @@ The tab fetches when you open it — use the refresh button for the current stat
     label: "Bitbucket repositories",
     body: `# Bitbucket repositories
 
-GitDesktop works with **Bitbucket Cloud** repositories. Connect once in **Settings →
+Universal Git Desktop works with **Bitbucket Cloud** repositories. Connect once in **Settings →
 Accounts**: create an **Atlassian API token** at id.atlassian.com, then enter your
 Atlassian **account email** (not your Bitbucket username) and the token. It needs the
 five read scopes \`read:user:bitbucket\`, \`read:workspace:bitbucket\`,
@@ -3962,7 +3962,7 @@ Once connected:
 
 - **Clone browser** — the **Clone repository** dialog ({{kbd:clone-repository}}) gains a
   **Bitbucket** tab that lists your repositories to filter and clone. (Cloning a private
-  repo uses your system git credentials, e.g. Git Credential Manager — GitDesktop doesn't
+  repo uses your system git credentials, e.g. Git Credential Manager — Universal Git Desktop doesn't
   inject the API token into git.)
 - **Pull requests** — the **Pull Requests** tab lists a Bitbucket repo's PRs; open one to
   read its **diff**, **comments**, and **build statuses**, and to act on it: **comment**,
@@ -4010,7 +4010,7 @@ Once connected:
 - **Publish a local repo** — a repo with no remote can be published to Bitbucket. From
   the sync bar's **Publish repository…** (or the not-ready panel), pick **Bitbucket**,
   choose a **workspace**, give it a name (which becomes the URL slug), and optionally a
-  description, website, and private/public — GitDesktop creates the repo, adds it as
+  description, website, and private/public — Universal Git Desktop creates the repo, adds it as
   \`origin\`, and pushes the current branch. (Bitbucket has no topics, so there's no topics
   field.)
 - **Repository settings** — for a repo you **admin**, the repo ⋮ menu's **Repository
@@ -4192,7 +4192,7 @@ empty for your account's default. The agent works in an **isolated git worktree*
 throwaway branch (\`gd/session/…\`) that never touches your working tree, and commits a
 **checkpoint** each turn. It works in the open: the conversation shows a **step-by-step
 transcript** of each file it reads, edits, searches, and command it runs, interleaved
-with its narration. When GitDesktop can tell a conversation can't be continued (the
+with its narration. When Universal Git Desktop can tell a conversation can't be continued (the
 agent doesn't have it, or the installed opencode can't continue it), the turn starts a
 fresh one and the timeline says so.
 **Expand any edit step** to see that file's diff inline, watch its
@@ -4240,13 +4240,13 @@ and tells you when a pick needs a container session — with Codex it points you
 **mid-session** — the picker appears in a running session's reply box too, and a new choice
 applies from your next turn.
 
-**The other direction — GitDesktop *as* a server.** At the bottom of the panel, **Use
-GitDesktop as an MCP server** lets any external MCP client (Claude Desktop, Cursor, Claude
+**The other direction — Universal Git Desktop *as* a server.** At the bottom of the panel, **Use
+Universal Git Desktop as an MCP server** lets any external MCP client (Claude Desktop, Cursor, Claude
 Code) use *this* repo's tools. **Reads are always on and are the default**: status, log,
 diffs, blame, branches, file history/read, PRs, issues, CI logs, labels, milestones,
 releases, a PR's full timeline, and **project boards** (their fields, cards, saved views
 and status updates). The PR, issue, and CI tools work
-across **GitHub, GitLab, and Bitbucket** — they route through GitDesktop's forge layer and
+across **GitHub, GitLab, and Bitbucket** — they route through Universal Git Desktop's forge layer and
 dispatch by the repo's remote (Bitbucket covers PRs and pipelines, but not issues — its
 native tracker is deprecated). The project tools are GitHub-only and reach this
 repository's linked projects, then its owner's, resolved from the **origin** remote. If the
@@ -4258,7 +4258,7 @@ embeds its absolute path), and on Windows a dedicated update-safe \`gitdesktop-m
 (so running servers never block app updates).
 **Copy** the snippet and paste it into your client's config, or hit **Write to
 .mcp.json** to merge the \`gitdesktop\` entry into the open repo's \`.mcp.json\` for you —
-existing servers are preserved, and you're asked before an existing GitDesktop entry is
+existing servers are preserved, and you're asked before an existing Universal Git Desktop entry is
 replaced. Or **install it globally** for **Claude Code** or **Copilot** — a per-client row
 for each adds the \`gitdesktop\` entry to that client's user config (so it's in *every*
 project, no per-repo file) via the client's own CLI, with a project-aware \`--repo\` so the
@@ -4274,7 +4274,7 @@ absolute paths for portable \`\${GITDESKTOP_BIN:-gitdesktop-mcp}\` / \`\${CLAUDE
 ones a teammate can commit (they point \`GITDESKTOP_BIN\` at their own launcher, or keep
 \`gitdesktop-mcp\` on their PATH), and **Allow write tools** adds \`--allow-write\` so an agent
 can also **create**, **comment on**, set the **status** of, and **approve** *this repo's*
-local PRs — and create, comment on, and set the status of its **local issues** — GitDesktop's
+local PRs — and create, comment on, and set the status of its **local issues** — Universal Git Desktop's
 own app-data review artifacts (nothing is pushed).
 
 To make the bare launcher command actually resolve in a terminal (so the **Shareable
@@ -4310,7 +4310,7 @@ writes a merge commit takes a second pair for that commit. The same flag also un
 linked Jira project's write \`jira_*\` tools — **comment**, **close/reopen**, **create**,
 **assign**, and **update** (due date, priority, labels) its issues. Issue writes cover
 GitHub and GitLab (not Bitbucket); discussions and project boards are GitHub-only; PR
-comments cover all three. PR comments an agent posts carry a small **Posted by GitDesktop**
+comments cover all three. PR comments an agent posts carry a small **Posted by Universal Git Desktop**
 footer so they're identifiable as automated, and on the read side an agent can pull a pull
 request's full comment set — the conversation, review summaries, and the file:line review
 threads. A board open in the app picks up an agent's project change on its next refresh:
@@ -4334,13 +4334,13 @@ publish its branch. A branch marked **Keep local** is refused the same way: push
 force-push and pull-request creation won't publish it, and none of the three pushes to a
 remote configured as a mirror.
 
-The server also exposes GitDesktop's own **AI generation recipes** (always on, no flag):
+The server also exposes Universal Git Desktop's own **AI generation recipes** (always on, no flag):
 \`generate_commit_message\`, \`generate_pr_description\`, and \`generate_branch_name\` each hand
 the agent the *same* fully assembled context and prompt the in-app feature builds — the
 staged or branch diff (with the same low-value-file budgeting), recent commit subjects as a
 style reference, your repo and global instructions, and \`.aiignore\` filtering. The tools
 don't call a model; the agent completes the returned prompt with its own inference, so you
-can trigger GitDesktop's generation from any client. The same three recipes are also exposed
+can trigger Universal Git Desktop's generation from any client. The same three recipes are also exposed
 as native **MCP prompts** (\`commit-message\`, \`pr-description\`, \`branch-name\`) — the
 slash-command-like primitive many clients surface — each handing your model the assembled
 prompt to complete.
@@ -4398,7 +4398,7 @@ for that session alone (the Options badge counts it only when it differs from yo
 in Best-of-N every arm shares the pick). Isolation is settled when the session starts, so it
 never changes under a running agent — start a new session to switch; a running session shows
 the mode it got as a chip beside its branch in the header. Choose **Container** and
-GitDesktop checks readiness right there (Docker or Podman installed, the engine running, the
+Universal Git Desktop checks readiness right there (Docker or Podman installed, the engine running, the
 agent image built) and keeps **Send** disabled until it is, naming what's missing (the
 composer says so outside the popover too, so a disabled **Send** is never a mystery). The
 states **Settings → AI** can fix (no container runtime, or the agent image not built yet)
@@ -4414,7 +4414,7 @@ timeline says so when the copy couldn't be made or there was nothing to copy.
 A repo can also layer **extra tools** into the agent container: commit a
 \`.gitdesktop/agent.Dockerfile\` (it must start
 \`FROM gitdesktop-agent:latest\`), and — after you review and confirm it in
-**Settings → AI** — GitDesktop builds it into a per-repo image this repo's container
+**Settings → AI** — Universal Git Desktop builds it into a per-repo image this repo's container
 sessions then run in.
 
 ## Finishing up
@@ -4434,7 +4434,7 @@ across restarts, split into **Active** and **Kept** tabs with search.
     ai: true,
     body: `# AI & automations
 
-GitDesktop uses AI for commit messages, branch names, PR titles/descriptions, issue and
+Universal Git Desktop uses AI for commit messages, branch names, PR titles/descriptions, issue and
 release drafts, PR reviews, CI debugging, and agent sessions. It's entirely optional and
 configured in **Settings → AI**.
 
@@ -4459,7 +4459,7 @@ Bring your own model:
   Settings. Generation runs the CLI per request, so it's noticeably slower than an
   HTTP provider and draws on your plan's quota; the agent only completes the prepared
   prompt and never explores the repo on the generation path.
-  GitDesktop runs opencode 1.x and 2.x (2.x from 2.2.0,
+  Universal Git Desktop runs opencode 1.x and 2.x (2.x from 2.2.0,
   tested with opencode 2.2.0 to 2.3.2), and an opencode it can't run is named, with the
   version it reports, in **Settings → AI**, the PR review panel, and **Settings → About**
   before any run.
@@ -4482,7 +4482,7 @@ the composer's agent picker still chooses per run.
 that isn't \`localhost\` (a box on your network, or a self-hosted endpoint), enter its URL in
 Settings → AI and add its host to the **Allowed hosts** list — or click **Allow host** on the
 prompt that appears next to a not-yet-permitted URL. Built-in providers and \`localhost\` are
-always allowed; every other host must be on your list, which GitDesktop checks before each AI
+always allowed; every other host must be on your list, which Universal Git Desktop checks before each AI
 request so it never reaches a server you didn't authorize.
 
 ## Generation
@@ -4560,7 +4560,7 @@ results are posted as a comment, commit results open from their notification row
 **Automation history** whatever your **Notify on** choice for **Automation results** is.
 **Review draft PRs when created** (off by default) controls draft handling:
 left off, a draft PR gets its automated first review when it's marked ready for review, not
-at creation — marking it ready **in GitDesktop** always fires that first review, while a
+at creation — marking it ready **in Universal Git Desktop** always fires that first review, while a
 draft readied elsewhere is picked up by the background catch-up poller within its window.
 
 - **Branch conditions.** Each enabled action can be scoped to branches: *only these branches*
@@ -4635,19 +4635,19 @@ the small programs Git runs at points like *before commit* or *before push*. Whe
   shell{{/ai}}. It covers this clone only, and \`git push --no-verify\` skips it. Once
   installed it's listed here like any other pre-push hook, so editing, disabling or
   deleting it here changes the guard too. While it's active, its row reads **Managed by
-  GitDesktop**, and **Save**, **Disable** and **Delete** on it ask first.
+  Universal Git Desktop**, and **Save**, **Disable** and **Delete** on it ask first.
 - When a hook changes on disk while it's open, the dialog catches up the next time it
   reads the script (when you select the hook, after you save, enable or disable one, or
   when you switch back to the app): an unedited script shows the new text, and an edited
   one keeps your edit and offers **Reload**. A hook whose script can't be read
   when you select it shows the reason and a **Retry**. **Save**, **Disable** and
   **Enable** stop with a notice when the terminal push guard was added or removed since
-  the list loaded, and GitDesktop never writes through a link: **Enable** and **Disable**
+  the list loaded, and Universal Git Desktop never writes through a link: **Enable** and **Disable**
   on a hook that is a link stop and say so, as does **Save** when the active hook is a
   link. **Delete** removes a hook's active and disabled copies together. A copy that is a
   link is removed as a link, so a file it points to elsewhere stays.
 - If your repo uses a hook manager — **husky**, **pre-commit**, or **lefthook** —
-  GitDesktop detects it, opens its config, and can run the right install/update command
+  Universal Git Desktop detects it, opens its config, and can run the right install/update command
   for you.`,
   },
   {
@@ -4656,11 +4656,11 @@ the small programs Git runs at points like *before commit* or *before push*. Whe
     body: `# Tasks
 
 Save your own scripts — a release or build flow, say — and run them from inside
-GitDesktop, without dropping to a terminal. Open the **Tasks** tab from the **More ▾**
+Universal Git Desktop, without dropping to a terminal. Open the **Tasks** tab from the **More ▾**
 tab menu, or from the command palette ({{kbd:command-palette}}).
 
 - **Turn it on first.** Running scripts is off until you enable it — the Tasks tab has an
-  **Enable task running** button. Your saved tasks live in GitDesktop's own data on this
+  **Enable task running** button. Your saved tasks live in Universal Git Desktop's own data on this
   machine and are **never read from a repository**, so opening or cloning a repo can never
   add or run one.
 - **Add a task.** Give it a name, an optional one-line description, and pick an
@@ -4711,7 +4711,7 @@ tab menu, or from the command palette ({{kbd:command-palette}}).
     label: "Keyboard & navigation",
     body: `# Keyboard & navigation
 
-GitDesktop is built to be driven from the keyboard. The shortcuts below show your current
+Universal Git Desktop is built to be driven from the keyboard. The shortcuts below show your current
 bindings (formatted for your platform) — rebind any of them in **Settings → Keyboard**.
 
 - **Command palette — {{kbd:command-palette}}.** Search and run any action available right
@@ -4882,7 +4882,7 @@ Sections:
   pull-request list itself switches to **Open**, **Merged**, or **Closed** to match the
   PR's current state, so one merged since the event still arrives selected. A failed
   create's entry opens that repository's pull-request list. When the
-  checkout an entry points to has been removed, GitDesktop opens another copy of
+  checkout an entry points to has been removed, Universal Git Desktop opens another copy of
   that repository when it knows one; with none left it says so and changes
   nothing.{{ai}} A review still running shows
   a live **elapsed timer** so you can see how long it's taken. When an
@@ -4909,7 +4909,7 @@ Sections:
   a *rate limited* badge instead, with no Reconnect since signing in again can't lift
   it; select the badge for GitHub's message and, on the active account, when access
   resumes if GitHub reports it. A GitLab host gets the same badge when \`glab\` names
-  the limit. GitDesktop also **warns before a token lapses**: a
+  the limit. Universal Git Desktop also **warns before a token lapses**: a
   GitLab personal-access-token session shows *token expires in N days* once it's within
   two weeks (browser/OAuth sessions renew themselves, so they carry no warning — the
   reason the sign-in flow recommends the browser option), and a GitHub PAT's expiry is
@@ -4918,11 +4918,11 @@ Sections:
   \`read:…:bitbucket\` scopes, plus the \`write:…:bitbucket\` scopes to act on PRs and
   Pipelines and the \`admin:…:bitbucket\` / \`delete:…:bitbucket\` / webhook scopes to
   manage repositories); because Atlassian never reports a token's expiry, you can enter
-  an optional **Token expires on** date so GitDesktop can warn you before it lapses.
+  an optional **Token expires on** date so Universal Git Desktop can warn you before it lapses.
   Everything here is stored in the OS keychain, replaceable or removable in place, and
   the **Reconnect forge session** command in the palette opens the same sign-in dialog
   from anywhere. While a GitHub or GitLab API rate limit is in effect, the command steps
-  aside, since reconnecting can't lift a rate limit; it returns once GitDesktop sees the
+  aside, since reconnecting can't lift a rate limit; it returns once Universal Git Desktop sees the
   limit clear.{{ai}} A separate **GitLab review-bot** block takes an optional **project
   or group access token** so your AI reviews post as that project's bot rather than your
   signed-in \`glab\` account (also OS-keychain-stored, connect or disconnect here).{{/ai}}
@@ -4938,17 +4938,17 @@ Sections:
   agents{{/ai}}) that flags anything missing (and warns when Git or the GitHub CLI is
   older than a feature needs), with a download link either way, and the current window
   position. **Re-check** runs the health check again and has the app reload the data it
-  had cached; use it after installing a tool so GitDesktop looks for it afresh without
+  had cached; use it after installing a tool so Universal Git Desktop looks for it afresh without
   waiting for each screen's own refresh.
 
 ## Staying up to date
 
-GitDesktop updates itself from GitHub Releases. It checks for a newer version on launch
+Universal Git Desktop updates itself from GitHub Releases. It checks for a newer version on launch
 and roughly every six hours in the background while the app stays open (you can turn these
 automatic checks off in **Settings → Updates**). When an update is waiting it shows a
 toast, a dot on the **Settings** gear, and an **Install & restart** banner in
 **Settings → Updates** — but it only ever installs **on your consent**, never silently.
-If changes made offline are still waiting to send, GitDesktop asks before the restart
+If changes made offline are still waiting to send, Universal Git Desktop asks before the restart
 discards them. Updates are cryptographically signed and verified by the app. You can also
 check anytime with **Check for updates now**.`,
   },

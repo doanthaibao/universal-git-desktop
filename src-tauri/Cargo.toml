@@ -2,7 +2,7 @@
 name = "gitdesktop"
 version = "0.18.0"
 description = "A fast, native desktop Git client"
-authors = ["theBGuy"]
+authors = ["doanthaibao"]
 edition = "2021"
 license = "Apache-2.0"
 
@@ -43,7 +43,7 @@ base64 = "0.23.1"
 tauri-plugin-notification = "2.3.3"
 os_info = "3"
 portable-pty = "0.9"
-# Tier-3 "GitDesktop AS an MCP server" — the read-only stdio server reached via the
+# Tier-3 "Universal Git Desktop AS an MCP server" — the read-only stdio server reached via the
 # `gitdesktop mcp` subcommand (see main.rs + docs/mcp-server-tier3.md). Linked into
 # the main binary so a shipped app can act as an MCP server with nothing extra to bundle.
 rmcp = { version = "3", features = ["server", "macros", "transport-io"] }

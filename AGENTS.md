@@ -1,6 +1,6 @@
-# AGENTS.md — GitDesktop
+# AGENTS.md — Universal Git Desktop
 
-GitDesktop is an AI-native, keyboard-first Git desktop client (Tauri 2 +
+Universal Git Desktop is an AI-native, keyboard-first Git desktop client (Tauri 2 +
 React 19) with an Astro marketing site in `site/`. Codex and other agents that
 follow the AGENTS.md convention auto-load this file whatever their role (Claude
 sessions load `CLAUDE.md` instead), so it carries repo context and hard

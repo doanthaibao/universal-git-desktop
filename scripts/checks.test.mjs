@@ -13315,8 +13315,8 @@ const EXTERNAL_CLAUSE_HEAD = "You are ALSO given findings that OTHER";
 const OWN_INCOMPLETE_LINE =
   "[own comments list may be incomplete — further dispositions may exist on the PR thread that were not read]";
 const OWN_HEADER_ONLY =
-  "## Your prior GitDesktop comments on this PR\n[none were read, but the PR's comment read may be incomplete — recorded dispositions and refutations may exist on the PR thread; do not treat their absence here as evidence they don't exist]";
-const OWN_CLAUSE_HEAD = "You are ALSO given comments attributed to GitDesktop";
+  "## Your prior Universal Git Desktop comments on this PR\n[none were read, but the PR's comment read may be incomplete — recorded dispositions and refutations may exist on the PR thread; do not treat their absence here as evidence they don't exist]";
+const OWN_CLAUSE_HEAD = "You are ALSO given comments attributed to Universal Git Desktop";
 const NOTES_INCOMPLETE_LINE =
   "[a newer notes comment may exist — the PR conversation read may be incomplete]";
 

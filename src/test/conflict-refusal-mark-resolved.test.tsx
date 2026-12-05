@@ -98,10 +98,10 @@ const COPY = {
     "This file is too large to show here, so its conflict can't be resolved region by region.",
   binary:
     "This looks like a binary file, so its conflict can't be merged as text.",
-  tail: "Take a side with Accept all current / incoming, or resolve it outside GitDesktop and then Mark resolved to stage it exactly as it is on disk.",
+  tail: "Take a side with Accept all current / incoming, or resolve it outside Universal Git Desktop and then Mark resolved to stage it exactly as it is on disk.",
   scanMarkers: " It still has conflict markers, so you'll be asked first.",
   scanFailed:
-    " You'll be asked first, because GitDesktop couldn't check this file for conflict markers.",
+    " You'll be asked first, because Universal Git Desktop couldn't check this file for conflict markers.",
   binaryTail: " You'll be asked to confirm first.",
   reread: "Couldn't re-read the file — nothing was marked resolved.",
   notConflicted: `${BASE} is no longer conflicted — nothing was changed.`,
@@ -463,7 +463,7 @@ describe("a too-large file is checked with the capless scan", () => {
     await waitFor(() => expect(confirmRequest()).not.toBeNull());
     expect(confirmRequest()?.title).toBe(`Stage ${BASE} as it is on disk?`);
     expect(confirmRequest()?.body).toBe(
-      `${BASE} looks like a binary file, so GitDesktop can't merge it or check what it holds. Staging it marks the conflict resolved with the file exactly as it is on disk now.`,
+      `${BASE} looks like a binary file, so Universal Git Desktop can't merge it or check what it holds. Staging it marks the conflict resolved with the file exactly as it is on disk now.`,
     );
     expect(gitStage).not.toHaveBeenCalled();
   });

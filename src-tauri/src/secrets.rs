@@ -1,6 +1,6 @@
 use crate::error::{AppError, AppResult};
 
-const SERVICE: &str = "com.thebguy.gitdesktop";
+const SERVICE: &str = "com.doanthaibao.universal-git-desktop";
 const KNOWN_PROVIDERS: &[&str] = &[
     "anthropic",
     "openai",

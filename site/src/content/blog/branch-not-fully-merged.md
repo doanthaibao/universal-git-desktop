@@ -2,11 +2,11 @@
 title: "Git says your branch is not fully merged. Is it?"
 description: "When a squash-merged branch is gone from the remote and pruned, git branch -d refuses it. What -d compares, how to check main has your changes, when -D is safe."
 pubDate: 2026-10-21
-author: theBGuy
+author: Universal Git Desktop
 pillar: git-safety
 tags: ["git", "branches", "merge"]
 ogImage: "/og/branch-not-fully-merged.png"
-ogImageAlt: "GitDesktop blog card reading “‘Not Fully Merged.’ Is It?” — a graph of main and a branch: two branch commits, f8e9356 and b3e4656, fold by dashed lines into main's squash commit ecf45cf (#41), while the third, 15a12e8, stays lit on the branch marked “only here”, captioned “main has the changes from two of them. the third is yours alone”."
+ogImageAlt: "Universal Git Desktop blog card reading “‘Not Fully Merged.’ Is It?” — a graph of main and a branch: two branch commits, f8e9356 and b3e4656, fold by dashed lines into main's squash commit ecf45cf (#41), while the third, 15a12e8, stays lit on the branch marked “only here”, captioned “main has the changes from two of them. the third is yours alone”."
 ---
 
 Your pull request adding cursor pagination to `GET /orders` was
@@ -271,7 +271,7 @@ own, may take it.
 
 ## Or don't do any of this
 
-[GitDesktop](/features/)'s **Clean up branches** keeps its answers to
+[Universal Git Desktop](/features/)'s **Clean up branches** keeps its answers to
 the merged question side by side and lets none stand in for another. A
 branch the default branch has reached and moved past (the ancestry test
 `-d` makes) starts out checked, unless a linked worktree holds it. One

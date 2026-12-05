@@ -231,7 +231,7 @@ mod tests {
 
     // Synthetic tags, deliberately NOT the real default markers: the parsing logic is
     // marker-agnostic, and fake words keep this file from self-reporting when
-    // GitDesktop scans its own repo.
+    // Universal Git Desktop scans its own repo.
     fn markers() -> Vec<String> {
         ["TAGX", "ZFIX", "QHACK", "WBUG", "VXX"]
             .iter()
@@ -440,7 +440,7 @@ mod tests {
 
     /// The one integration test that uses the REAL default markers — its
     /// fixture files live in a throwaway temp dir, not this checkout, so they
-    /// don't make todos.rs self-report when GitDesktop scans its own repo.
+    /// don't make todos.rs self-report when Universal Git Desktop scans its own repo.
     fn real_markers() -> Vec<String> {
         ["TODO", "FIXME", "HACK", "BUG", "XXX"]
             .iter()
@@ -454,7 +454,7 @@ mod tests {
 
         // Fixture content is assembled with `concat!` so the comment opener and
         // the real marker word never sit adjacent in THIS source file (which
-        // would self-report when GitDesktop scans its own repo); the file
+        // would self-report when Universal Git Desktop scans its own repo); the file
         // written to the temp dir still contains a genuine slash-slash marker
         // line. Line 3's marker is inside a string literal, mid-prose after
         // "the", so the gate skips it — proving prose is filtered.

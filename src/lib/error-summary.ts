@@ -417,7 +417,7 @@ const REMOTE_ACCESS_SUMMARIES: readonly (readonly [RegExp, string])[] = [
   ],
   [
     /^fatal: could not read (?:Username|Password) for /m,
-    "No credentials are stored for this remote, and GitDesktop never lets Git prompt for them. Add them to your Git credential helper, then try again.",
+    "No credentials are stored for this remote, and Universal Git Desktop never lets Git prompt for them. Add them to your Git credential helper, then try again.",
   ],
   [
     /^fatal: Authentication failed for /m,
@@ -457,9 +457,9 @@ const LONG_PATH_MARKERS = [/: Filename too long\s*$/m];
 
 /** The app's own git calls already pass `-c core.longpaths=true` (git/runner.rs),
  *  so a path this long fails only where that flag can't reach — hence the remedy
- *  is aimed at the user's other tools rather than at GitDesktop. */
+ *  is aimed at the user's other tools rather than at Universal Git Desktop. */
 const LONG_PATH_SUMMARY =
-  "Paths in this repository are longer than Windows allows by default. GitDesktop's own Git commands handle them; other tools need Windows long paths and git config --global core.longpaths true.";
+  "Paths in this repository are longer than Windows allows by default. Universal Git Desktop's own Git commands handle them; other tools need Windows long paths and git config --global core.longpaths true.";
 
 /** The humanized line for a path-length refusal, or null when the text carries
  *  none. */

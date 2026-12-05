@@ -161,7 +161,7 @@ pub(crate) mod test_support {
         })
     }
 
-    pub(crate) const HELD_REST_STDERR: &str = "GitHub's REST API rate limit has been reached, so GitDesktop didn't send this request. Try again once the limit lifts.";
+    pub(crate) const HELD_REST_STDERR: &str = "GitHub's REST API rate limit has been reached, so Universal Git Desktop didn't send this request. Try again once the limit lifts.";
     pub(crate) const NOT_FOUND_STDERR: &str =
         "HTTP 404: Not Found (https://api.github.com/repos/o/r)";
     pub(crate) const ANSWERED_STDERR: &str =

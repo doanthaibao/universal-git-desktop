@@ -282,7 +282,7 @@ async fn read_gh_token(host: String) -> TokenRead {
 /// never inherits hop 0's header.
 fn client_builder() -> ClientBuilder {
     Client::builder()
-        .user_agent(concat!("GitDesktop/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("Universal Git Desktop/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(CONNECT_TIMEOUT)
         .timeout(REQUEST_TIMEOUT)
         .redirect(redirect::Policy::none())

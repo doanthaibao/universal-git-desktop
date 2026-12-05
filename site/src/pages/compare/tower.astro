@@ -1,5 +1,5 @@
 ---
-// GitDesktop vs Tower — the priciest client in the set and the sharpest
+// Universal Git Desktop vs Tower — the priciest client in the set and the sharpest
 // terms contrast: subscription-only ($69–149/user/yr) vs free, and no Linux
 // build. Re-grounded against Tower for Mac/Windows (versions in the stamps)
 // via git-tower.com release notes, the help center (the working-with-prs
@@ -16,7 +16,7 @@ import SiteLayout from "../../layouts/SiteLayout.astro";
 import { type Group, verifiedOn } from "../../lib/compare";
 
 const base = import.meta.env.BASE_URL;
-const repo = "https://github.com/theBGuy/GitDesktop";
+const repo = "https://github.com/doanthaibao/universal-git-desktop";
 const download = `${base}download/`;
 
 const VERIFIED_ON = verifiedOn.tower;
@@ -291,7 +291,7 @@ const groups: Group[] = [
         },
         gd: {
           state: "yes",
-          note: "GitDesktop doubles as an MCP server — read-only by default",
+          note: "Universal Git Desktop doubles as an MCP server — read-only by default",
         },
       },
     ],
@@ -300,32 +300,32 @@ const groups: Group[] = [
 
 const faqs = [
   {
-    q: "Is GitDesktop a free Tower alternative?",
-    a: "For the daily Git loop and the forge loop, yes. GitDesktop is free and open source (Apache-2.0), runs on Windows, macOS, and Linux, and keeps pull-request review, CI, and issues in the app across GitHub, GitLab, and Bitbucket (on Bitbucket, issues go through a linked Jira project), with releases on GitHub and GitLab. It does not have Tower's one-keystroke undo for every operation, its local stacked branches, or its Azure DevOps and Beanstalk support — the sections above count both directions.",
+    q: "Is Universal Git Desktop a free Tower alternative?",
+    a: "For the daily Git loop and the forge loop, yes. Universal Git Desktop is free and open source (Apache-2.0), runs on Windows, macOS, and Linux, and keeps pull-request review, CI, and issues in the app across GitHub, GitLab, and Bitbucket (on Bitbucket, issues go through a linked Jira project), with releases on GitHub and GitLab. It does not have Tower's one-keystroke undo for every operation, its local stacked branches, or its Azure DevOps and Beanstalk support — the sections above count both directions.",
   },
   {
     q: "Can Tower approve pull requests?",
-    a: "No. Tower's help pages for both platforms document the pull-request actions as adding a comment, merging, closing, and inspecting (the Mac app adds check out), and comments form a single conversation on the whole PR. There is no approve or request-changes action and no line-anchored commenting. GitDesktop submits real reviews on GitHub, GitLab, and Bitbucket: line-anchored threads, suggestions applied locally, and a verdict.",
+    a: "No. Tower's help pages for both platforms document the pull-request actions as adding a comment, merging, closing, and inspecting (the Mac app adds check out), and comments form a single conversation on the whole PR. There is no approve or request-changes action and no line-anchored commenting. Universal Git Desktop submits real reviews on GitHub, GitLab, and Bitbucket: line-anchored threads, suggestions applied locally, and a verdict.",
   },
   {
     q: "Does Tower run on Linux?",
-    a: "No. Tower ships for macOS and Windows only, and one subscription covers both. GitDesktop ships the same free app on Windows, macOS, and Linux.",
+    a: "No. Tower ships for macOS and Windows only, and one subscription covers both. Universal Git Desktop ships the same free app on Windows, macOS, and Linux.",
   },
   {
     q: "Is Tower the same app on Windows and on a Mac?",
-    a: `They are separate products on separate release tracks: as of the date above, Tower for Mac is at version ${TOWER_MAC_VERSION} while Tower for Windows is at ${TOWER_WIN_VERSION}. AI commit messages (Tower 16) exist only in the Mac app, and Gitea, Forgejo, and Codeberg accounts only in the Windows app. GitDesktop ships from one codebase, so releases land on Windows, macOS, and Linux at once.`,
+    a: `They are separate products on separate release tracks: as of the date above, Tower for Mac is at version ${TOWER_MAC_VERSION} while Tower for Windows is at ${TOWER_WIN_VERSION}. AI commit messages (Tower 16) exist only in the Mac app, and Gitea, Forgejo, and Codeberg accounts only in the Windows app. Universal Git Desktop ships from one codebase, so releases land on Windows, macOS, and Linux at once.`,
   },
 ];
 ---
 
 <SiteLayout
-  title="GitDesktop vs Tower — a verified comparison"
-  description="GitDesktop vs Tower, verified November 2026: free vs subscription, Linux support, PR review with approval in-app, CI, issues, releases & unmetered AI — plus what Tower still does better."
-  ogTitle="GitDesktop vs Tower"
+  title="Universal Git Desktop vs Tower — a verified comparison"
+  description="Universal Git Desktop vs Tower, verified November 2026: free vs subscription, Linux support, PR review with approval in-app, CI, issues, releases & unmetered AI — plus what Tower still does better."
+  ogTitle="Universal Git Desktop vs Tower"
   ogDescription="Free on three platforms, review in-app, no subscription — a verified, dated comparison."
   breadcrumbs={[
     { name: "Compare", path: "/compare/" },
-    { name: "GitDesktop vs Tower", path: "/compare/tower/" },
+    { name: "Universal Git Desktop vs Tower", path: "/compare/tower/" },
   ]}
   active="compare"
 >
@@ -337,7 +337,7 @@ const faqs = [
         style="transition-delay:60ms"
         class="mt-5 max-w-[24ch] text-[clamp(1.9rem,4.5vw,3rem)] font-semibold tracking-tight"
       >
-        GitDesktop vs Tower
+        Universal Git Desktop vs Tower
       </h1>
       {/* Answer-first: the paragraph a search snippet or answer engine lifts. */}
       <p
@@ -345,7 +345,7 @@ const faqs = [
         style="transition-delay:120ms"
         class="mt-6 max-w-[62ch] text-base leading-relaxed text-body sm:text-lg"
       >
-        GitDesktop is a free, open-source Tower alternative: the same daily Git
+        Universal Git Desktop is a free, open-source Tower alternative: the same daily Git
         craft, plus the parts Tower leaves to the browser. Pull-request review
         with approval, CI, and issues stay in one window across
         <span class="text-ink">GitHub, GitLab, and Bitbucket</span> (on
@@ -378,7 +378,7 @@ const faqs = [
           <span>
             <span class="text-ink">Undo, everywhere.</span> ⌘Z on a Mac, Ctrl+Z
             on Windows, across commits, merges, rebases, branch operations, and
-            stashes. GitDesktop journals risky operations, restores dropped
+            stashes. Universal Git Desktop journals risky operations, restores dropped
             stashes, and undoes the last unpushed commit; it has no
             one-keystroke undo for every operation.
           </span>
@@ -388,7 +388,7 @@ const faqs = [
           <span>
             <span class="text-ink">Local stacked branches.</span> Tower Pro's
             Stacked Branches track parent-child branch relationships on Mac and
-            Windows (the Mac app keeps them in Git config). GitDesktop stacks
+            Windows (the Mac app keeps them in Git config). Universal Git Desktop stacks
             pull requests on the forge instead; local chains are yours to
             rebase.
           </span>
@@ -399,7 +399,7 @@ const faqs = [
             <span class="text-ink">Hosting-service breadth.</span> Azure DevOps
             (its Server variant on Tower Pro), Beanstalk, Perforce GitSwarm,
             and Gitea, Forgejo, and Codeberg on Windows, alongside the big
-            three. GitDesktop stops at GitHub, GitLab, and Bitbucket Cloud,
+            three. Universal Git Desktop stops at GitHub, GitLab, and Bitbucket Cloud,
             with Jira Cloud for issues.
           </span>
         </li>
@@ -417,7 +417,7 @@ const faqs = [
           <span>
             <span class="text-ink">Free for students, educators, and
             non-profits.</span> With an academic or non-profit affiliation, the
-            subscription drops to zero. GitDesktop is free for everyone either
+            subscription drops to zero. Universal Git Desktop is free for everyone either
             way.
           </span>
         </li>
@@ -446,15 +446,15 @@ const faqs = [
         <a
           href={`${base}compare/github-desktop/`}
           class="text-mint underline-offset-4 hover:underline"
-          >GitDesktop vs GitHub Desktop</a
+          >Universal Git Desktop vs GitHub Desktop</a
         >, <a
           href={`${base}compare/sourcetree/`}
           class="text-mint underline-offset-4 hover:underline"
-          >GitDesktop vs Sourcetree</a
+          >Universal Git Desktop vs Sourcetree</a
         >, and <a
           href={`${base}compare/gitkraken/`}
           class="text-mint underline-offset-4 hover:underline"
-          >GitDesktop vs GitKraken</a
+          >Universal Git Desktop vs GitKraken</a
         > — or see <a
           href={`${base}compare/`}
           class="text-mint underline-offset-4 hover:underline"
@@ -476,7 +476,7 @@ const faqs = [
           (check out joins them on the Mac app), with comments forming one
           conversation on the whole PR.
           Approval, request-changes, and line-anchored review comments aren't
-          among them; a review still means the browser. In GitDesktop the whole
+          among them; a review still means the browser. In Universal Git Desktop the whole
           review lives next to your staging and history: comments on exact
           lines or dragged ranges (ranges on GitHub and GitLab), suggestions
           applied to your working tree, approve or request changes, and the
@@ -486,7 +486,7 @@ const faqs = [
       <figure data-reveal style="transition-delay:120ms" class="window mt-10">
         <Image
           src={appGithubPr}
-          alt="A pull request open in GitDesktop: a label, a rollup of 3 passed checks, Conversation, Commits, Files, and Review tabs, and the description"
+          alt="A pull request open in Universal Git Desktop: a label, a rollup of 3 passed checks, Conversation, Commits, Files, and Review tabs, and the description"
           widths={[720, 1080, 1440]}
           sizes="(min-width: 1024px) 1100px, 94vw"
           format="webp"
@@ -526,11 +526,11 @@ const faqs = [
       </h2>
       <p data-reveal style="transition-delay:80ms" class="mx-auto mt-5 max-w-[48ch] leading-relaxed text-body">
         Free, open source, and nothing to sign up for. Keep Tower installed;
-        GitDesktop needs no migration, no account, and no seat.
+        Universal Git Desktop needs no migration, no account, and no seat.
       </p>
       <div data-reveal style="transition-delay:140ms" class="mt-8 flex flex-wrap items-center justify-center gap-3">
         <a href={download} class="rounded-lg bg-mint px-6 py-3 font-medium text-mint-ink transition-opacity hover:opacity-90">
-          Download GitDesktop
+          Download Universal Git Desktop
         </a>
         <a href={`${base}features/`} class="rounded-lg border border-line-2 px-6 py-3 font-medium text-ink transition-colors hover:bg-surface">
           See every feature

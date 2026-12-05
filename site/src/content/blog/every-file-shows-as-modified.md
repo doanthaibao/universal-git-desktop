@@ -2,11 +2,11 @@
 title: "git status shows every file as modified? It's usually line endings"
 description: "git status lists files you never edited. git diff shows why, from CRLF line endings to the executable bit, and each cause has its own lasting fix."
 pubDate: 2026-11-04
-author: theBGuy
+author: Universal Git Desktop
 pillar: git-safety
 tags: ["git", "line-endings", "windows"]
 ogImage: "/og/every-file-shows-as-modified.png"
-ogImageAlt: "GitDesktop blog card reading “Every File Shows As Modified”, above the output of git ls-files --eol for six files. Five rows pair a dim i/lf with a mint w/crlf; the scripts/release.sh row reads i/crlf and w/crlf, both in white. Captioned “i/ is the repository's copy, w/ is the file on your disk”."
+ogImageAlt: "Universal Git Desktop blog card reading “Every File Shows As Modified”, above the output of git ls-files --eol for six files. Five rows pair a dim i/lf with a mint w/crlf; the scripts/release.sh row reads i/crlf and w/crlf, both in white. Captioned “i/ is the repository's copy, w/ is the file on your disk”."
 ---
 
 `git status` in your WSL terminal lists nearly every file in the project
@@ -328,7 +328,7 @@ that, `git update-index --chmod=+x` records a mode change you want.
 ## Or don't do any of this
 
 The `.gitattributes` line is still yours to write, since
-[GitDesktop](/features/) has no control for it. Its Git runner does
+[Universal Git Desktop](/features/) has no control for it. Its Git runner does
 cut the noise: it drops Git's per-file line-ending warnings from the
 output it captures, so when a command fails, its error isn't buried
 under one warning for every file it touched. The diff pane also

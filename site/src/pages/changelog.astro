@@ -26,8 +26,8 @@ const sincePhrase = oldest
   ? ` since ${utc(oldest.date).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}`
   : "";
 const description = latest
-  ? `What's new in GitDesktop ${latest.version} (${fmtLong(latest.date)}) — and every feature, change, and fix in the releases before it, written for humans.`
-  : "Every GitDesktop release, in plain language — the same notes the in-app updater shows.";
+  ? `What's new in Universal Git Desktop ${latest.version} (${fmtLong(latest.date)}) — and every feature, change, and fix in the releases before it, written for humans.`
+  : "Every Universal Git Desktop release, in plain language — the same notes the in-app updater shows.";
 
 // Word + glyph together (never a glyph alone): the glyph is decoration in the
 // site's diff idiom, the category name carries the meaning.
@@ -35,10 +35,10 @@ const glyphs: Record<string, string> = { Added: "+", Changed: "~", Fixed: "✓" 
 ---
 
 <SiteLayout
-  title="GitDesktop changelog — every release, in plain language"
+  title="Universal Git Desktop changelog — every release, in plain language"
   description={description}
-  ogTitle="GitDesktop changelog"
-  ogDescription={`Every GitDesktop release${sincePhrase}, in plain language — the same notes the in-app updater shows.`}
+  ogTitle="Universal Git Desktop changelog"
+  ogDescription={`Every Universal Git Desktop release${sincePhrase}, in plain language — the same notes the in-app updater shows.`}
   breadcrumbs={[{ name: "Changelog", path: "/changelog/" }]}
 >
   <section class="border-b border-line">
@@ -58,7 +58,7 @@ const glyphs: Record<string, string> = { Added: "+", Changed: "~", Fixed: "✓" 
         style="transition-delay:120ms"
         class="mt-6 max-w-[62ch] text-base leading-relaxed text-body sm:text-lg"
       >
-        GitDesktop ships small and often. This is the full record{sincePhrase} —
+        Universal Git Desktop ships small and often. This is the full record{sincePhrase} —
         every feature, change, and fix, written for humans rather than pasted
         from commit subjects. They're the same notes the in-app updater shows
         with each new version.

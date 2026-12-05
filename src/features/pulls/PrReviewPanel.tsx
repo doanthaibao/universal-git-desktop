@@ -110,7 +110,7 @@ const DELTA_NOTE: Partial<Record<string, string>> = {
 
 const PROVIDER_IDS = Object.keys(PROVIDER_LABELS) as AiProviderId[];
 
-/** The detected CLI is one GitDesktop won't run. A presence test only: the
+/** The detected CLI is one Universal Git Desktop won't run. A presence test only: the
  *  backend's sentence is rendered as sent, never read. */
 const hasNote = (info: AgentInfo) => Boolean(info.unsupported?.trim());
 
@@ -936,8 +936,8 @@ export function PrReviewPanel({
               }
               disabled={generating}
             />
-            Agentic review — read repo files and query the PR with GitDesktop
-            tools (slower, deeper)
+            Agentic review — read repo files and query the PR with Universal Git
+            Desktop tools (slower, deeper)
           </label>
         )}
         {cliKind === "codex" && (

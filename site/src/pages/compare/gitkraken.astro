@@ -1,5 +1,5 @@
 ---
-// GitDesktop vs GitKraken — the strongest competitor in the set, and the
+// Universal Git Desktop vs GitKraken — the strongest competitor in the set, and the
 // sharpest free-tier boundary: GitKraken Community covers public GitHub and
 // GitLab repos only, so every private-repo searcher for "gitkraken
 // alternative" is winnable. Re-grounded against GitKraken Desktop 12.6.2 on
@@ -17,7 +17,7 @@ import SiteLayout from "../../layouts/SiteLayout.astro";
 import { type Group, verifiedOn } from "../../lib/compare";
 
 const base = import.meta.env.BASE_URL;
-const repo = "https://github.com/theBGuy/GitDesktop";
+const repo = "https://github.com/doanthaibao/universal-git-desktop";
 const download = `${base}download/`;
 
 const VERIFIED_ON = verifiedOn.gitkraken;
@@ -321,32 +321,32 @@ const groups: Group[] = [
 
 const faqs = [
   {
-    q: "Is GitDesktop a free GitKraken alternative?",
-    a: "For the Git and forge loop, yes. GitDesktop is free, open source (Apache-2.0), works on private repositories, needs no vendor account, and keeps pull-request review, CI, and issues in the app across GitHub, GitLab, and Bitbucket (on Bitbucket, issues go through a linked Jira project). It does not have GitKraken's commit graph, multi-repo Workspaces, or GitLens editor presence, and its My work inbox of your open PRs and issues across repositories covers only part of Launchpad — the sections above count both directions.",
+    q: "Is Universal Git Desktop a free GitKraken alternative?",
+    a: "For the Git and forge loop, yes. Universal Git Desktop is free, open source (Apache-2.0), works on private repositories, needs no vendor account, and keeps pull-request review, CI, and issues in the app across GitHub, GitLab, and Bitbucket (on Bitbucket, issues go through a linked Jira project). It does not have GitKraken's commit graph, multi-repo Workspaces, or GitLens editor presence, and its My work inbox of your open PRs and issues across repositories covers only part of Launchpad — the sections above count both directions.",
   },
   {
     q: "Is GitKraken free for private repositories?",
-    a: "No. GitKraken's integration docs limit the free Community plan to public GitHub and GitLab repositories; self-hosted servers such as GitLab Self-Managed need a paid tier, and Jira and Trello issues are view-only. Working on private repositories means a per-seat subscription. GitDesktop has no repository-visibility restriction and no paid plan.",
+    a: "No. GitKraken's integration docs limit the free Community plan to public GitHub and GitLab repositories; self-hosted servers such as GitLab Self-Managed need a paid tier, and Jira and Trello issues are view-only. Working on private repositories means a per-seat subscription. Universal Git Desktop has no repository-visibility restriction and no paid plan.",
   },
   {
     q: "Does GitKraken AI work without a paid plan?",
-    a: "No. GitKraken's help center states that GitKraken AI requires a paid GitKraken subscription, usage is metered in weekly credits per user, and bringing your own API key keeps the plan requirement and still draws some credits. GitDesktop's AI runs on your own Anthropic, OpenAI, Google AI Studio, OpenRouter, or Ollama Cloud key, an OpenAI-compatible endpoint, a local Ollama model, or a keyless CLI agent such as Claude Code — unmetered, and hidden entirely by one setting if you want no AI at all.",
+    a: "No. GitKraken's help center states that GitKraken AI requires a paid GitKraken subscription, usage is metered in weekly credits per user, and bringing your own API key keeps the plan requirement and still draws some credits. Universal Git Desktop's AI runs on your own Anthropic, OpenAI, Google AI Studio, OpenRouter, or Ollama Cloud key, an OpenAI-compatible endpoint, a local Ollama model, or a keyless CLI agent such as Claude Code — unmetered, and hidden entirely by one setting if you want no AI at all.",
   },
   {
     q: "Can GitKraken approve pull requests in the desktop app?",
-    a: "No. Since version 12.3, GitKraken Desktop links out to gitkraken.dev for code review: its pull request docs send reviews, approvals, and line comments to GitKraken Code Review in the browser. GitDesktop runs the whole review in the app on GitHub, GitLab, and Bitbucket: line-anchored comments, suggestions applied to your working tree, approve or request changes, and the merge.",
+    a: "No. Since version 12.3, GitKraken Desktop links out to gitkraken.dev for code review: its pull request docs send reviews, approvals, and line comments to GitKraken Code Review in the browser. Universal Git Desktop runs the whole review in the app on GitHub, GitLab, and Bitbucket: line-anchored comments, suggestions applied to your working tree, approve or request changes, and the merge.",
   },
 ];
 ---
 
 <SiteLayout
-  title="GitDesktop vs GitKraken — a verified comparison"
-  description="GitDesktop vs GitKraken, verified November 2026: private repos on the free plan, the PR review loop in-app, unmetered AI on your own keys, sandboxed agents — plus what GitKraken still does better."
-  ogTitle="GitDesktop vs GitKraken"
+  title="Universal Git Desktop vs GitKraken — a verified comparison"
+  description="Universal Git Desktop vs GitKraken, verified November 2026: private repos on the free plan, the PR review loop in-app, unmetered AI on your own keys, sandboxed agents — plus what GitKraken still does better."
+  ogTitle="Universal Git Desktop vs GitKraken"
   ogDescription="Free on private repos, review in-app, AI without a meter — a verified, dated comparison."
   breadcrumbs={[
     { name: "Compare", path: "/compare/" },
-    { name: "GitDesktop vs GitKraken", path: "/compare/gitkraken/" },
+    { name: "Universal Git Desktop vs GitKraken", path: "/compare/gitkraken/" },
   ]}
   active="compare"
 >
@@ -358,7 +358,7 @@ const faqs = [
         style="transition-delay:60ms"
         class="mt-5 max-w-[24ch] text-[clamp(1.9rem,4.5vw,3rem)] font-semibold tracking-tight"
       >
-        GitDesktop vs GitKraken
+        Universal Git Desktop vs GitKraken
       </h1>
       {/* Answer-first: the paragraph a search snippet or answer engine lifts. */}
       <p
@@ -366,7 +366,7 @@ const faqs = [
         style="transition-delay:120ms"
         class="mt-6 max-w-[62ch] text-base leading-relaxed text-body sm:text-lg"
       >
-        GitDesktop is a free, open-source GitKraken alternative built for the
+        Universal Git Desktop is a free, open-source GitKraken alternative built for the
         <span class="text-ink">private repositories</span> that GitKraken's free
         plan locks out. No vendor account, no per-seat plan, no AI credit
         meter. The pull-request loop (review, approve, merge, CI) stays in the
@@ -397,7 +397,7 @@ const faqs = [
           <span>
             <span class="text-ink">The commit graph.</span> GitKraken's
             signature feature, and often the whole reason a team picks it.
-            GitDesktop deliberately ships a searchable history list instead; if
+            Universal Git Desktop deliberately ships a searchable history list instead; if
             you think in graphs, GitKraken is the tool for it.
           </span>
         </li>
@@ -406,7 +406,7 @@ const faqs = [
           <span>
             <span class="text-ink">Multi-repo Workspaces and Launchpad.</span>
             Named groups of repositories with cross-repo actions, and one board
-            of PRs, issues, and WIP across forges and trackers. GitDesktop's My
+            of PRs, issues, and WIP across forges and trackers. Universal Git Desktop's My
             work inbox gathers your open PRs and issues across repositories, but
             has no repo groups, cross-repo actions, WIP, or Jira and Trello
             items.
@@ -418,7 +418,7 @@ const faqs = [
           <span>
             <span class="text-ink">It reaches into your editor.</span> GitLens
             puts GitKraken inside VS Code, Cursor, Windsurf, Trae, and Kiro.
-            GitDesktop is its own window.
+            Universal Git Desktop is its own window.
           </span>
         </li>
         <li class="flex items-start gap-2.5 leading-relaxed text-body">
@@ -426,7 +426,7 @@ const faqs = [
           <span>
             <span class="text-ink">Forge and tracker breadth.</span> Azure
             DevOps and Bitbucket Data Center on the forge side; Jira Data Center
-            and Trello on the tracker side. GitDesktop stops at GitHub, GitLab,
+            and Trello on the tracker side. Universal Git Desktop stops at GitHub, GitLab,
             Bitbucket Cloud, and Jira Cloud.
           </span>
         </li>
@@ -437,7 +437,7 @@ const faqs = [
             CLIs including Gemini and Cursor, per-repo setup commands that
             prepare a fresh worktree before each session, and in-app allow/deny
             prompts for Claude Code, Codex, and Copilot permission requests.
-            GitDesktop answers with container sandboxing, plan mode, research
+            Universal Git Desktop answers with container sandboxing, plan mode, research
             mode, and best-of-N runs that fan one task out to several agents,
             but the breadth is theirs.
           </span>
@@ -476,15 +476,15 @@ const faqs = [
         <a
           href={`${base}compare/github-desktop/`}
           class="text-mint underline-offset-4 hover:underline"
-          >GitDesktop vs GitHub Desktop</a
+          >Universal Git Desktop vs GitHub Desktop</a
         >, <a
           href={`${base}compare/sourcetree/`}
           class="text-mint underline-offset-4 hover:underline"
-          >GitDesktop vs Sourcetree</a
+          >Universal Git Desktop vs Sourcetree</a
         >, and <a
           href={`${base}compare/tower/`}
           class="text-mint underline-offset-4 hover:underline"
-          >GitDesktop vs Tower</a
+          >Universal Git Desktop vs Tower</a
         > — or see <a
           href={`${base}compare/`}
           class="text-mint underline-offset-4 hover:underline"
@@ -503,7 +503,7 @@ const faqs = [
         <p data-reveal class="mt-5 leading-relaxed text-body">
           GitKraken's own 12.3 release notes: "The in-app pull request review
           mode has been replaced with links to a more full-featured review
-          experience on gitkraken.dev." In GitDesktop that experience never left
+          experience on gitkraken.dev." In Universal Git Desktop that experience never left
           the app — conversation, line comments, approval, and the merge sit
           next to your staging and history, on GitHub, GitLab, and Bitbucket.
         </p>
@@ -511,7 +511,7 @@ const faqs = [
       <figure data-reveal style="transition-delay:120ms" class="window mt-10">
         <Image
           src={appGithubPr}
-          alt="A pull request open in GitDesktop: a label, a rollup of 3 passed checks, Conversation, Commits, Files, and Review tabs, and the description"
+          alt="A pull request open in Universal Git Desktop: a label, a rollup of 3 passed checks, Conversation, Commits, Files, and Review tabs, and the description"
           widths={[720, 1080, 1440]}
           sizes="(min-width: 1024px) 1100px, 94vw"
           format="webp"
@@ -551,11 +551,11 @@ const faqs = [
       </h2>
       <p data-reveal style="transition-delay:80ms" class="mx-auto mt-5 max-w-[48ch] leading-relaxed text-body">
         Free, open source, and nothing to sign up for. Keep GitKraken installed;
-        GitDesktop needs no migration, no account, and no seat.
+        Universal Git Desktop needs no migration, no account, and no seat.
       </p>
       <div data-reveal style="transition-delay:140ms" class="mt-8 flex flex-wrap items-center justify-center gap-3">
         <a href={download} class="rounded-lg bg-mint px-6 py-3 font-medium text-mint-ink transition-opacity hover:opacity-90">
-          Download GitDesktop
+          Download Universal Git Desktop
         </a>
         <a href={`${base}features/`} class="rounded-lg border border-line-2 px-6 py-3 font-medium text-ink transition-colors hover:bg-surface">
           See every feature

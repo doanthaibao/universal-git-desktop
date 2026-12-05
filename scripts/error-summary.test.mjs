@@ -959,7 +959,7 @@ test("an answered 401/403 or a rate limit outranks transport phrases", () => {
 
 test("a rate limit reads as one sentence naming the provider and a held bucket", () => {
   const held = (bucket) =>
-    `GitHub's ${bucket} API rate limit has been reached, so GitDesktop didn't send this request. Try again once the limit lifts.`;
+    `GitHub's ${bucket} API rate limit has been reached, so Universal Git Desktop didn't send this request. Try again once the limit lifts.`;
   for (const [kind, message, summary] of [
     [
       "gh",
@@ -1007,7 +1007,7 @@ test("a rate limit reads as one sentence naming the provider and a held bucket",
 /** Rate-limit causes an app-written wrapper can carry: runner.rs's held text,
  *  gh's raw stderr, and each other forge's own limit wording. */
 const LIMIT_CAUSES = {
-  held: "GitHub's REST API rate limit has been reached, so GitDesktop didn't send this request. Try again once the limit lifts.",
+  held: "GitHub's REST API rate limit has been reached, so Universal Git Desktop didn't send this request. Try again once the limit lifts.",
   ghRaw:
     "HTTP 403: API rate limit exceeded for user ID 12345 (https://api.github.com/)",
   glab: "429 Too Many Requests: retry later",
@@ -1079,7 +1079,7 @@ const LIMIT_WRAPPERS = [
     "forge/bitbucket.rs merge_unconfirmed",
     "bitbucket",
     (e) =>
-      `Bitbucket accepted the merge, but GitDesktop couldn't confirm completion.\n${e}`,
+      `Bitbucket accepted the merge, but Universal Git Desktop couldn't confirm completion.\n${e}`,
   ],
   [
     "forge/bitbucket.rs created_hint",
@@ -1803,7 +1803,7 @@ const NO_HOST =
 const NO_USERNAME =
   "fatal: could not read Username for 'https://github.com': terminal prompts disabled";
 const CREDENTIAL_SUMMARY =
-  "No credentials are stored for this remote, and GitDesktop never lets Git prompt for them. Add them to your Git credential helper, then try again.";
+  "No credentials are stored for this remote, and Universal Git Desktop never lets Git prompt for them. Add them to your Git credential helper, then try again.";
 /** A rejection reason the push-rejection family maps, so it would otherwise
  *  win the summary. */
 const STALE_REJECTION = [
@@ -1872,7 +1872,7 @@ test("the GitLab and Bitbucket created-repository headlines, and every provider'
     const p = presentError(appError(kind, `${headline}\n${NO_USERNAME}`));
     assert.equal(p.summary, headline, kind);
   }
-  const refusal = `"feat/x" is marked Keep local, so GitDesktop won't push or publish it. Turn off Keep local in the branch menu to push it.`;
+  const refusal = `"feat/x" is marked Keep local, so Universal Git Desktop won't push or publish it. Turn off Keep local in the branch menu to push it.`;
   for (const [kind, lead] of [
     [
       "glab",
@@ -1966,12 +1966,12 @@ test("a one-line failure and a lone progress line keep their headline", () => {
 // the kind label "Push blocked" (shown in Details) with its message as the summary.
 test("the Keep local, mirror, local-upstream and agent-session push refusals label as Push blocked", () => {
   const payloads = [
-    `{"kind":"branchKeptLocal","message":"\\"feat/x\\" is marked Keep local, so GitDesktop won't push or publish it. Turn off Keep local in the branch menu to push it.","branch":"feat/x"}`,
-    `{"kind":"pushRemoteIsMirror","message":"\\"origin\\" is a mirror remote, so GitDesktop won't push to it. Push from a terminal instead.","remote":"origin"}`,
+    `{"kind":"branchKeptLocal","message":"\\"feat/x\\" is marked Keep local, so Universal Git Desktop won't push or publish it. Turn off Keep local in the branch menu to push it.","branch":"feat/x"}`,
+    `{"kind":"pushRemoteIsMirror","message":"\\"origin\\" is a mirror remote, so Universal Git Desktop won't push to it. Push from a terminal instead.","remote":"origin"}`,
     '{"kind":"pushUpstreamIsLocal","message":"Push blocked — feat tracks a local branch (main), not a remote.","branch":"feat","upstream":"main"}',
-    `{"kind":"branchIsAgentSession","message":"\\"gd/session/x\\" is in gd/session/, which is reserved for agent sessions, so GitDesktop won't push or publish it.","branch":"gd/session/x"}`,
-    `{"kind":"pushDestinationIsAgentSession","message":"\\"topic\\" would push to origin/gd/session/x, which is in gd/session/ — reserved for agent sessions, so GitDesktop won't push to it.","branch":"topic","remote":"origin","dest":"gd/session/x"}`,
-    `{"kind":"pushRemoteUnusable","message":"\\"feat\\" is set to push to \\"nope\\" (branch.feat.pushRemote), which GitDesktop can't use as a push remote, so nothing was pushed. Set branch.feat.pushRemote to the name of one of this repository's remotes, or unset it.","branch":"feat","key":"branch.feat.pushRemote","value":"nope"}`,
+    `{"kind":"branchIsAgentSession","message":"\\"gd/session/x\\" is in gd/session/, which is reserved for agent sessions, so Universal Git Desktop won't push or publish it.","branch":"gd/session/x"}`,
+    `{"kind":"pushDestinationIsAgentSession","message":"\\"topic\\" would push to origin/gd/session/x, which is in gd/session/ — reserved for agent sessions, so Universal Git Desktop won't push to it.","branch":"topic","remote":"origin","dest":"gd/session/x"}`,
+    `{"kind":"pushRemoteUnusable","message":"\\"feat\\" is set to push to \\"nope\\" (branch.feat.pushRemote), which Universal Git Desktop can't use as a push remote, so nothing was pushed. Set branch.feat.pushRemote to the name of one of this repository's remotes, or unset it.","branch":"feat","key":"branch.feat.pushRemote","value":"nope"}`,
     `{"kind":"pushRemoteUnusable","message":"remote.pushDefault is set but empty, so \\"feat\\" has no push destination and nothing was pushed. Unset remote.pushDefault, or set it to the name of one of this repository's remotes.","branch":"feat","key":"remote.pushDefault","value":""}`,
     `{"kind":"pushDestinationExists","message":"fork already has a branch named feat, and it points at a different commit, so feat wasn't pushed.","branch":"feat","remote":"fork","dest":"feat"}`,
     '{"kind":"pushHeadMoved","message":"HEAD is no longer on feat, so nothing was pushed.","expected":"feat"}',

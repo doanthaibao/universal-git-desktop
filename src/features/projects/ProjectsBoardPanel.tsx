@@ -387,7 +387,7 @@ const LAST_VIEW_REASON =
 const VIEWS_REFRESHING_REASON = "Refreshing this project's views…";
 
 const UNKNOWN_LAYOUT_REASON =
-  "This view is saved in a layout GitDesktop can't show, so it can't be copied or saved over here";
+  "This view is saved in a layout Universal Git Desktop can't show, so it can't be copied or saved over here";
 
 /** Single-writer: two writes to one card's field settle in an order nothing
  *  promises, and an EARLIER move failing late puts the card back in a column a

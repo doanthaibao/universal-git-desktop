@@ -1,6 +1,6 @@
 //! Local-PR and local-issue tools (writes opt-in via `--allow-write`; reads ungated).
 //!
-//! Local PRs and local issues are GitDesktop's own app-data records — its review
+//! Local PRs and local issues are Universal Git Desktop's own app-data records — its review
 //! artifacts (mirrored from the GUI's `local-prs.json`) and its own non-forge issue
 //! tracker (`local-issues.json`). They are NOT GitHub/GitLab PRs or issues, and no git
 //! or remote write ever happens here.
@@ -48,7 +48,7 @@ struct SetLocalPrStatusArgs {
     /// The local PR's id.
     id: String,
     /// New status: "open" or "closed". "merged" is rejected — merging happens in
-    /// GitDesktop (it's a git operation this server never performs).
+    /// Universal Git Desktop (it's a git operation this server never performs).
     status: String,
 }
 
@@ -113,7 +113,7 @@ struct LocalIdArg {
 #[tool_router(router = write_local_router, vis = "pub(crate)")]
 impl GitDesktopMcp {
     #[tool(
-        description = "Create a local PR — GitDesktop's own app-data review artifact for the bound \
+        description = "Create a local PR — Universal Git Desktop's own app-data review artifact for the bound \
                        repository (NOT a GitHub/remote PR; nothing is pushed). Verifies both `base` \
                        and `head` exist as branches first, and refuses a `head` whose commits \
                        are all already in `base`; when that count can't be read, it creates \
@@ -168,7 +168,7 @@ impl GitDesktopMcp {
 
     #[tool(
         description = "Set a local PR's status to \"open\" or \"closed\" (by id). \"merged\" is \
-                       rejected — merging a local PR happens in GitDesktop (a git operation this \
+                       rejected — merging a local PR happens in Universal Git Desktop (a git operation this \
                        server never performs). Returns the updated record as JSON.",
         annotations(read_only_hint = false, destructive_hint = false)
     )]
@@ -201,10 +201,10 @@ impl GitDesktopMcp {
         json_result(&record)
     }
 
-    // ---- Local ISSUES: GitDesktop's own app-data issue tracker -------------
+    // ---- Local ISSUES: Universal Git Desktop's own app-data issue tracker -------------
 
     #[tool(
-        description = "Create a local ISSUE — a record in GitDesktop's own app-data issue tracker \
+        description = "Create a local ISSUE — a record in Universal Git Desktop's own app-data issue tracker \
                        for the bound repository (NOT a GitHub/GitLab issue; nothing is posted to any \
                        forge). Returns the created record as JSON.",
         annotations(read_only_hint = false, destructive_hint = false)
@@ -223,7 +223,7 @@ impl GitDesktopMcp {
     }
 
     #[tool(
-        description = "Add a comment to a local ISSUE (by id) in the bound repository — GitDesktop's \
+        description = "Add a comment to a local ISSUE (by id) in the bound repository — Universal Git Desktop's \
                        own app-data issue tracker, not a forge issue. Returns the updated record as \
                        JSON.",
         annotations(read_only_hint = false, destructive_hint = false)
@@ -242,7 +242,7 @@ impl GitDesktopMcp {
 
     #[tool(
         description = "Set a local ISSUE's status to \"open\" or \"closed\" (by id) in the bound \
-                       repository — GitDesktop's own app-data issue tracker, not a forge issue. Any \
+                       repository — Universal Git Desktop's own app-data issue tracker, not a forge issue. Any \
                        other status value is rejected with an error listing the valid ones. Returns \
                        the updated record as JSON.",
         annotations(read_only_hint = false, destructive_hint = false)
@@ -263,9 +263,9 @@ impl GitDesktopMcp {
 
     #[tool(
         description = "Deposit a per-branch \"Notes for reviewers\" note for the bound repository. \
-                       The note is stored LOCALLY in GitDesktop's app data — it is NEVER sent to \
+                       The note is stored LOCALLY in Universal Git Desktop's app data — it is NEVER sent to \
                        any forge by this tool. It seeds the Create-PR dialog's \"Notes for \
-                       reviewers\" field for that branch when a PR is opened from GitDesktop. \
+                       reviewers\" field for that branch when a PR is opened from Universal Git Desktop. \
                        Verifies `branch` exists as a local branch first. An empty (or \
                        whitespace-only) body CLEARS any existing deposit for the branch. Returns \
                        `{ branch, saved }` where `saved` is false when an empty body cleared it.",
@@ -291,7 +291,7 @@ impl GitDesktopMcp {
     // ---- Local READ tools (ungated — the user's own app-data) --------------
 
     #[tool(
-        description = "List local ISSUES — records in GitDesktop's own app-data issue tracker for \
+        description = "List local ISSUES — records in Universal Git Desktop's own app-data issue tracker for \
                        the bound repository (NOT GitHub/GitLab issues). Optionally filter by status \
                        (\"open\"/\"closed\"). Returns the matching records as a JSON array.",
         annotations(read_only_hint = true)
@@ -306,7 +306,7 @@ impl GitDesktopMcp {
     }
 
     #[tool(
-        description = "Get a single local ISSUE (by id) from GitDesktop's own app-data issue tracker \
+        description = "Get a single local ISSUE (by id) from Universal Git Desktop's own app-data issue tracker \
                        for the bound repository (NOT a GitHub/GitLab issue). Returns the record as \
                        JSON.",
         annotations(read_only_hint = true)
@@ -321,7 +321,7 @@ impl GitDesktopMcp {
     }
 
     #[tool(
-        description = "List local PRs — GitDesktop's own app-data review artifacts for the bound \
+        description = "List local PRs — Universal Git Desktop's own app-data review artifacts for the bound \
                        repository (NOT GitHub/remote PRs). Optionally filter by status \
                        (\"open\"/\"closed\"/\"merged\"). Returns the matching records as a JSON array.",
         annotations(read_only_hint = true)
@@ -336,7 +336,7 @@ impl GitDesktopMcp {
     }
 
     #[tool(
-        description = "Get a single local PR (by id) — one of GitDesktop's own app-data review \
+        description = "Get a single local PR (by id) — one of Universal Git Desktop's own app-data review \
                        artifacts for the bound repository (NOT a GitHub/remote PR). Returns the \
                        record as JSON.",
         annotations(read_only_hint = true)

@@ -65,7 +65,7 @@ function tierLabel(installedFlags: string[]): string {
 }
 
 /** Bottom-of-section disclosure: the inverse of the rest of this panel. Instead of consuming
- *  MCP servers, expose GitDesktop's own git/forge tools to external clients, which run the
+ *  MCP servers, expose Universal Git Desktop's own git/forge tools to external clients, which run the
  *  managed `gitdesktop-mcp` launcher as a stdio server. Read-only by default; four opt-in
  *  `--allow-*` tiers escalate from there. Collapsed by default — one-time setup. */
 export function GitDesktopAsServer({ repoPath }: { repoPath: string | null }) {
@@ -492,7 +492,7 @@ export function GitDesktopAsServer({ repoPath }: { repoPath: string | null }) {
         />
         <span className="min-w-0">
           <span className="block text-sm font-medium">
-            Use GitDesktop as an MCP server
+            Use Universal Git Desktop as an MCP server
           </span>
           <span className="block text-xs text-muted-foreground">
             Let Claude Desktop, Cursor, or Claude Code use this repo's git &amp;
@@ -539,7 +539,7 @@ export function GitDesktopAsServer({ repoPath }: { repoPath: string | null }) {
             </label>
             <p className="text-xs text-muted-foreground">
               {allowWrite
-                ? "Adds --allow-write — agents can create, comment on, and approve this repo's local PRs, and create, comment on, and set the status of its local issues (GitDesktop's own app-data, never git or the remote)."
+                ? "Adds --allow-write — agents can create, comment on, and approve this repo's local PRs, and create, comment on, and set the status of its local issues (Universal Git Desktop's own app-data, never git or the remote)."
                 : "The server exposes read-only git & forge tools."}
             </p>
           </div>
@@ -738,7 +738,8 @@ export function GitDesktopAsServer({ repoPath }: { repoPath: string | null }) {
                   <CheckIcon className="shrink-0" />
                   <span>
                     gitdesktop-mcp is on your PATH
-                    {!launcher.managed && " — added outside GitDesktop"}
+                    {!launcher.managed &&
+                      " — added outside Universal Git Desktop"}
                   </span>
                 </p>
               ) : (

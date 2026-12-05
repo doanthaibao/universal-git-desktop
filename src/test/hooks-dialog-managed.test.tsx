@@ -91,10 +91,10 @@ vi.mock("sonner", () => ({
 
 const REPO = "C:/repos/guarded";
 const WRITTEN: HookWriteOutcome = { status: "written", managed: false };
-const SCRIPT = "#!/bin/sh\n# GitDesktop keep-local guard\n";
-const LABEL = "Managed by GitDesktop";
+const SCRIPT = "#!/bin/sh\n# Universal Git Desktop keep-local guard\n";
+const LABEL = "Managed by Universal Git Desktop";
 const LEAD =
-  "This pre-push hook is the terminal push guard GitDesktop installed to stop git push for branches marked Keep local.";
+  "This pre-push hook is the terminal push guard Universal Git Desktop installed to stop git push for branches marked Keep local.";
 const CONFIRMS = {
   save: {
     title: "Save your edit to the terminal push guard?",
@@ -104,13 +104,13 @@ const CONFIRMS = {
   },
   disable: {
     title: "Disable the terminal push guard?",
-    body: `${LEAD} While it is disabled, git push in a terminal can publish those branches. GitDesktop still refuses to push them itself.`,
+    body: `${LEAD} While it is disabled, git push in a terminal can publish those branches. Universal Git Desktop still refuses to push them itself.`,
     confirmLabel: "Disable",
     confirmVariant: "destructive",
   },
   delete: {
     title: "Delete the terminal push guard?",
-    body: `${LEAD} Deleting it moves the file to the recycle bin, and git push in a terminal can then publish those branches. GitDesktop still refuses to push them itself, and you can install the guard again from a kept-local branch's menu.`,
+    body: `${LEAD} Deleting it moves the file to the recycle bin, and git push in a terminal can then publish those branches. Universal Git Desktop still refuses to push them itself, and you can install the guard again from a kept-local branch's menu.`,
     confirmLabel: "Delete",
     confirmVariant: "destructive",
   },

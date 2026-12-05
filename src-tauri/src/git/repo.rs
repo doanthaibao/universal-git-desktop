@@ -24,7 +24,7 @@ pub struct RepoOwner {
     /// there's no host or it's unrecognized (the UI labels those GitHub,
     /// matching the backend's gh-authoritative routing).
     pub provider: Option<String>,
-    /// The repo name as the `origin` remote spells it (e.g. "GitDesktop") — the
+    /// The repo name as the `origin` remote spells it (e.g. "Universal Git Desktop") — the
     /// REMOTE identity, unlike `RepoInfo.name`, which is the checkout's folder
     /// basename and can differ (a renamed clone, a worktree directory). `None`
     /// when there's no origin remote or its URL doesn't parse.
@@ -1254,7 +1254,7 @@ mod owner_tests {
             owner: Some("theBGuy".into()),
             host: Some("github.com".into()),
             provider: Some("github".into()),
-            repo_name: Some("GitDesktop".into()),
+            repo_name: Some("Universal Git Desktop".into()),
         })
         .unwrap();
         let mut keys: Vec<&str> = wire
@@ -1267,7 +1267,7 @@ mod owner_tests {
         assert_eq!(keys, ["host", "owner", "path", "provider", "repoName"]);
         assert_eq!(
             wire.get("repoName").and_then(|v| v.as_str()),
-            Some("GitDesktop")
+            Some("Universal Git Desktop")
         );
     }
 

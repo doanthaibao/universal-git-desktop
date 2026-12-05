@@ -17,7 +17,7 @@ test("the chip, the menu item and the held-item suffix", () => {
   assert.equal(copy.KEPT_LOCAL_CHIP_TEXT, "kept local");
   assert.equal(
     copy.KEPT_LOCAL_CHIP_LABEL,
-    "Kept local. GitDesktop won't push or publish this branch.",
+    "Kept local. Universal Git Desktop won't push or publish this branch.",
   );
   assert.equal(copy.KEEP_LOCAL_ITEM, "Keep local");
   assert.equal(KEPT_LOCAL_SUFFIX, " (kept local)");
@@ -26,8 +26,8 @@ test("the chip, the menu item and the held-item suffix", () => {
 test("the toggle's toasts, with and without the AI wording", () => {
   assert.equal(copy.keepLocalOnTitle("feat/x"), "feat/x is kept local");
   assert.deepEqual(copy.KEEP_LOCAL_ON_DESCRIPTION, {
-    ai: "GitDesktop and its MCP server won't push or publish it.",
-    noAi: "GitDesktop won't push or publish it.",
+    ai: "Universal Git Desktop and its MCP server won't push or publish it.",
+    noAi: "Universal Git Desktop won't push or publish it.",
   });
   assert.equal(copy.keepLocalOffTitle("feat/x"), "feat/x can be pushed again");
 });
@@ -88,8 +88,8 @@ test("the terminal push guard's menu item", () => {
 test("the guard dialog's not-installed state", () => {
   assert.equal(copy.KEEP_LOCAL_HOOK_OFFER_TITLE, "Block terminal pushes too?");
   assert.deepEqual(copy.KEEP_LOCAL_HOOK_OFFER_BODY, {
-    ai: "GitDesktop and its MCP server already refuse to push a branch marked Keep local. A pre-push hook makes git push stop as well, in a terminal or in an agent's own shell.",
-    noAi: "GitDesktop already refuses to push a branch marked Keep local. A pre-push hook makes git push stop as well when it runs in a terminal.",
+    ai: "Universal Git Desktop and its MCP server already refuse to push a branch marked Keep local. A pre-push hook makes git push stop as well, in a terminal or in an agent's own shell.",
+    noAi: "Universal Git Desktop already refuses to push a branch marked Keep local. A pre-push hook makes git push stop as well when it runs in a terminal.",
   });
   // The dialog renders the bullet as lead, the file as a path, then tail.
   assert.equal(
@@ -120,11 +120,11 @@ test("the guard dialog's installed, blocked and unread states", () => {
   for (const manager of ["husky", "pre-commit", "lefthook"])
     assert.equal(
       copy.KEEP_LOCAL_HOOK_BLOCKED.hookManager(manager),
-      `This repository's hooks are managed by ${manager}, so GitDesktop won't add a pre-push hook of its own.`,
+      `This repository's hooks are managed by ${manager}, so Universal Git Desktop won't add a pre-push hook of its own.`,
     );
   assert.equal(
     copy.KEEP_LOCAL_HOOK_BLOCKED.hookManager(null),
-    "This repository's hooks are managed by a hook manager, so GitDesktop won't add a pre-push hook of its own.",
+    "This repository's hooks are managed by a hook manager, so Universal Git Desktop won't add a pre-push hook of its own.",
   );
   assert.equal(
     copy.KEEP_LOCAL_HOOK_SNIPPET_LABEL,
@@ -132,15 +132,15 @@ test("the guard dialog's installed, blocked and unread states", () => {
   );
   assert.equal(
     copy.KEEP_LOCAL_HOOK_BLOCKED.foreignHook(null),
-    "This clone already has a pre-push hook, so GitDesktop won't replace it.",
+    "This clone already has a pre-push hook, so Universal Git Desktop won't replace it.",
   );
   assert.equal(
     copy.KEEP_LOCAL_HOOK_BLOCKED.customHooksPath(null),
-    "This repository keeps its hooks in a custom folder, so GitDesktop won't add a pre-push hook there.",
+    "This repository keeps its hooks in a custom folder, so Universal Git Desktop won't add a pre-push hook there.",
   );
   assert.equal(
     copy.KEEP_LOCAL_HOOK_BLOCKED.linkedHook(null),
-    "This clone's pre-push hook is a link to a file that carries GitDesktop's guard. Installing or removing the guard here leaves a linked hook alone, so change or delete the link yourself.",
+    "This clone's pre-push hook is a link to a file that carries Universal Git Desktop's guard. Installing or removing the guard here leaves a linked hook alone, so change or delete the link yourself.",
   );
   assert.deepEqual(copy.KEEP_LOCAL_HOOK_MANAGER_NOTE, {
     lefthook:
@@ -158,7 +158,7 @@ test("the guard dialog's installed, blocked and unread states", () => {
   assert.equal(copy.KEEP_LOCAL_HOOK_BUTTONS.retry, "Retry");
   assert.equal(
     copy.KEEP_LOCAL_HOOK_INERT,
-    "A GitDesktop hook from an earlier install is still in this clone, but it no longer runs because the hooks folder changed.",
+    "A Universal Git Desktop hook from an earlier install is still in this clone, but it no longer runs because the hooks folder changed.",
   );
 });
 
@@ -206,7 +206,7 @@ test("no string claims to cover every push", () => {
 test("the quantifier check catches a string that claims every push", () => {
   const strings = [
     ...exportedStrings(),
-    "GitDesktop refuses every push of it.",
+    "Universal Git Desktop refuses every push of it.",
   ];
   assert.ok(strings.some((s) => /every push/i.test(s)));
 });

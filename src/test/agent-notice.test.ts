@@ -8,7 +8,7 @@ import {
 } from "@/lib/ai/agent";
 
 const SENTENCE =
-  "GitDesktop could not continue the earlier opencode conversation, so this turn started a new one.";
+  "Universal Git Desktop could not continue the earlier opencode conversation, so this turn started a new one.";
 
 describe("noticeEffect", () => {
   it("a reset shows its sentence and arms the replacement", () => {

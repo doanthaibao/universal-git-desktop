@@ -9,7 +9,7 @@ export interface PackageInfo {
 const FETCHABLE = new Set(["npm", "cargo", "pypi", "pip"]);
 
 // crates.io rejects requests without a User-Agent; harmless for the others.
-const HEADERS = { "User-Agent": "GitDesktop" };
+const HEADERS = { "User-Agent": "Universal Git Desktop" };
 
 async function fetchJson(url: string): Promise<unknown> {
   const res = await tauriFetch(url, { headers: HEADERS });

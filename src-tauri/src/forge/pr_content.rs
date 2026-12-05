@@ -39,7 +39,7 @@ static WHITESPACE_ROOT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new(
 
 /// The root is set only at startup, so this holds for the whole session.
 const WHITESPACE_ROOT_UNSET: &str =
-    "The whitespace diff isn't available because GitDesktop couldn't open its cache folder.";
+    "The whitespace diff isn't available because Universal Git Desktop couldn't open its cache folder.";
 
 /// A run dir idle this long outlived its run (a failed close) and is swept.
 const WHITESPACE_RUN_STALE_AFTER: Duration = Duration::from_secs(60 * 60);

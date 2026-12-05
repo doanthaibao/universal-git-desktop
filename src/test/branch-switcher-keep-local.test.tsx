@@ -118,10 +118,11 @@ vi.mock("@/lib/git/repo-identity", async (importOriginal) => ({
 const REPO = "C:/repos/keep";
 const SIBLING = "C:/repos/keep-wt";
 const OTHER_REPO = "C:/repos/other";
-const CHIP_LABEL = "Kept local. GitDesktop won't push or publish this branch.";
+const CHIP_LABEL =
+  "Kept local. Universal Git Desktop won't push or publish this branch.";
 const ON_DESCRIPTION =
-  "GitDesktop and its MCP server won't push or publish it.";
-const ON_DESCRIPTION_NO_AI = "GitDesktop won't push or publish it.";
+  "Universal Git Desktop and its MCP server won't push or publish it.";
+const ON_DESCRIPTION_NO_AI = "Universal Git Desktop won't push or publish it.";
 
 // jsdom lays nothing out, so the virtualized branch list (@tanstack/virtual-core
 // sizes its viewport from the scroll element's clientWidth/clientHeight) paints

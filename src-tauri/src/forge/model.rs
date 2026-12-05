@@ -159,7 +159,7 @@ impl Capabilities {
     }
 }
 
-/// Which hosted features GitDesktop has actually BUILT for a provider — a different
+/// Which hosted features Universal Git Desktop has actually BUILT for a provider — a different
 /// axis from [`Capabilities`] (what the PLATFORM can do). A panel lights up only when
 /// the repo is ready AND the platform supports the feature AND it's implemented here,
 /// so a ready GitLab repo degrades unbuilt panels to "coming soon" instead of firing
@@ -704,7 +704,7 @@ pub struct ForgeStatus {
     pub login: Option<String>,
     /// What this provider/repo supports — drives capability-gated UI.
     pub capabilities: Capabilities,
-    /// Which of those capabilities GitDesktop has actually built for this provider
+    /// Which of those capabilities Universal Git Desktop has actually built for this provider
     /// — drives per-feature "coming soon" gating distinct from `capabilities`.
     pub implemented: Implemented,
     /// Why the repo lookup failed, set only when the failure positively names a class
@@ -1095,7 +1095,7 @@ pub struct ForgeForkDivergence {
 }
 
 /// A provider's static feature profile — its platform [`Capabilities`] plus what
-/// GitDesktop has [`Implemented`] for it. Pure (no I/O), so the Explore view can
+/// Universal Git Desktop has [`Implemented`] for it. Pure (no I/O), so the Explore view can
 /// ask "does this provider support fork/star/search?" without a repo in hand.
 #[derive(Serialize, Clone, Copy)]
 #[serde(rename_all = "camelCase")]

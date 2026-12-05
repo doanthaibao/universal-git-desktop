@@ -220,7 +220,7 @@ mod tests {
         assert!(loaded.repos.len() == 1);
         for stderr in [
             HELD_REST_STDERR,
-            "GitHub's GraphQL API rate limit has been reached, so GitDesktop didn't send this request. Try again once the limit lifts.",
+            "GitHub's GraphQL API rate limit has been reached, so Universal Git Desktop didn't send this request. Try again once the limit lifts.",
             "connection failed",
             "gh: API rate limit exceeded for user ID 12345 (HTTP 403)",
         ] {

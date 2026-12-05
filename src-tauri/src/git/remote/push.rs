@@ -2137,7 +2137,7 @@ mod tests {
             match result.expect_err("session HEAD must not publish") {
                 e @ AppError::BranchIsAgentSession { .. } => assert_eq!(
                     e.to_string(),
-                    "\"GD/Session/Mixed\" is in gd/session/, which is reserved for agent sessions, so GitDesktop won't push or publish it."
+                    "\"GD/Session/Mixed\" is in gd/session/, which is reserved for agent sessions, so Universal Git Desktop won't push or publish it."
                 ),
                 other => panic!("expected the publishing refusal, got {other:?}"),
             }
@@ -2167,7 +2167,7 @@ mod tests {
         match error {
             e @ AppError::BranchIsAgentSession { .. } => assert_eq!(
                 e.to_string(),
-                "\"gd/session/abc\" is in gd/session/, which is reserved for agent sessions, so GitDesktop won't push or publish it."
+                "\"gd/session/abc\" is in gd/session/, which is reserved for agent sessions, so Universal Git Desktop won't push or publish it."
             ),
             other => panic!("expected the publishing refusal, got {other:?}"),
         }
@@ -2832,7 +2832,7 @@ mod tests {
             match result.expect_err("a session HEAD at spawn must not publish") {
                 e @ AppError::BranchIsAgentSession { .. } => assert_eq!(
                     e.to_string(),
-                    "\"gd/session/x\" is in gd/session/, which is reserved for agent sessions, so GitDesktop won't push or publish it.",
+                    "\"gd/session/x\" is in gd/session/, which is reserved for agent sessions, so Universal Git Desktop won't push or publish it.",
                     "force={force}"
                 ),
                 other => panic!("force={force}: expected the publishing refusal, got {other:?}"),
@@ -2910,7 +2910,7 @@ mod tests {
 
     fn session_destination_copy(branch: &str, remote: &str, dest: &str) -> String {
         format!(
-            "\"{branch}\" would push to {remote}/{dest}, which is in gd/session/ — reserved for agent sessions, so GitDesktop won't push to it."
+            "\"{branch}\" would push to {remote}/{dest}, which is in gd/session/ — reserved for agent sessions, so Universal Git Desktop won't push to it."
         )
     }
 

@@ -1,5 +1,5 @@
 <!--
-Thanks for contributing to GitDesktop! Please fill out the sections below.
+Thanks for contributing to Universal Git Desktop! Please fill out the sections below.
 Keep PRs small and focused — one logical change is easiest to review.
 -->
 

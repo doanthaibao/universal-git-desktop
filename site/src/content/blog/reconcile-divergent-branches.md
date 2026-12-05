@@ -2,11 +2,11 @@
 title: "Merge, rebase, or fast-forward only: what git pull is asking you"
 description: "git pull stops with \"Need to specify how to reconcile divergent branches.\" What merge, rebase and fast-forward only each do, and which default to set."
 pubDate: 2026-11-11
-author: theBGuy
+author: Universal Git Desktop
 pillar: git-safety
 tags: ["git", "rebase", "merge"]
 ogImage: "/og/reconcile-divergent-branches.png"
-ogImageAlt: "GitDesktop blog card reading “Merge, Rebase, or Fast-Forward Only”, above three columns of Git output. Under --no-rebase, a commit graph where the new merge commit 4073b84 joins two lines of work; under --rebase, a straight line of three commits topped by the rebased 3b56cc1; under --ff-only, “fatal: Not possible to fast-forward, aborting.” Captioned “one fork, three answers: git pull wants you to pick”."
+ogImageAlt: "Universal Git Desktop blog card reading “Merge, Rebase, or Fast-Forward Only”, above three columns of Git output. Under --no-rebase, a commit graph where the new merge commit 4073b84 joins two lines of work; under --rebase, a straight line of three commits topped by the rebased 3b56cc1; under --ff-only, “fatal: Not possible to fast-forward, aborting.” Captioned “one fork, three answers: git pull wants you to pick”."
 ---
 
 `git status` said you were one commit ahead of the server. You run
@@ -300,7 +300,7 @@ already shared under their current hashes.
 
 ## Or don't do any of this
 
-The Pull button in [GitDesktop](/features/) only ever fast-forwards. No pull
+The Pull button in [Universal Git Desktop](/features/) only ever fast-forwards. No pull
 setting, including the one the Windows installer writes, makes it merge or
 rebase. Once a fetch has shown that your branch diverged, the button is
 grayed out, and hovering it reads "Pull — branch has diverged (1 commit

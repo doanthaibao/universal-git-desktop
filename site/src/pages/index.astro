@@ -15,7 +15,7 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import { getRequiredPost, postUrl } from "../lib/posts";
 import { getLatestRelease } from "../lib/release";
 
-const repo = "https://github.com/theBGuy/GitDesktop";
+const repo = "https://github.com/doanthaibao/universal-git-desktop";
 const base = import.meta.env.BASE_URL;
 // The Download CTAs go to the on-site, OS-aware download page (not straight to
 // GitHub Releases).
@@ -58,9 +58,9 @@ const forges = [
 ---
 
 <SiteLayout
-  title="GitDesktop — Git client for GitHub, GitLab & Bitbucket"
+  title="Universal Git Desktop — Git client for GitHub, GitLab & Bitbucket"
   description="A free, open-source GitHub Desktop alternative that also works with GitLab and Bitbucket: staging, diffs, pull requests, CI, and issues in one window."
-  ogTitle="GitDesktop — the whole Git loop, one window"
+  ogTitle="Universal Git Desktop — the whole Git loop, one window"
   ogDescription="GitHub Desktop fundamentals across GitHub, GitLab & Bitbucket, plus the full pull-request loop, code review, CI, and issues in one fast window. With AI you control, or hide entirely."
 >
   <!-- ============================ AI-NATIVE VIEW ======================= -->
@@ -142,7 +142,7 @@ const forges = [
               the wrong trade. */}
           <Image
             src={appDiff}
-            alt="GitDesktop's Changes view: a TypeScript diff with Stage hunk controls on every hunk, two files already staged, and an AI-generated commit message in the composer"
+            alt="Universal Git Desktop's Changes view: a TypeScript diff with Stage hunk controls on every hunk, two files already staged, and an AI-generated commit message in the composer"
             widths={[600, 900, 1296]}
             sizes="(min-width: 1024px) 620px, 92vw"
             format="webp"
@@ -227,7 +227,7 @@ const forges = [
               layout resolves. */}
           <Image
             src={appStagingNoai}
-            alt="GitDesktop's Changes view: a TypeScript diff with Stage hunk and Discard controls on every hunk, two files already staged, and a commit title ready in the composer"
+            alt="Universal Git Desktop's Changes view: a TypeScript diff with Stage hunk and Discard controls on every hunk, two files already staged, and a commit title ready in the composer"
             widths={[600, 900, 1296]}
             sizes="(min-width: 1024px) 620px, 92vw"
             format="webp"
@@ -366,11 +366,11 @@ const forges = [
           Your forge. Not just GitHub.
         </h2>
         <p class="mt-6 leading-relaxed text-body">
-          One calm client for all three. GitDesktop routes every pull-request and CI
+          One calm client for all three. Universal Git Desktop routes every pull-request and CI
           action through a forge abstraction, so the same panels work whether your
           remote points at GitHub, GitLab, or Bitbucket, each on its own authenticated
           identity, none borrowing another's. Sign in and reconnect to GitHub and GitLab
-          without leaving the app; GitDesktop spots an expired session, badges the
+          without leaving the app; Universal Git Desktop spots an expired session, badges the
           account, warns before a token lapses, and tells a rate limit apart (with
           GitHub's reset time, and most GitHub requests a limit covers held back
           until it lifts).
@@ -520,7 +520,7 @@ const forges = [
     id="issues"
     title="Issues and to-dos, triaged in place."
     image={appIssues}
-    alt="A GitHub issue in GitDesktop: its description and two sub-issues, an assignee, labels, a milestone, three linked pull requests under Development, and an activity feed of milestone, label, assignment, and mention events"
+    alt="A GitHub issue in Universal Git Desktop: its description and two sub-issues, an assignee, labels, a milestone, three linked pull requests under Development, and an activity feed of milestone, label, assignment, and mention events"
     side="right"
   >
     <p>
@@ -549,7 +549,7 @@ const forges = [
     id="discussions"
     title="Discussions, where the thread lives."
     image={appDiscussions}
-    alt="A GitHub Discussion in GitDesktop: a thread in the Ideas category with upvotes on the post and its one comment, a Reply button, and a Write/Preview composer"
+    alt="A GitHub Discussion in Universal Git Desktop: a thread in the Ideas category with upvotes on the post and its one comment, a Reply button, and a Write/Preview composer"
     side="left"
     surface={true}
   >
@@ -615,7 +615,7 @@ const forges = [
     id="compare"
     title="Compare anything."
     image={appCompare}
-    alt="Comparing feat/keyboard-nav against main in GitDesktop: one commit ahead, two changed files (+49 -3), a Create local PR button, and the unified diff of CommandPalette.tsx"
+    alt="Comparing feat/keyboard-nav against main in Universal Git Desktop: one commit ahead, two changed files (+49 -3), a Create local PR button, and the unified diff of CommandPalette.tsx"
     side="right"
     surface={true}
   >
@@ -643,7 +643,7 @@ const forges = [
         </h2>
         <p class="mt-6 leading-relaxed text-body">
           The whole point of a client you keep open all day is that it never surprises
-          you on a destructive path. GitDesktop keeps a way back from every risky move.
+          you on a destructive path. Universal Git Desktop keeps a way back from every risky move.
         </p>
       </div>
       <div data-reveal style="transition-delay:80ms" class="mt-12 grid gap-x-12 gap-y-8 sm:grid-cols-2">
@@ -692,10 +692,10 @@ const forges = [
       <div data-reveal class="min-w-0">
         <div class="rule-mint mb-6 w-16"></div>
         <h2 class="text-balance text-3xl tracking-[-0.02em] sm:text-4xl">
-          Or point an agent at GitDesktop.
+          Or point an agent at Universal Git Desktop.
         </h2>
         <p class="mt-6 max-w-[56ch] leading-relaxed text-body">
-          The reverse direction: run GitDesktop <span class="text-ink">as an MCP
+          The reverse direction: run Universal Git Desktop <span class="text-ink">as an MCP
           server</span>, and any external client (Claude Desktop, Cursor, Claude Code)
           can understand a repo through read-only git, PR &amp; CI tools, across GitHub,
           GitLab, and Bitbucket, plus GitHub project boards. Settings writes the
@@ -722,7 +722,7 @@ const forges = [
           </li>
           <li>
             <span class="tier">--allow-write</span>
-            <span>Local PRs &amp; issues (GitDesktop's own review artifacts)</span>
+            <span>Local PRs &amp; issues (Universal Git Desktop's own review artifacts)</span>
           </li>
           <li>
             <span class="tier">--allow-remote-write</span>
@@ -746,7 +746,7 @@ const forges = [
     id="releases"
     title="Cut a release without the dashboard."
     image={appTags}
-    alt="The Tags panel in GitDesktop: the v0.1.0 release marked Latest, its notes, and two attached assets with their sizes and download counts"
+    alt="The Tags panel in Universal Git Desktop: the v0.1.0 release marked Latest, its notes, and two attached assets with their sizes and download counts"
     side="left"
   >
     <p>
@@ -816,7 +816,7 @@ const forges = [
           href={download}
           data-dl
           class="rounded-lg bg-mint px-6 py-3 font-medium text-mint-ink transition-opacity hover:opacity-90"
-          ><span data-dl-label>Download GitDesktop</span></a
+          ><span data-dl-label>Download Universal Git Desktop</span></a
         >
         <a
           href={repo}
@@ -836,8 +836,8 @@ const forges = [
       // for the visitor's OS and fills the version from the latest GitHub release.
       // Degrades to the /download hub with no JS or no release.
       (function () {
-        var OWNER = "theBGuy";
-        var REPO = "GitDesktop";
+        var OWNER = "doanthaibao";
+        var REPO = "universal-git-desktop";
         var ua = navigator.userAgent || "";
         var plat =
           (navigator.userAgentData && navigator.userAgentData.platform) ||

@@ -32,7 +32,7 @@ export interface CliStreamOpts {
    *  review flows resolve it from the Review-effort setting; other callers
    *  leave it unset. (Plan/sessions route effort via `agent_session`.) */
   effort?: string;
-  /** Attach GitDesktop's own read-only MCP server to the run (reviews only), so an agentic
+  /** Attach Universal Git Desktop's own read-only MCP server to the run (reviews only), so an agentic
    *  reviewer can pull the full PR diff and read files at any ref. Default off. */
   mcpSelf?: boolean;
   /** Kill-timeout override for the run, in seconds. Review flows resolve it from
@@ -168,7 +168,7 @@ export interface StreamAiOpts {
   repoPath: string;
   /** PR head SHA for a CLI repo-aware worktree; omit for non-PR flows. */
   headSha?: string;
-  /** Attach GitDesktop's own read-only MCP server to the run (reviews only); omitted by
+  /** Attach Universal Git Desktop's own read-only MCP server to the run (reviews only); omitted by
    *  non-review callers (Debug with AI, generation). */
   mcpSelf?: boolean;
   /** Kill-timeout override in seconds for a CLI review run, from the user's

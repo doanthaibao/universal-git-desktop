@@ -17,11 +17,11 @@ const FORGE_KINDS: ReadonlySet<string> = new Set(Object.keys(FORGE_KIND_HOSTS));
  *  constants), by the bucket each names. A cross-language contract pinned by
  *  scripts/forge-backoff.test.mjs: a rewording on either side must move both. */
 export const HELD_RATE_LIMIT_TEXTS = {
-  REST: "GitHub's REST API rate limit has been reached, so GitDesktop didn't send this request. Try again once the limit lifts.",
+  REST: "GitHub's REST API rate limit has been reached, so Universal Git Desktop didn't send this request. Try again once the limit lifts.",
   GraphQL:
-    "GitHub's GraphQL API rate limit has been reached, so GitDesktop didn't send this request. Try again once the limit lifts.",
+    "GitHub's GraphQL API rate limit has been reached, so Universal Git Desktop didn't send this request. Try again once the limit lifts.",
   search:
-    "GitHub's search API rate limit has been reached, so GitDesktop didn't send this request. Try again once the limit lifts.",
+    "GitHub's search API rate limit has been reached, so Universal Git Desktop didn't send this request. Try again once the limit lifts.",
 } as const;
 
 export type HeldBucket = keyof typeof HELD_RATE_LIMIT_TEXTS;
@@ -93,7 +93,7 @@ function matches(
 }
 
 /** Whether `error` is a forge's rate-limit refusal, the app's own held-call
- *  text included ("GitHub's … API rate limit has been reached, so GitDesktop
+ *  text included ("GitHub's … API rate limit has been reached, so Universal Git Desktop
  *  didn't send this request"). */
 export function isRateLimitError(error: unknown): boolean {
   const text = forgeMessage(error);

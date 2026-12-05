@@ -252,7 +252,7 @@ describe("history row Post", () => {
     await user.click(postButton());
     await waitFor(() => expect(onPost).toHaveBeenCalledTimes(1));
     const [body, opts] = onPost.mock.calls[0];
-    expect(body).toContain("GitDesktop AI security audit");
+    expect(body).toContain("Universal Git Desktop AI security audit");
     expect(body).toContain("`model-sec`");
     expect(body).toContain("Findings of sec.");
     expect(body).not.toContain("model-general");

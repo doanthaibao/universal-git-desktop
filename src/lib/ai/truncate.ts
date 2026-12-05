@@ -280,7 +280,7 @@ export const PROMPT_CHAR_BUDGET = 100_000;
 export const DELTA_DIFF_CHAR_BUDGET = 24_000;
 /** Cap for the prior review's findings (head-kept — reviews front-load blockers). */
 export const PRIOR_FINDINGS_CHAR_BUDGET = 8_000;
-/** Cap for GitDesktop's OWN prior comments on the PR (ranked above external bots
+/** Cap for Universal Git Desktop's OWN prior comments on the PR (ranked above external bots
  *  — our refutations are higher-signal than theirs — but below our prior review). */
 export const OWN_COMMENTS_CHAR_BUDGET = 6_000;
 /** Cap for third-party AI-reviewer findings (lowest priority — noisier, theirs). */
@@ -322,7 +322,7 @@ export interface ReviewExtras {
   prior: { text: string; truncated: boolean };
   /** Prior findings dropped entirely for budget. */
   priorDropped: boolean;
-  /** Budgeted GitDesktop's-own prior PR comments — everything when it fits, otherwise
+  /** Budgeted Universal Git Desktop's-own prior PR comments — everything when it fits, otherwise
    *  the OLDEST block pinned plus a contiguous NEWEST-first suffix, rendered
    *  oldest-first; the MIDDLE blocks drop. `truncated` when any block was excluded or
    *  head-sliced (a sliced block also says so inline). */

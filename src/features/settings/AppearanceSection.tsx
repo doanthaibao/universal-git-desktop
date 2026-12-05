@@ -48,7 +48,7 @@ export function AppearanceSection() {
       <div>
         <h2 className="text-sm font-medium">Appearance</h2>
         <p className="text-xs text-muted-foreground">
-          How GitDesktop looks. Changes apply immediately.
+          How Universal Git Desktop looks. Changes apply immediately.
         </p>
       </div>
       <div className="space-y-1.5">

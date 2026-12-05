@@ -1,6 +1,6 @@
-# Contributing to GitDesktop
+# Contributing to Universal Git Desktop
 
-Thanks for your interest in improving GitDesktop — an AI-native, keyboard-first
+Thanks for your interest in improving Universal Git Desktop — an AI-native, keyboard-first
 Git desktop client built with Tauri 2 + React 19.
 
 This guide covers how to set up the project, the conventions we follow, and what
@@ -16,7 +16,7 @@ our [Code of Conduct](CODE_OF_CONDUCT.md).
   [SECURITY.md](SECURITY.md).
 - For **usage questions**, see [SUPPORT.md](.github/SUPPORT.md).
 
-GitDesktop has a clear product intent — calm, precise, dependable, with the repo
+Universal Git Desktop has a clear product intent — calm, precise, dependable, with the repo
 (not the chrome) as the focus. Skimming [PRODUCT.md](PRODUCT.md) before proposing
 larger UI changes will save a round-trip; in particular, contributions are
 expected to respect its Design Principles.
@@ -34,7 +34,7 @@ expected to respect its Design Principles.
   `patchelf`, `build-essential`, `libssl-dev`).
 
 For running the app's GitHub and Actions features you'll also want **`git`** on
-`PATH` and the **GitHub CLI (`gh`)** authenticated (`gh auth login`). GitDesktop
+`PATH` and the **GitHub CLI (`gh`)** authenticated (`gh auth login`). Universal Git Desktop
 talks to GitHub exclusively through `gh` — there is no OAuth app and the app never
 stores your tokens.
 
@@ -269,7 +269,7 @@ that call on purpose.
 
 ### UI changes
 
-GitDesktop is keyboard-first and aims for WCAG AA. When you add or change UI:
+Universal Git Desktop is keyboard-first and aims for WCAG AA. When you add or change UI:
 
 - Wire up **arrow-key navigation** for any new selectable list, in the same change.
 - Keep **destructive paths safe** — anything that can lose work (discard, reset,

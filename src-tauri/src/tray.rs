@@ -19,12 +19,12 @@ pub const WINDOW_STATE_FLAGS: StateFlags = StateFlags::SIZE
 /// The app's display name. In a `tauri dev` session it gets a "(Dev)" suffix so
 /// a running dev build is tellable apart from an installed release — both show a
 /// tray icon, and otherwise the tooltip/window title are identical. No-op (plain
-/// "GitDesktop") in a bundled release.
+/// "Universal Git Desktop") in a bundled release.
 pub fn app_display_name() -> &'static str {
     if tauri::is_dev() {
-        "GitDesktop (Dev)"
+        "Universal Git Desktop (Dev)"
     } else {
-        "GitDesktop"
+        "Universal Git Desktop"
     }
 }
 

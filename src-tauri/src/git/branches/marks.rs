@@ -185,7 +185,7 @@ fn archive_config_busy(name: &str, archived: bool) -> AppError {
     ))
 }
 
-/// Marks or unmarks a branch Keep local (local config), so GitDesktop and its MCP
+/// Marks or unmarks a branch Keep local (local config), so Universal Git Desktop and its MCP
 /// server refuse to push or publish it.
 #[tauri::command]
 pub async fn git_set_branch_keep_local(
@@ -231,12 +231,12 @@ pub(crate) async fn set_branch_keep_local_core(
     match (keep_local, branch_keep_local(repo_path, name).await?) {
         (false, true) => Err(AppError::Command(format!(
             "Keep local is still on for {name}: it is set outside this repository's own Git \
-             config (a global, system, worktree or included config file), so GitDesktop can't \
+             config (a global, system, worktree or included config file), so Universal Git Desktop can't \
              turn it off here."
         ))),
         (true, false) => Err(AppError::Command(format!(
             "Keep local is still off for {name}: another Git config scope sets it off (a \
-             worktree or included config file), so GitDesktop can't turn it on here."
+             worktree or included config file), so Universal Git Desktop can't turn it on here."
         ))),
         _ => Ok(()),
     }
@@ -711,7 +711,7 @@ mod tests {
         assert!(
             matches!(&err, AppError::Command(m) if m == "Keep local is still on for x: it is \
                 set outside this repository's own Git config (a global, system, worktree or \
-                included config file), so GitDesktop can't turn it off here."),
+                included config file), so Universal Git Desktop can't turn it off here."),
             "{err:?}"
         );
         assert!(super::branch_keep_local(&repo_s, "x").await.unwrap());
@@ -744,7 +744,7 @@ mod tests {
         assert!(
             matches!(&err, AppError::Command(m) if m == "Keep local is still off for x: another \
                 Git config scope sets it off (a worktree or included config file), so \
-                GitDesktop can't turn it on here."),
+                Universal Git Desktop can't turn it on here."),
             "{err:?}"
         );
         assert!(!super::branch_keep_local(&repo_s, "x").await.unwrap());

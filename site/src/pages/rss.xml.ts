@@ -26,7 +26,7 @@ export async function GET(context: APIContext) {
   const posts = await getPosts();
 
   return rss({
-    title: "GitDesktop",
+    title: "Universal Git Desktop",
     description:
       "Engineering notes from building a desktop Git client for GitHub, GitLab and Bitbucket.",
     site,

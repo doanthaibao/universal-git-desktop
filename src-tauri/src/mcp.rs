@@ -1,6 +1,6 @@
 //! Managed MCP-server config generation for agent sessions.
 //!
-//! GitDesktop is not an MCP client — the CLIs are the hosts. This module turns the
+//! Universal Git Desktop is not an MCP client — the CLIs are the hosts. This module turns the
 //! user's session-opted-in servers into the config file a CLI consumes, resolving
 //! secret env/header values from the OS keychain at launch time (so secrets never
 //! live in settings.json, argv, or the worktree).
@@ -48,7 +48,7 @@ pub struct McpServerSpec {
     pub secret_keys: Vec<String>,
 }
 
-/// The `McpServerSpec` exposing GitDesktop ITSELF as a read-only MCP server for a CLI
+/// The `McpServerSpec` exposing Universal Git Desktop ITSELF as a read-only MCP server for a CLI
 /// PR review (`gitdesktop mcp --repo <path>`), so the review agent can pull the full
 /// diff / read files at any ref / blame instead of the budget-truncated prompt diff.
 ///
@@ -170,7 +170,7 @@ pub fn build_copilot_config(specs: &[McpServerSpec]) -> AppResult<Value> {
     Ok(json!({ "mcpServers": servers }))
 }
 
-/// The name of GitDesktop's generated opencode Research agent (see
+/// The name of Universal Git Desktop's generated opencode Research agent (see
 /// `build_opencode_config`). Selected with `opencode run --agent <this>`.
 pub const GD_RESEARCH_AGENT: &str = "gd-research";
 
@@ -221,7 +221,7 @@ pub fn build_opencode_config(specs: &[McpServerSpec], research: bool) -> AppResu
     if research {
         doc["agent"] = json!({
             GD_RESEARCH_AGENT: {
-                "description": "GitDesktop read-only web research — no file writes.",
+                "description": "Universal Git Desktop read-only web research — no file writes.",
                 "mode": "primary",
                 // Remove the write surface so `--dangerously-skip-permissions` can't
                 // auto-approve it. A second layer: the read-only guarantee is agent.rs's
@@ -703,7 +703,7 @@ pub async fn discover_mcp_servers(
 
 // --- config-helper backend (write the `gitdesktop` server into `.mcp.json`) ------
 //
-// The GUI "Use GitDesktop as an MCP server" helper adds the `gitdesktop` entry to a
+// The GUI "Use Universal Git Desktop as an MCP server" helper adds the `gitdesktop` entry to a
 // project's `.mcp.json` — the same shape `discover_mcp_servers` reads. It MERGES:
 // every sibling server and unknown top-level key is preserved. No git operation is
 // ever involved.
@@ -1641,7 +1641,7 @@ mod tests {
     // --- classify_global_entry ----------------------------------------------
 
     const LAUNCHER: &str =
-        r"C:\Users\me\AppData\Local\com.thebguy.gitdesktop\bin\gitdesktop-mcp.exe";
+        r"C:\Users\me\AppData\Local\com.doanthaibao.universal-git-desktop\bin\gitdesktop-mcp.exe";
 
     #[test]
     fn classify_absent_when_no_mcp_servers_or_key() {
@@ -1728,8 +1728,7 @@ mod tests {
     fn classify_current_is_separator_and_trailing_robust() {
         // Config command differs from the launcher only by separator style and a
         // trailing separator (same case) — matches on every platform.
-        let configured =
-            r"C:/Users/me/AppData/Local/com.thebguy.gitdesktop/bin/gitdesktop-mcp.exe/";
+        let configured = r"C:/Users/me/AppData/Local/com.doanthaibao.universal-git-desktop/bin/gitdesktop-mcp.exe/";
         let doc = json!({ "mcpServers": { "gitdesktop": { "command": configured } } });
         let s = classify_global_entry(&doc, LAUNCHER);
         assert!(s.installed);
@@ -1742,7 +1741,7 @@ mod tests {
         // On case-insensitive filesystems a case-only (plus separator) difference
         // is still the current launcher. (On Linux those paths are distinct, so
         // this is gated — see `norm_launcher_path`.)
-        let configured = r"c:/users/ME/appdata/local/com.thebguy.gitdesktop/bin/gitdesktop-mcp.exe";
+        let configured = r"c:/users/ME/appdata/local/com.doanthaibao.universal-git-desktop/bin/gitdesktop-mcp.exe";
         let doc = json!({ "mcpServers": { "gitdesktop": { "command": configured } } });
         let s = classify_global_entry(&doc, LAUNCHER);
         assert!(s.installed);

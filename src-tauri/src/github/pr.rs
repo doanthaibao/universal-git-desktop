@@ -787,7 +787,7 @@ pub async fn gh_publish_owners() -> AppResult<GithubPublishOwners> {
 }
 
 /// Whether `url`'s host is the literal, canonical `github.com` — the ONE host
-/// GitDesktop can trust as a real web address without a network round-trip. An
+/// Universal Git Desktop can trust as a real web address without a network round-trip. An
 /// SSH-config alias (`Host github.com-work` in `~/.ssh/config`, the standard
 /// multi-account pattern) or a `.gitconfig` `insteadOf` rewrite (`gh:owner/repo`)
 /// both leave a DIFFERENT string in `git remote get-url` — one that resolves only
@@ -3831,7 +3831,7 @@ async fn gh_delete_remote_head_branch(repo_path: &str, merged: &MergedPull) -> A
 
     let Some(branch_path) = escape_head_branch_path(&branch) else {
         return Err(AppError::Gh(format!(
-            "Merged #{number}, but the remote branch \"{branch}\" contains a brace. GitDesktop didn't delete it; remove it on GitHub if it's still there."
+            "Merged #{number}, but the remote branch \"{branch}\" contains a brace. Universal Git Desktop didn't delete it; remove it on GitHub if it's still there."
         )));
     };
 
@@ -6878,7 +6878,7 @@ pub struct GhBranchProtection {
 }
 
 /// The repo's GitHub branch protection rules (classic, pattern-based), for
-/// importing into GitDesktop's own branch rules. Read-only — never writes to
+/// importing into Universal Git Desktop's own branch rules. Read-only — never writes to
 /// GitHub. Reading protection settings needs repo-admin access, so a
 /// non-admin viewer simply gets an empty list.
 #[tauri::command]
@@ -10361,7 +10361,7 @@ fn external_items_from_thread_nodes(nodes: &[serde_json::Value]) -> Vec<External
 /// (opener + replies), and conversation comments — in one GraphQL round trip, each
 /// tagged with its author's bot flag. This harvest returns ALL replies; the frontend
 /// narrows them (external-context drops every `reply`; own-context keeps only replies
-/// carrying GitDesktop's footer anchor), so only GitDesktop's own triage dispositions
+/// carrying Universal Git Desktop's footer anchor), so only Universal Git Desktop's own triage dispositions
 /// reach the re-review prompt.
 pub async fn gh_pr_external_reviews(
     repo_path: String,
@@ -11591,7 +11591,7 @@ mod remote_branch_pull_tests {
         assert!(read.rows.is_empty());
         assert!(
             matches!(&read.incomplete, Some(AppError::Command(m))
-                if m == "GitDesktop read only the first 100 matches."),
+                if m == "Universal Git Desktop read only the first 100 matches."),
             "{:?}",
             read.incomplete
         );

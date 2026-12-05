@@ -1,6 +1,6 @@
 //! Local-issue storage core for the MCP server's write/read tools.
 //!
-//! **Local issues are GitDesktop's own app-data issue tracker** — no forge or remote
+//! **Local issues are Universal Git Desktop's own app-data issue tracker** — no forge or remote
 //! writes are involved (they are NOT GitHub/GitLab issues). The GUI persists them via
 //! the Tauri Store plugin (`src/lib/issues/local.ts`); this module is the headless
 //! mirror the MCP server (which has NO `AppHandle`) uses to read/modify the SAME file.
@@ -12,13 +12,13 @@
 //!
 //! The frontend loads the store as `load("local-issues.json", { autoSave: true })`;
 //! `tauri-plugin-store` v2 resolves the relative path against `BaseDirectory::AppData`
-//! (`dirs::data_dir()/<identifier>`), and our identifier is `com.thebguy.gitdesktop`.
+//! (`dirs::data_dir()/<identifier>`), and our identifier is `com.doanthaibao.universal-git-desktop`.
 //! So the file is:
 //!
 //! ```text
-//!   Windows: %APPDATA%\com.thebguy.gitdesktop\local-issues.json
-//!   macOS:   ~/Library/Application Support/com.thebguy.gitdesktop/local-issues.json
-//!   Linux:   $XDG_DATA_HOME (or ~/.local/share)/com.thebguy.gitdesktop/local-issues.json
+//!   Windows: %APPDATA%\com.doanthaibao.universal-git-desktop\local-issues.json
+//!   macOS:   ~/Library/Application Support/com.doanthaibao.universal-git-desktop/local-issues.json
+//!   Linux:   $XDG_DATA_HOME (or ~/.local/share)/com.doanthaibao.universal-git-desktop/local-issues.json
 //! ```
 //!
 //! We resolve it here with the SAME `dirs::data_dir()` the Tauri path layer uses, joined

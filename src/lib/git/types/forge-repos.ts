@@ -90,7 +90,7 @@ export interface ForgeForkResult {
   ready: boolean;
 }
 
-/** What a provider supports *and* what GitDesktop has built for it, bundled for
+/** What a provider supports *and* what Universal Git Desktop has built for it, bundled for
  *  the Explore surface so it can gate Fork/Star/README in one fetch. */
 export interface ForgeProviderFeatures {
   capabilities: ForgeCapabilities;

@@ -105,7 +105,7 @@ export function WelcomeScreen() {
       <header className="flex items-center justify-between border-b px-4 py-3">
         <div className="flex items-center gap-2">
           <BrandMark className="size-5" />
-          <span className="text-sm font-medium">GitDesktop</span>
+          <span className="text-sm font-medium">Universal Git Desktop</span>
         </div>
         <div className="flex items-center gap-1">
           <Button
@@ -158,8 +158,8 @@ export function WelcomeScreen() {
                   <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border bg-muted/40 px-3 py-2">
                     <span className="flex items-center gap-2 text-xs text-muted-foreground">
                       <BookOpenIcon className="size-4 shrink-0 text-foreground" />
-                      New to GitDesktop? The built-in guide walks through the
-                      whole workflow.
+                      New to Universal Git Desktop? The built-in guide walks
+                      through the whole workflow.
                     </span>
                     <span className="flex shrink-0 items-center gap-1">
                       <Button size="xs" variant="ghost" onClick={dismissNudge}>

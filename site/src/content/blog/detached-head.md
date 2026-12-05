@@ -2,11 +2,11 @@
 title: "You are in 'detached HEAD' state: what it means and what to do"
 description: "Git's detached HEAD paragraph is advice, not an alarm. What HEAD names while detached, where commits land, and the one command that keeps them."
 pubDate: 2026-10-14
-author: theBGuy
+author: Universal Git Desktop
 pillar: git-safety
 tags: ["git", "recovery"]
 ogImage: "/og/detached-head.png"
-ogImageAlt: "GitDesktop blog card reading “Detached HEAD: a Place, Not an Error.” — a diagram where on a branch HEAD points to main and main points to a commit, while detached HEAD points straight at commit 86c9c4d past a dashed “no name” box, captioned “on a branch, HEAD goes through a name. detached, it holds the commit itself”."
+ogImageAlt: "Universal Git Desktop blog card reading “Detached HEAD: a Place, Not an Error.” — a diagram where on a branch HEAD points to main and main points to a commit, while detached HEAD points straight at commit 86c9c4d past a dashed “no name” box, captioned “on a branch, HEAD goes through a name. detached, it holds the commit itself”."
 ---
 
 The bug report names a release: v1.3.0 writes export timestamps in
@@ -252,7 +252,7 @@ Your branch is up to date with 'origin/main'.
 
 ## Or don't do any of this
 
-[GitDesktop](/features/)'s rule for detached HEAD is to say the
+[Universal Git Desktop](/features/)'s rule for detached HEAD is to say the
 name everywhere. Checking out a commit or a tag asks first: "Check
 out tag v1.3.0?", with the move spelled out underneath: "Your
 files move to that tag and HEAD detaches, so you won't be on a

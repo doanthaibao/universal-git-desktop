@@ -102,7 +102,7 @@ function relativize(target: string, baseDir?: string): string {
   return target;
 }
 
-/** A note from GitDesktop in the timeline (never the agent's output), in the tool
+/** A note from Universal Git Desktop in the timeline (never the agent's output), in the tool
  *  step's calm treatment but wrapping. Not a live region: the turn's status line is
  *  the only one. `text` may come back from disk, so anything but a non-blank string
  *  renders nothing, and it is only ever a text node. */

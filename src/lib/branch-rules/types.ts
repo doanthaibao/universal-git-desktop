@@ -1,7 +1,7 @@
 /**
- * Branch rules are GitDesktop-local governance, stored per repository in app
+ * Branch rules are Universal Git Desktop-local governance, stored per repository in app
  * data (never written into the repo). They're modeled on GitHub's branch
- * protection / rulesets but enforced at GitDesktop's own action points — so
+ * protection / rulesets but enforced at Universal Git Desktop's own action points — so
  * they prevent accidents on ANY repo, even ones not hosted on GitHub. (Phase 3
  * will let GitHub repos import/sync their real server-side rulesets on top.)
  */
@@ -15,7 +15,7 @@ export interface BranchProtection {
   id: string;
   /** fnmatch-style glob, e.g. "main", "release/*", "{main,develop}". */
   pattern: string;
-  /** Block deleting matching branches from GitDesktop. */
+  /** Block deleting matching branches from Universal Git Desktop. */
   blockDeletion: boolean;
   /** Block force-pushing matching branches (amending an already-pushed commit). */
   blockForcePush: boolean;
@@ -49,7 +49,7 @@ export interface BranchRulesConfig {
   protections: BranchProtection[];
   /** fnmatch-style globs for branches whose pull requests PROMOTE work onward
    *  (a `staging` → `production` PR, say). Their head is behind its base by
-   *  design, so GitDesktop never offers to update them from it. */
+   *  design, so Universal Git Desktop never offers to update them from it. */
   promotionBranches: string[];
   /** Personal only: start the merge dialog's delete-head checkbox ticked (never
    *  for a fork, the default branch, a promotion branch, an agent session's

@@ -189,7 +189,8 @@ export function ForgeNotReady({
         >
           <p>
             The GitLab CLI (<span className="font-mono">glab</span>) isn't
-            installed. GitDesktop will use it to work with {feature} on GitLab.
+            installed. Universal Git Desktop will use it to work with {feature}{" "}
+            on GitLab.
           </p>
           <Button
             variant="outline"
@@ -276,8 +277,8 @@ export function ForgeNotReady({
         className="px-3 py-4 text-xs text-muted-foreground outline-none"
       >
         <p>
-          GitDesktop couldn't connect this repository to GitLab, so {feature}{" "}
-          aren't available here. Run{" "}
+          Universal Git Desktop couldn't connect this repository to GitLab, so{" "}
+          {feature} aren't available here. Run{" "}
           <span className="font-mono text-foreground">glab auth status</span> in
           a terminal to check the host's connection.
         </p>
@@ -302,9 +303,9 @@ export function ForgeNotReady({
           </p>
         ) : (
           <p>
-            GitDesktop couldn't sign in to Bitbucket with the saved token — it
-            may be expired, revoked, or missing scopes. Update it in Settings →
-            Accounts.
+            Universal Git Desktop couldn't sign in to Bitbucket with the saved
+            token — it may be expired, revoked, or missing scopes. Update it in
+            Settings → Accounts.
           </p>
         )}
         <div className="flex flex-wrap items-center gap-2">
@@ -452,8 +453,8 @@ export function ForgeNotReady({
         className="space-y-2.5 px-3 py-4 text-xs text-muted-foreground outline-none"
       >
         <p>
-          GitDesktop couldn't reach this repository's host, so {feature} aren't
-          available right now. Check your network connection.
+          Universal Git Desktop couldn't reach this repository's host, so{" "}
+          {feature} aren't available right now. Check your network connection.
         </p>
         <Button
           ref={retryRef}
@@ -483,7 +484,7 @@ export function ForgeNotReady({
         <>
           <p>
             The GitHub CLI (<span className="font-mono">gh</span>) isn't
-            installed. GitDesktop uses it to work with {feature}.
+            installed. Universal Git Desktop uses it to work with {feature}.
           </p>
           <Button
             variant="outline"
@@ -537,8 +538,8 @@ export function ForgeNotReady({
         </>
       ) : (
         <p>
-          GitDesktop couldn't connect this repository to GitHub, so {feature}{" "}
-          aren't available here. Run{" "}
+          Universal Git Desktop couldn't connect this repository to GitHub, so{" "}
+          {feature} aren't available here. Run{" "}
           <span className="font-mono text-foreground">gh auth status</span> in a
           terminal to check the connection.
         </p>

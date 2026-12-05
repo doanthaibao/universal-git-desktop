@@ -923,7 +923,7 @@ describe("live Post confirm continuation", () => {
 describe("unsupported opencode", () => {
   /** Ends with the clause the backend drops, to prove nothing is stripped. */
   const SENTENCE =
-    "This opencode (3.0.0) is newer than GitDesktop supports. Update GitDesktop, then try again.";
+    "This opencode (3.0.0) is newer than Universal Git Desktop supports. Update Universal Git Desktop, then try again.";
   const SUFFIX = " Security audits use this opencode.";
   const opencode = (cliPath: string) => ({
     ...DEFAULT_SETTINGS.reviewAi,

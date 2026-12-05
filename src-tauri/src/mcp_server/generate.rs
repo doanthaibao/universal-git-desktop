@@ -1,6 +1,6 @@
 //! AI-generation **recipe** tools.
 //!
-//! These tools do NOT call a model. Each assembles GitDesktop's fully-prepared
+//! These tools do NOT call a model. Each assembles Universal Git Desktop's fully-prepared
 //! generation context — the same system + user prompt the in-app AI feature builds —
 //! and returns it as `{ system, prompt, note }` for the CALLING agent to complete.
 //!
@@ -575,7 +575,7 @@ fn long_tokens(text: &str) -> std::collections::HashSet<String> {
 /// format rule.
 fn recipe_note(output: &str, constraints: &str) -> String {
     format!(
-        "GitDesktop assembled this context from the repository. Complete the prompt with your own \
+        "Universal Git Desktop assembled this context from the repository. Complete the prompt with your own \
          model and use the result as the {output}. {constraints}"
     )
 }
@@ -1257,7 +1257,7 @@ struct PrRecipeArgs {
 #[tool_router(router = generate_router, vis = "pub(crate)")]
 impl GitDesktopMcp {
     #[tool(
-        description = "Assemble GitDesktop's commit-message generation recipe from the STAGED \
+        description = "Assemble Universal Git Desktop's commit-message generation recipe from the STAGED \
                        changes: returns { system, prompt, note } — the same system + user prompt the \
                        in-app AI commit feature builds (staged diff, per-file summary, recent commit \
                        subjects as a style reference, and any project/user instructions). This tool \
@@ -1270,7 +1270,7 @@ impl GitDesktopMcp {
     }
 
     #[tool(
-        description = "Assemble GitDesktop's PR/MR-description generation recipe for a branch range: \
+        description = "Assemble Universal Git Desktop's PR/MR-description generation recipe for a branch range: \
                        returns { system, prompt, note } — the same provider-aware system + user \
                        prompt the in-app AI feature builds (three-dot branch diff, the commit \
                        subjects the PR would introduce, a per-file summary, the repo's available \
@@ -1290,7 +1290,7 @@ impl GitDesktopMcp {
     }
 
     #[tool(
-        description = "Assemble GitDesktop's branch-name generation recipe from the WHOLE working \
+        description = "Assemble Universal Git Desktop's branch-name generation recipe from the WHOLE working \
                        tree (staged + unstaged vs HEAD, plus untracked file names): returns \
                        { system, prompt, note } — the same system + user prompt the in-app AI feature \
                        builds (worktree diff, file summary, existing branch names as a convention \
@@ -1883,7 +1883,7 @@ fn recipe_as_prompt(recipe: Recipe) -> GetPromptResult {
 impl GitDesktopMcp {
     #[prompt(
         name = "commit-message",
-        description = "Assemble GitDesktop's commit-message generation prompt from the currently \
+        description = "Assemble Universal Git Desktop's commit-message generation prompt from the currently \
                        STAGED changes (staged diff, per-file summary, recent commit subjects as a \
                        style reference, and any project/user instructions) as one ready-to-complete \
                        message. Your model completes it and the result is the commit message. Errors \
@@ -1895,7 +1895,7 @@ impl GitDesktopMcp {
 
     #[prompt(
         name = "pr-description",
-        description = "Assemble GitDesktop's provider-aware PR/MR-description generation prompt for a \
+        description = "Assemble Universal Git Desktop's provider-aware PR/MR-description generation prompt for a \
                        branch range (branch diff, the commit subjects the PR would introduce, a \
                        per-file summary, the repo's labels when any, and project/user instructions) \
                        as one ready-to-complete message. Defaults: base = the repo's default branch, \
@@ -1915,7 +1915,7 @@ impl GitDesktopMcp {
 
     #[prompt(
         name = "branch-name",
-        description = "Assemble GitDesktop's branch-name generation prompt from the WHOLE working \
+        description = "Assemble Universal Git Desktop's branch-name generation prompt from the WHOLE working \
                        tree (staged + unstaged vs HEAD, plus untracked file names; existing branch \
                        names as a convention reference, and project/user instructions) as one \
                        ready-to-complete message, falling back to the branch's COMMITTED work (the \

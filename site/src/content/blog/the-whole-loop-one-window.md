@@ -1,12 +1,12 @@
 ---
 title: "The whole loop, one window: why I built this Git client"
-description: "Pull requests that start before you push, branch updates without switching, and guardrails that aren't a pricing tier — the assumptions behind GitDesktop."
+description: "Pull requests that start before you push, branch updates without switching, and guardrails that aren't a pricing tier: the assumptions behind the app."
 pubDate: 2026-07-26
-author: theBGuy
+author: Universal Git Desktop
 pillar: review-loop
 tags: ["git", "workflow", "pull-requests"]
 ogImage: "/og/the-whole-loop-one-window.png"
-ogImageAlt: "GitDesktop blog card reading “The Whole Loop, One Window: Why I Built This Git Client” — commit, pull request, review, checks, merge, and next branch arranged as one loop inside a single window."
+ogImageAlt: "Universal Git Desktop blog card reading “The Whole Loop, One Window: Why I Built This Git Client” — commit, pull request, review, checks, merge, and next branch arranged as one loop inside a single window."
 ---
 
 I've spent years working with Git. Not just using it, but living in it — feature
@@ -31,7 +31,7 @@ Leave it to enforce the kinds of guardrails that prevent simple mistakes.
 It never felt intentional. It was just... accepted. But the more I thought about
 it, the more one question kept coming back: **why am I leaving?**
 
-That question became GitDesktop.
+That question became Universal Git Desktop.
 
 ## A calm client I could leave open all day
 
@@ -63,7 +63,7 @@ thought it was a great feature. But I already preferred Claude, and I didn't wan
 to switch assistants depending on where I happened to be working. I wanted the
 workflow — not the provider.
 
-That eventually led to one of my favorite features in GitDesktop:
+That eventually led to one of my favorite features in Universal Git Desktop:
 [local pull requests](/#pull-requests). Not because they're technically
 interesting, but because they challenge an assumption I don't think we've
 questioned enough.
@@ -76,7 +76,7 @@ commits. I'm still deciding whether it's ready for someone else's time.
 
 Why should any of that require a remote repository?
 
-GitDesktop lets me prepare the entire review locally before deciding to publish
+Universal Git Desktop lets me prepare the entire review locally before deciding to publish
 it. Not because GitHub can't review code — because I believe the first reviewer
 should always be you.
 
@@ -97,14 +97,14 @@ long-running epic. Everything restarted. The application reloaded. The context I
 was in disappeared. None of that had anything to do with the work I was actually
 trying to accomplish. I just wanted to bring another branch up to date.
 
-So GitDesktop lets me do exactly that: [update another branch](/features/)
+So Universal Git Desktop lets me do exactly that: [update another branch](/features/)
 without leaving the one I'm currently working in. Not because it's impossible
 otherwise, but because switching contexts should be a choice — not a
 requirement.
 
 ## Guardrails shouldn't be a pricing tier
 
-Some of my favorite GitDesktop features exist because of incredibly ordinary
+Some of my favorite Universal Git Desktop features exist because of incredibly ordinary
 mistakes. I've made merge commits directly on development branches because
 muscle memory took over. I've deleted the wrong branch after promoting a
 release. None of these were knowledge problems. They were human problems.
@@ -153,7 +153,7 @@ the other way around.
 
 ## Questioning assumptions
 
-As I look back over GitDesktop, I notice something. I wasn't really building
+As I look back over Universal Git Desktop, I notice something. I wasn't really building
 features. I was questioning assumptions.
 
 Why does a pull request require a remote? Why do reviews begin after pushing? Why
@@ -168,7 +168,7 @@ Every feature traces back to one of those questions.
 
 If GitHub Desktop adopted every feature I've built tomorrow, I'd be thrilled for
 developers. But I don't think we'd be building the same product — because
-GitDesktop isn't defined by local pull requests, branch protection, AI
+Universal Git Desktop isn't defined by local pull requests, branch protection, AI
 integration, or repository insights. It's defined by a philosophy.
 
 I believe developer tools should adapt to developers, not ask developers to adapt
@@ -176,7 +176,7 @@ to them. I believe the best workflows happen as close to the code as possible.
 And I believe every unnecessary context switch is an opportunity to ask a simple
 question: do I actually need to leave?
 
-That question has shaped every feature in GitDesktop so far, and I suspect it'll
+That question has shaped every feature in Universal Git Desktop so far, and I suspect it'll
 shape every feature I build next. Because for me, the goal has never been to
 build another Git client. It's been to build the one I never have to leave.
 

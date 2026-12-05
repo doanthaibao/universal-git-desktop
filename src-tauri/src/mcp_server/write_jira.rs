@@ -146,9 +146,9 @@ impl GitDesktopMcp {
     #[tool(
         description = "Post a comment to an issue (by key, e.g. \"PROJ-123\") in the repository's \
                        LINKED Jira project, under the stored Atlassian identity. The body is \
-                       markdown (converted to Jira's ADF); a \"Posted by GitDesktop\" attribution \
+                       markdown (converted to Jira's ADF); a \"Posted by Universal Git Desktop\" attribution \
                        footer is appended automatically. Jira is a per-repo linked provider \
-                       (configured in GitDesktop; errors with a link hint when the repo has none) \
+                       (configured in Universal Git Desktop; errors with a link hint when the repo has none) \
                        and takes no site/project param (the key must belong to the linked \
                        project). Requires --allow-remote-write. Returns the created comment as JSON.",
         annotations(read_only_hint = false, destructive_hint = false)
@@ -173,7 +173,7 @@ impl GitDesktopMcp {
                        `direction` is \"close\" or \"reopen\"; the concrete workflow transition is \
                        chosen from the project (ids are never hardcoded), and an actionable error \
                        is returned when the workflow/permissions offer no suitable transition. \
-                       Jira is a per-repo linked provider (configured in GitDesktop; errors with a \
+                       Jira is a per-repo linked provider (configured in Universal Git Desktop; errors with a \
                        link hint when the repo has none) and takes no site/project param (the key \
                        must belong to the linked project). Requires \
                        --allow-remote-write. Returns the issue's resulting status \
@@ -199,7 +199,7 @@ impl GitDesktopMcp {
                        Atlassian identity. Needs a `summary`; `description_md` is optional markdown \
                        (converted to Jira's ADF). `issue_type_id` is optional — omit it to use the \
                        project's first non-subtask issue type. Jira is a per-repo linked provider \
-                       (configured in GitDesktop; errors with a link hint when the repo has none) \
+                       (configured in Universal Git Desktop; errors with a link hint when the repo has none) \
                        and takes no site/project param. NOT reversible without deleting the issue. \
                        Requires --allow-remote-write. Returns the created issue's key + URL as JSON.",
         annotations(read_only_hint = false, destructive_hint = false)
@@ -249,7 +249,7 @@ impl GitDesktopMcp {
         description = "Assign (or unassign) an issue (by key, e.g. \"PROJ-123\") in the \
                        repository's LINKED Jira project, under the stored Atlassian identity. Pass \
                        `account_id` (an Atlassian accountId) to assign; omit it to UNASSIGN. Jira \
-                       is a per-repo linked provider (configured in GitDesktop; errors with a link \
+                       is a per-repo linked provider (configured in Universal Git Desktop; errors with a link \
                        hint when the repo has none) and takes no site/project param (the key must \
                        belong to the linked project). Requires \
                        --allow-remote-write. Returns a confirmation as JSON.",
@@ -282,7 +282,7 @@ impl GitDesktopMcp {
                        `original_estimate` / `remaining_estimate` (a Jira duration like \"2d 4h\" \
                        — units w/d/h/m — to set, or \"\" to clear). Editing or \
                        deleting comments is deliberately NOT offered here (use View in Jira). Jira \
-                       is a per-repo linked provider (configured in GitDesktop; errors with a link \
+                       is a per-repo linked provider (configured in Universal Git Desktop; errors with a link \
                        hint when the repo has none) and takes no site/project param (the key must \
                        belong to the linked project). Requires --allow-remote-write. Returns the \
                        applied changes as JSON.",
@@ -394,7 +394,7 @@ impl GitDesktopMcp {
                        Jira's ADF). The entry is timed at \"now\" (no start time is sent); the \
                        server decrements the remaining estimate automatically. Editing or deleting \
                        worklogs is deliberately NOT offered here (use View in Jira). Jira is a \
-                       per-repo linked provider (configured in GitDesktop; errors with a link hint \
+                       per-repo linked provider (configured in Universal Git Desktop; errors with a link hint \
                        when the repo has none) and takes no site/project param (the key must belong \
                        to the linked project). Requires --allow-remote-write. Returns the created \
                        worklog as JSON.",

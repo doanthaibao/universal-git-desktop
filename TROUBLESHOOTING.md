@@ -1,7 +1,7 @@
 # Troubleshooting
 
-How to collect diagnostics when GitDesktop misbehaves, so a
-[bug report](https://github.com/theBGuy/GitDesktop/issues/new?template=bug_report.yml)
+How to collect diagnostics when Universal Git Desktop misbehaves, so a
+[bug report](https://github.com/doanthaibao/universal-git-desktop/issues/new?template=bug_report.yml)
 has something to work from. Everything here applies to a normal installed release; none
 of it needs a development setup.
 
@@ -22,7 +22,7 @@ $ev = Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Appli
 if ($ev) {
   $ev | Select-Object -First 3 TimeCreated, @{n='Details';e={ ($_.Message -split "`r?`n" | Select-Object -First 5) -join ' ' }} | Format-List
 } else {
-  Write-Output "No GitDesktop crash entries found in the Application log."
+  Write-Output "No Universal Git Desktop crash entries found in the Application log."
 }
 ```
 
@@ -47,7 +47,7 @@ settings under
 
 ### macOS
 
-Crash reports land in `~/Library/Logs/DiagnosticReports/` as `GitDesktop-*.ips` files,
+Crash reports land in `~/Library/Logs/DiagnosticReports/` as `Universal Git Desktop-*.ips` files,
 newest last. Console.app shows the same reports under *Crash Reports*. Attach the
 newest file that matches the time of the crash.
 
@@ -74,7 +74,7 @@ available. On Windows the underlying WebView2 runtime can still expose a debuggi
 which works on the shipped binary with no special build:
 
 ```powershell
-# 1. Close every GitDesktop window first (see the note below).
+# 1. Close every Universal Git Desktop window first (see the note below).
 $exe = @(
   "$env:LOCALAPPDATA\Programs\gitdesktop\gitdesktop.exe",
   "$env:ProgramFiles\gitdesktop\gitdesktop.exe"
@@ -84,11 +84,11 @@ $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=9222"
 & $exe
 ```
 
-Then open `http://localhost:9222` in Edge or Chrome and pick the GitDesktop page. That
+Then open `http://localhost:9222` in Edge or Chrome and pick the Universal Git Desktop page. That
 gives the usual DevTools, including the Console and Network tabs. Reproduce the problem
 with DevTools open and copy anything red from the Console.
 
-> **Close every GitDesktop window before running this.** All GitDesktop instances share
+> **Close every Universal Git Desktop window before running this.** All Universal Git Desktop instances share
 > one WebView2 profile, and the debugging flag only takes effect when that runtime
 > starts. Launching while another copy is already open silently gives you no port.
 
@@ -103,13 +103,13 @@ artifact.
 
 Several features shell out to external tools, and they quietly reduce functionality when
 one is missing, outdated, or signed out. **Settings → About** lists every tool
-GitDesktop depends on with its version, path, and sign-in state, and links to a download
+Universal Git Desktop depends on with its version, path, and sign-in state, and links to a download
 for anything missing. Include that list when a GitHub, GitLab, or AI feature behaves
 unexpectedly.
 
 ## Filing the report
 
-Open a [bug report](https://github.com/theBGuy/GitDesktop/issues/new?template=bug_report.yml)
+Open a [bug report](https://github.com/doanthaibao/universal-git-desktop/issues/new?template=bug_report.yml)
 with the version from Settings → About, your operating system, the steps that trigger
 it, and whichever diagnostic above applied. Security vulnerabilities go through
 [SECURITY.md](SECURITY.md) instead.

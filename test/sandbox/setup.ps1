@@ -1,7 +1,7 @@
 <#
   Runs inside Windows Sandbox at logon (invoked by onboarding.wsb).
 
-  Installs GitDesktop into a genuinely bare Windows: no git, no gh, no keychain
+  Installs Universal Git Desktop into a genuinely bare Windows: no git, no gh, no keychain
   entries, no app data: the real cold start a brand-new user gets. The NSIS
   installer pulls in the WebView2 runtime if it's missing (the sandbox has
   internet by default).
@@ -17,9 +17,9 @@ function Find-First($root, $pattern) {
     Select-Object -First 1
 }
 
-Write-Host "=== GitDesktop onboarding sandbox ===" -ForegroundColor Cyan
+Write-Host "=== Universal Git Desktop onboarding sandbox ===" -ForegroundColor Cyan
 
-# 1. Install GitDesktop from the host-built bundle (NSIS preferred, else MSI).
+# 1. Install Universal Git Desktop from the host-built bundle (NSIS preferred, else MSI).
 $nsis = Find-First "C:\Installer\nsis" "*-setup.exe"
 if (-not $nsis) { $nsis = Find-First "C:\Installer" "*-setup.exe" }
 $msi = Find-First "C:\Installer\msi" "*.msi"
@@ -44,5 +44,5 @@ if ($git) {
 }
 
 Write-Host ""
-Write-Host "Ready. Launch GitDesktop from the Start menu / desktop shortcut." -ForegroundColor Cyan
+Write-Host "Ready. Launch Universal Git Desktop from the Start menu / desktop shortcut." -ForegroundColor Cyan
 Write-Host "Genuine first-run journey: Git missing -> (install git) -> fresh welcome -> create/open a repo -> first commit." -ForegroundColor DarkGray

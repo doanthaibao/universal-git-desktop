@@ -126,7 +126,9 @@ import { WorktreeRemovalBanner } from "./WorktreeRemovalBanner";
 // Base OS window title. In a `tauri dev` session (Vite serving) it gets a
 // "(Dev)" suffix so the dev instance is tellable apart in the taskbar / Alt-Tab
 // from an installed release — matching the tray tooltip set in `tray.rs`.
-const APP_TITLE = import.meta.env.DEV ? "GitDesktop (Dev)" : "GitDesktop";
+const APP_TITLE = import.meta.env.DEV
+  ? "Universal Git Desktop (Dev)"
+  : "Universal Git Desktop";
 
 // The vendored popup pins its width to the anchor and clips overflow-x, so a
 // long rebound shortcut label would clip; size to content within the viewport.

@@ -1,6 +1,6 @@
 //! Local-PR storage core for the MCP server's write tools.
 //!
-//! **Local PRs are GitDesktop's own app-data review artifacts** — no git or remote
+//! **Local PRs are Universal Git Desktop's own app-data review artifacts** — no git or remote
 //! writes are involved. The GUI persists them via the Tauri Store plugin
 //! (`src/lib/pulls/local.ts`); this module is the headless mirror the MCP server
 //! (which has NO `AppHandle`) uses to read/modify the SAME file.
@@ -11,7 +11,7 @@
 //! `tauri-plugin-store` v2 resolves a relative store path against
 //! `BaseDirectory::AppData` (its `store.rs::resolve_store_path`), and Tauri's `AppData`
 //! resolver is `dirs::data_dir()/<identifier>` with our identifier
-//! `com.thebguy.gitdesktop` — i.e. `%APPDATA%\com.thebguy.gitdesktop\local-prs.json`
+//! `com.doanthaibao.universal-git-desktop` — i.e. `%APPDATA%\com.doanthaibao.universal-git-desktop\local-prs.json`
 //! on Windows, `~/Library/Application Support/<id>/` on macOS, `$XDG_DATA_HOME/<id>/`
 //! (or `~/.local/share/<id>/`) on Linux. We resolve it here with the SAME
 //! `dirs::data_dir()`, so the two processes always agree on the file. Always the real
@@ -53,7 +53,7 @@ use serde_json::{Map, Value};
 use crate::error::{AppError, AppResult};
 
 /// The Tauri bundle identifier — the app-data subdir the store plugin writes under.
-pub(crate) const APP_IDENTIFIER: &str = "com.thebguy.gitdesktop";
+pub(crate) const APP_IDENTIFIER: &str = "com.doanthaibao.universal-git-desktop";
 /// The store filename (always the real name; the cold-start alias is GUI-only).
 const STORE_FILE: &str = "local-prs.json";
 
@@ -497,13 +497,13 @@ pub async fn add_comment(repo: &str, id: &str, body: &str) -> AppResult<Value> {
 
 /// Set the status of the PR with `id` under `repo` to `"open"` or `"closed"`.
 /// `"merged"` is rejected here — merging is a git operation the MCP server must never
-/// perform (it happens in GitDesktop). A close stamps `closedAt` only on the transition
+/// perform (it happens in Universal Git Desktop). A close stamps `closedAt` only on the transition
 /// (an already-closed PR keeps its date, or its absence); a reopen clears it. Returns the
 /// updated record.
 pub async fn set_status(repo: &str, id: &str, status: &str) -> AppResult<Value> {
     if status != "open" && status != "closed" {
         return Err(AppError::Command(format!(
-            "status must be \"open\" or \"closed\" (got \"{status}\"); merging a local PR happens in GitDesktop, not via this server"
+            "status must be \"open\" or \"closed\" (got \"{status}\"); merging a local PR happens in Universal Git Desktop, not via this server"
         )));
     }
     let status = status.to_string();

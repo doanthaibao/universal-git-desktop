@@ -2,11 +2,11 @@
 title: "Work on two branches at once with git worktree"
 description: "git worktree gives a second branch its own folder — one repository, two working trees, no stash dance. The rules that keep it safe, and the cleanup."
 pubDate: 2026-08-19
-author: theBGuy
+author: Universal Git Desktop
 pillar: git-safety
 tags: ["git", "worktrees", "workflow"]
 ogImage: "/og/work-on-two-branches-at-once.png"
-ogImageAlt: "GitDesktop blog card reading “Work on Two Branches at Once with git worktree” — two folders, one on feature and one on fix-crash, sharing one repository labeled: not a second clone."
+ogImageAlt: "Universal Git Desktop blog card reading “Work on Two Branches at Once with git worktree” — two folders, one on feature and one on fix-crash, sharing one repository labeled: not a second clone."
 ---
 
 You're an hour into a parser rework. Half the call sites are on the new
@@ -188,11 +188,11 @@ location, mends them.
 
 ## Or don't do any of this
 
-The post you're reading was written in a worktree. GitDesktop's
+The post you're reading was written in a worktree. Universal Git Desktop's
 repository has a website lane, and on my machine that lane lives in a
 linked worktree, so drafting a post never touches the branch the app
 work is standing on. The client managing those worktrees is
-[GitDesktop](/features/), which I build. Its **Worktrees…** dialog
+[Universal Git Desktop](/features/), which I build. Its **Worktrees…** dialog
 carries the whole lifecycle (add, open, rename, lock, promote,
 delete), with the guards built in: deleting a dirty or locked
 worktree asks first, and a moved repository folder gets re-connected

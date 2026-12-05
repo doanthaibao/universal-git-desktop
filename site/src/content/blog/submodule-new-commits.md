@@ -2,11 +2,11 @@
 title: "After git pull, a submodule's 'new commits' can mean you're behind"
 description: "After a pull, git status can say a submodule has new commits while its folder is behind. How to tell which way before git add or commit -a records the change."
 pubDate: 2026-12-02
-author: theBGuy
+author: Universal Git Desktop
 pillar: git-safety
 tags: ["git", "submodules", "pull"]
 ogImage: "/og/submodule-new-commits.png"
-ogImageAlt: "GitDesktop blog card reading “A Submodule's New Commits Can Mean You're Behind”, above a terminal running git commit -am with the message Add a holiday banner. Its summary line, 2 files changed, 2 insertions(+), 1 deletion(-), has “2 files changed” lit. Captioned “one file edited, and the record of tokens went back too”."
+ogImageAlt: "Universal Git Desktop blog card reading “A Submodule's New Commits Can Mean You're Behind”, above a terminal running git commit -am with the message Add a holiday banner. Its summary line, 2 files changed, 2 insertions(+), 1 deletion(-), has “2 files changed” lit. Captioned “one file edited, and the record of tokens went back too”."
 ---
 
 Noor bumped the design tokens yesterday afternoon. You pull this morning,
@@ -268,7 +268,7 @@ you turn it on, stash inside the submodule, or commit there on a branch
 
 ## Or don't do any of this
 
-[GitDesktop](/features/) tags the `tokens` row in Changes as **Submodule**,
+[Universal Git Desktop](/features/) tags the `tokens` row in Changes as **Submodule**,
 and the row's own words, *commit changed*, have no direction either. Select
 it and the app does the `--submodule=log` reading: Noor's commit appears
 under *Commits no longer included · b09ed44 → f509f2f*, and a line under the

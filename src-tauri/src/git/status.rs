@@ -1473,7 +1473,7 @@ mod tests {
         );
         assert_eq!(
             err.to_string(),
-            "\"https://***@h/o/r\" is a mirror remote, so GitDesktop won't push to it. Push from a terminal instead."
+            "\"https://***@h/o/r\" is a mirror remote, so Universal Git Desktop won't push to it. Push from a terminal instead."
         );
         assert!(!err.to_string().contains("secret"));
     }

@@ -123,7 +123,7 @@ export interface CatchUpCandidate {
 
 /**
  * Synthesizes the initial `pr-open` automation event for a PR opened OUTSIDE
- * GitDesktop (gh CLI, the web, a bot flow), which otherwise falls between both
+ * Universal Git Desktop (gh CLI, the web, a bot flow), which otherwise falls between both
  * triggers: `pr-open` fires only from the app's own create / mark-ready paths, and
  * the `pr-sync` runner deliberately skips any PR with no prior review record.
  * Detecting such a PR on the existing poll tick and firing the same `pr-open` event

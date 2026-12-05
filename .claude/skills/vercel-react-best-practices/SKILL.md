@@ -11,9 +11,9 @@ metadata:
 
 Comprehensive performance optimization guide for React and Next.js applications, maintained by Vercel. Contains 70 rules across 8 categories, prioritized by impact to guide automated refactoring and code generation.
 
-## Applicability in this repo (GitDesktop)
+## Applicability in this repo (Universal Git Desktop)
 
-> **GitDesktop is a Tauri 2 + Vite + React 19 desktop SPA — there is no Next.js,
+> **Universal Git Desktop is a Tauri 2 + Vite + React 19 desktop SPA — there is no Next.js,
 > no SSR, no React Server Components, and no server actions.** Data comes from the
 > Rust backend over Tauri IPC (`@tauri-apps/api`, surfaced through react-query),
 > never from server-side fetching or an RSC boundary.

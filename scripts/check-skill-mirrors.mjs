@@ -4,12 +4,12 @@
 // opencode lanes read). They are separate committed copies, nothing propagates an
 // edit from one to the other, and a lane that resolves only the copy you did not
 // edit silently gets stale text. That already happened: the repo-tuned
-// "Applicability in this repo (GitDesktop)" section lived only in the `.claude`
+// "Applicability in this repo (Universal Git Desktop)" section lived only in the `.claude`
 // copy of vercel-react-best-practices, leaving the other store on upstream text
 // that tells an agent to apply RSC, SSR and hydration rules to a Tauri SPA.
 // (Which store a given CLI loads is the CLI's own business and is NOT asserted
 // here — `skill_dirs` in src-tauri/src/instructions.rs enumerates both for
-// GitDesktop's own skill surfacing, `.agents` first so it wins dedup, which is a
+// Universal Git Desktop's own skill surfacing, `.agents` first so it wins dedup, which is a
 // different question from what each CLI reads at startup.)
 //
 // EQUALITY: these carriers are copies of one upstream document, so any wording

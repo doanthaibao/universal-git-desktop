@@ -126,8 +126,8 @@ export const NotificationsSection = withForm({
             nothing, and the CI sources
             {aiEnabled ? ", plus Automation results," : ""} add a Notify on
             choice so you can keep just the failures — results outside your
-            choice stay quiet. OS notifications fire only while GitDesktop is
-            unfocused
+            choice stay quiet. OS notifications fire only while Universal Git
+            Desktop is unfocused
             {aiEnabled
               ? " — agent tasks also ping while you work elsewhere in the app."
               : "."}{" "}

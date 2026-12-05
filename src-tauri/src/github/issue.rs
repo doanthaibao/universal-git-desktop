@@ -54,7 +54,7 @@ fn map_gh_too_old(err: AppError) -> AppError {
     match &err {
         AppError::Gh(msg) if is_unknown_json_field(msg) => AppError::Gh(
             "Opening issues needs GitHub CLI 2.94 or newer — this gh doesn't know the fields \
-             GitDesktop requests. Update gh, then retry."
+             Universal Git Desktop requests. Update gh, then retry."
                 .into(),
         ),
         _ => err,
@@ -3049,7 +3049,7 @@ pub(crate) mod tests {
         assert_eq!(
             msg,
             "Opening issues needs GitHub CLI 2.94 or newer — this gh doesn't know the fields \
-             GitDesktop requests. Update gh, then retry."
+             Universal Git Desktop requests. Update gh, then retry."
         );
     }
 

@@ -2,11 +2,11 @@
 title: "Update a Git branch without checking it out"
 description: "git fetch origin main:main moves a branch while you stay on another. The refspec that does it, the refusals that protect you, and the diverged case."
 pubDate: 2026-08-12
-author: theBGuy
+author: Universal Git Desktop
 pillar: git-safety
 tags: ["git", "branches", "workflow"]
 ogImage: "/og/update-a-branch-without-checking-it-out.png"
-ogImageAlt: "GitDesktop blog card reading “Update a Git Branch Without Checking It Out” — git fetch origin main:main annotated with source, a ref on the remote, and destination, a ref in your repository."
+ogImageAlt: "Universal Git Desktop blog card reading “Update a Git Branch Without Checking It Out” — git fetch origin main:main annotated with source, a ref on the remote, and destination, a ref in your repository."
 ---
 
 Your pull request just merged. You're already on the next branch, and
@@ -261,7 +261,7 @@ from the same seat.
 
 ## Or don't do any of this
 
-The feature this post has been circling ships in [GitDesktop](/features/),
+The feature this post has been circling ships in [Universal Git Desktop](/features/),
 the Git client I work on. After a fetch, every branch row shows how far
 it sits ahead or behind its upstream, and a branch with commits to pull
 offers **Update from origin/…** in its context menu: no switching, your

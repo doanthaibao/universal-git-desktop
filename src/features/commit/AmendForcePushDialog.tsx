@@ -21,7 +21,7 @@ const COPY: Record<
   upstream: {
     title: "Amending will require a force push",
     description: (upstream) =>
-      `This commit is already on ${upstream ?? "the remote"}. Amending rewrites it, so your branch and the remote will diverge and you'll need to force push to update it. GitDesktop force pushes with --force-with-lease and, where your Git can check it, --force-if-includes (the pair won't overwrite others' work your branch doesn't include), but it still rewrites the branch's history.`,
+      `This commit is already on ${upstream ?? "the remote"}. Amending rewrites it, so your branch and the remote will diverge and you'll need to force push to update it. Universal Git Desktop force pushes with --force-with-lease and, where your Git can check it, --force-if-includes (the pair won't overwrite others' work your branch doesn't include), but it still rewrites the branch's history.`,
   },
   elsewhere: {
     title: "This commit is already on a remote branch",

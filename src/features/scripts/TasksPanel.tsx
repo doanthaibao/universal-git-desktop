@@ -250,8 +250,9 @@ export function TasksPanel() {
             <p className="text-sm font-medium">Run your scripts from here</p>
             <p className="text-xs text-muted-foreground">
               Save a script — like your release or build flow — and run it in an
-              interactive terminal without leaving GitDesktop. Scripts you save
-              stay on this machine and only run when you start them.
+              interactive terminal without leaving Universal Git Desktop.
+              Scripts you save stay on this machine and only run when you start
+              them.
             </p>
           </div>
           <Button

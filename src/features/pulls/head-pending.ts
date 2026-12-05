@@ -39,7 +39,7 @@ export const HEAD_PENDING_REVIEW_REASON: Record<
  *  head read has proven it (an older head's text keeps the arms above): it
  *  claims no update, since none is known in this state. */
 export const HEAD_UNPROVEN_REVIEW_REASON = (noun: string) =>
-  `GitDesktop couldn't confirm this diff is the ${noun}'s latest. It checks again when the ${noun} refreshes.`;
+  `Universal Git Desktop couldn't confirm this diff is the ${noun}'s latest. It checks again when the ${noun} refreshes.`;
 
 /** The older-head reasons of the review controls outside the Files pane (the
  *  Submit review dialog, the direct Approve and Request changes): `failed`

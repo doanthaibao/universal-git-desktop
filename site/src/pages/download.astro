@@ -9,7 +9,7 @@ import {
 } from "../lib/release";
 
 const base = import.meta.env.BASE_URL;
-const repo = "https://github.com/theBGuy/GitDesktop";
+const repo = "https://github.com/doanthaibao/universal-git-desktop";
 const releases = `${repo}/releases`;
 
 // Release facts are baked at build time (lib/release.ts: guarded live fetch,
@@ -79,7 +79,7 @@ const releasedOn = rel.publishedAt
 const softwareLd = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "GitDesktop",
+  name: "Universal Git Desktop",
   operatingSystem: "Windows, macOS, Linux",
   applicationCategory: "DeveloperApplication",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -89,14 +89,14 @@ const softwareLd = JSON.stringify({
   downloadUrl: "https://gitdesktop.app/download/",
   license: "https://www.apache.org/licenses/LICENSE-2.0",
   url: "https://gitdesktop.app/",
-  sameAs: "https://github.com/theBGuy/GitDesktop",
+  sameAs: "https://github.com/doanthaibao/universal-git-desktop",
 }).replace(/</g, "\\u003c");
 ---
 
 <SiteLayout
-  title="Download GitDesktop for Windows, macOS & Linux"
-  description="Free, open-source native builds of GitDesktop for Windows, macOS, and Linux — installer, .dmg (or Homebrew), AppImage, .deb and .rpm, with signed auto-updates."
-  ogTitle="Download GitDesktop"
+  title="Download Universal Git Desktop for Windows, macOS & Linux"
+  description="Free, open-source native builds of Universal Git Desktop for Windows, macOS, and Linux — installer, .dmg (or Homebrew), AppImage, .deb and .rpm, with signed auto-updates."
+  ogTitle="Download Universal Git Desktop"
   ogDescription="Free and open source, for Windows, macOS and Linux."
   breadcrumbs={[{ name: "Download", path: "/download/" }]}
 >
@@ -107,7 +107,7 @@ const softwareLd = JSON.stringify({
       <div class="min-w-0">
         <p class="text-sm text-faint"><span class="text-add">//</span> download</p>
         <h1 class="mt-5 text-[clamp(2rem,5vw,3rem)] font-semibold tracking-tight">
-          Get GitDesktop.
+          Get Universal Git Desktop.
         </h1>
         <p class="mt-6 max-w-[56ch] text-base leading-relaxed text-body sm:text-lg">
           Native installers for Windows, macOS, and Linux. Free, open-source, and
@@ -150,7 +150,7 @@ const softwareLd = JSON.stringify({
         <figure class="window">
           <Image
             src={appStaging}
-            alt="What you're installing: GitDesktop's Changes view with three lines of a Vue diff selected for staging, two staged files, fourteen changed files across many languages, and a commit message in the composer"
+            alt="What you're installing: Universal Git Desktop's Changes view with three lines of a Vue diff selected for staging, two staged files, fourteen changed files across many languages, and a commit message in the composer"
             widths={[600, 900, 1296]}
             sizes="(min-width: 1024px) 580px, 92vw"
             format="webp"
@@ -219,7 +219,7 @@ const softwareLd = JSON.stringify({
             <span class="text-ink">Git</span>, plus your forge's CLI —
             <span class="text-ink">gh</span> for GitHub,
             <span class="text-ink">glab</span> for GitLab. Both run through your
-            existing CLI auth; GitDesktop never stores those tokens.
+            existing CLI auth; Universal Git Desktop never stores those tokens.
           </li>
           <li>
             <span class="text-ink">Bitbucket Cloud</span> and
@@ -242,8 +242,8 @@ const softwareLd = JSON.stringify({
     // release and point each button at its matching asset. The baked build-time
     // links keep working if this never runs (no JS, rate-limited, offline).
     (function () {
-      var OWNER = "theBGuy";
-      var REPO = "GitDesktop";
+      var OWNER = "doanthaibao";
+      var REPO = "universal-git-desktop";
       var ua = navigator.userAgent || "";
       var plat =
         (navigator.userAgentData && navigator.userAgentData.platform) ||

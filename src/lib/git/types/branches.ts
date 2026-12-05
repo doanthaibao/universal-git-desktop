@@ -71,7 +71,7 @@ export interface Branch {
    *  never the short `upstream` string (remote names may contain `/`). */
   upstreamRemoteRef: string | null;
   /** Marked Keep local (`branch.<name>.gitdesktopLocalOnly`, as the Rust push
-   *  guard reads it): GitDesktop and its MCP server refuse to push or publish it. */
+   *  guard reads it): Universal Git Desktop and its MCP server refuse to push or publish it. */
   keepLocal: boolean;
   /** The live upstream is its remote's default branch; false for no, unknown,
    *  gone, a local `.` upstream, or none. */

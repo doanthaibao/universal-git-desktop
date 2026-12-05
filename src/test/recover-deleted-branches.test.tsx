@@ -252,7 +252,7 @@ describe("Recover lost work: deleted branches", () => {
     ).toBeTruthy();
     expect(
       screen.getByText(
-        /^Branches you deleted in GitDesktop, and lost uncommitted work/,
+        /^Branches you deleted in Universal Git Desktop, and lost uncommitted work/,
       ),
     ).toBeTruthy();
     expect(screen.getByRole("region", { name: "Lost stashes" })).toBeTruthy();
@@ -269,7 +269,7 @@ describe("Recover lost work: deleted branches", () => {
     await waitFor(() =>
       expect(
         screen.getByText(
-          "No deleted branches. Branches you delete in GitDesktop are listed here so you can restore them.",
+          "No deleted branches. Branches you delete in Universal Git Desktop are listed here so you can restore them.",
         ),
       ).toBeTruthy(),
     );

@@ -1,13 +1,13 @@
 //! Managed copy of the app executable used to run the MCP server.
 //!
-//! "Use GitDesktop as an MCP server" points external clients at `gitdesktop mcp
+//! "Use Universal Git Desktop as an MCP server" points external clients at `gitdesktop mcp
 //! …`. Running the INSTALLED binary has two Windows-only failure modes: a live
 //! MCP process locks the install-dir exe (an `.msi` upgrade fails with "Files in
 //! Use"), and the NSIS auto-updater's `KillProcess "gitdesktop.exe"` matches on
 //! the BARE FILENAME, silently killing running MCP servers.
 //!
 //! So MCP runs from a managed copy at
-//! `%LOCALAPPDATA%\com.thebguy.gitdesktop\bin\gitdesktop-mcp.exe`. Both
+//! `%LOCALAPPDATA%\com.doanthaibao.universal-git-desktop\bin\gitdesktop-mcp.exe`. Both
 //! properties are load-bearing: the path (outside the install dir) defeats the
 //! lock, the distinct filename defeats kill-by-name. Safe because MCP dispatch
 //! is argv[0]-independent (`main.rs` checks `argv[1] == "mcp"`).

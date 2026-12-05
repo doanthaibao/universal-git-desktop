@@ -728,7 +728,7 @@ async fn restore_dropped(repo: &str, listing: &str, printed: String) -> StashDro
                 .filter(|(id, _)| *id == printed)
                 .map(|(_, msg)| msg.to_string())
         })
-        .unwrap_or_else(|| "Restored by GitDesktop".to_string());
+        .unwrap_or_else(|| "Restored by Universal Git Desktop".to_string());
     let restore = run_git(
         Some(repo),
         &["stash", "store", "-m", &message, &printed],

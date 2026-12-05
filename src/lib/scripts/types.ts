@@ -125,7 +125,7 @@ export interface ArgDoc {
 /**
  * A registered runnable task (a saved script). Definitions live in app-data only
  * (`scripts.json`), never read from repository content — so a cloned or malicious
- * repo can never plant a task that GitDesktop would run. (A `file` task points at a
+ * repo can never plant a task that Universal Git Desktop would run. (A `file` task points at a
  * script in the repo; it's the user's own choice and only runs when they start it.)
  */
 export interface TaskDef {

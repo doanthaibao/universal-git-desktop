@@ -77,8 +77,8 @@ test("an unstamped prompt never cancels", () => {
 
 test("the notice turns the title into a Didn't clause", () => {
   assert.equal(
-    cancelledConfirmNotice("Close pull request #12?", " in GitDesktop", false),
-    `Didn't close pull request #12 in GitDesktop — ${SWITCHED}`,
+    cancelledConfirmNotice("Close pull request #12?", " in Universal Git Desktop", false),
+    `Didn't close pull request #12 in Universal Git Desktop — ${SWITCHED}`,
   );
   assert.equal(
     cancelledConfirmNotice("Check out commit abc1234?", " in repo", false),

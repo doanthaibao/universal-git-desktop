@@ -38,7 +38,7 @@ vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl: vi.fn() }));
 
 /** Ends with the clause the backend drops, to prove nothing is stripped here. */
 const SENTENCE =
-  "This opencode (3.0.0) is newer than GitDesktop supports. Update GitDesktop, then try again.";
+  "This opencode (3.0.0) is newer than Universal Git Desktop supports. Update Universal Git Desktop, then try again.";
 
 const OPENCODE: AiSettings = {
   provider: "opencode-cli",

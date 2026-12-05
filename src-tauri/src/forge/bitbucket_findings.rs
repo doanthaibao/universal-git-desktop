@@ -611,7 +611,7 @@ mod tests {
 
     const REPORT_FIXTURE: &str = r#"{"page":1,"size":2,"pagelen":2,"values":[
  {"uuid":"{95188f28-bf45-5fe2-9d88-22d6ee77d554}","title":"CVE Lite CLI (fixture - safe to delete)",
-  "details":"Dependency scan of the lockfile. Fixture data for GitDesktop Phase 4.",
+  "details":"Dependency scan of the lockfile. Fixture data for Universal Git Desktop Phase 4.",
   "external_id":"gd-fixture-sec-001","reporter":"cve-lite-cli",
   "link":"https://github.com/OWASP/cve-lite-cli","report_type":"SECURITY","result":"FAILED",
   "remote_link_enabled":false,
@@ -725,7 +725,7 @@ mod tests {
             json!({
                 "uuid": "{95188f28-bf45-5fe2-9d88-22d6ee77d554}",
                 "externalId": "gd-fixture-sec-001", "title": "CVE Lite CLI (fixture - safe to delete)",
-                "details": "Dependency scan of the lockfile. Fixture data for GitDesktop Phase 4.",
+                "details": "Dependency scan of the lockfile. Fixture data for Universal Git Desktop Phase 4.",
                 "reportType": "SECURITY", "reporter": "cve-lite-cli", "result": "FAILED",
                 "link": "https://github.com/OWASP/cve-lite-cli", "createdOn": "2026-09-19T17:22:46.986111559Z",
                 "data": [{"title":"Critical","type":"NUMBER","value":1},{"title":"High","type":"NUMBER","value":2},

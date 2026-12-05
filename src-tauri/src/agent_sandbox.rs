@@ -1115,7 +1115,7 @@ pub async fn agent_scaffold_custom_dockerfile(repo_path: String) -> AppResult<bo
 const CUSTOM_DOCKERFILE_STARTER: &str = concat!(
     "# Custom agent container image for this repository.\n",
     "#\n",
-    "# GitDesktop builds this into a per-repo image layered on its managed agent base, and runs\n",
+    "# Universal Git Desktop builds this into a per-repo image layered on its managed agent base, and runs\n",
     "# containerized agent sessions (and the Test shell) for this repo inside it. It MUST start\n",
     "# with `FROM gitdesktop-agent:latest`. Everything below is yours to add — but note the\n",
     "# image is only ever (re)built after you review it and confirm, so a build runs your\n",
@@ -1616,7 +1616,7 @@ fn container_shell_script(bin: &str, args: &[String], tip: &str) -> AppResult<St
         line.push_str(&cmd_script_arg(a)?);
     }
     Ok(format!(
-        "{CMD_SCRIPT_PRELUDE}title GitDesktop - container test shell\r\necho {tip}\r\necho.\r\n{line}\r\necho.\r\necho (container exited) Press any key to close...\r\npause >nul\r\n{CMD_SCRIPT_SELF_DELETE}"
+        "{CMD_SCRIPT_PRELUDE}title Universal Git Desktop - container test shell\r\necho {tip}\r\necho.\r\n{line}\r\necho.\r\necho (container exited) Press any key to close...\r\npause >nul\r\n{CMD_SCRIPT_SELF_DELETE}"
     ))
 }
 
@@ -1641,7 +1641,10 @@ fn launch_container_shell(bin: &str, args: &[String], tip: &str) -> AppResult<()
     let path =
         write_temp_script("gd-container-shell-", ".cmd", &script, false).map_err(AppError::Io)?;
     let mut c = Command::new("cmd");
-    c.raw_arg(format!("/c start \"GitDesktop\" \"{}\"", path.display()));
+    c.raw_arg(format!(
+        "/c start \"Universal Git Desktop\" \"{}\"",
+        path.display()
+    ));
     c.creation_flags(CREATE_NO_WINDOW);
     discard_script_on_err(&path, c.spawn().map(|_| ()).map_err(AppError::Io))
 }
@@ -1659,7 +1662,7 @@ fn launch_container_shell(bin: &str, args: &[String], tip: &str) -> AppResult<()
         line.push_str(&shell_quote(a));
     }
     let script = format!(
-        "#!/bin/bash\nrm -f -- \"$0\"\necho 'GitDesktop — container test shell'\necho '{tip}'\n{line}\necho\necho '(container exited)'\n"
+        "#!/bin/bash\nrm -f -- \"$0\"\necho 'Universal Git Desktop — container test shell'\necho '{tip}'\n{line}\necho\necho '(container exited)'\n"
     );
     let path = write_temp_script("gd-container-shell-", ".command", &script, true)
         .map_err(AppError::Io)?;
@@ -2998,7 +3001,7 @@ mod tests {
             "@echo off\r\n",
             "chcp 65001 >nul\r\n",
             "setlocal DisableDelayedExpansion\r\n",
-            "title GitDesktop - container test shell\r\n",
+            "title Universal Git Desktop - container test shell\r\n",
             "echo Tip: test tip.\r\n",
             "echo.\r\n",
             "\"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe\" \"run\" \"-it\" \"--rm\" \"--name\" \"gd-test-0123456789abcdef\" \"-v\" \"//c/Users/José/rate 100%%/wt (copy)!:/workspace\" \"-w\" \"/workspace\" \"gd-image:test\" \"bash\"\r\n",

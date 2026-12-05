@@ -31,7 +31,7 @@ use crate::forge::model::{
     ForgeSearchList, ForgeStatus, Implemented, Provider, ProviderFeatures,
 };
 
-/// A hosted-git provider GitDesktop can talk to — one method per hosted
+/// A hosted-git provider Universal Git Desktop can talk to — one method per hosted
 /// capability. Called via static dispatch over concrete impls, so there's no
 /// `dyn`/async-trait machinery.
 #[allow(async_fn_in_trait)]
@@ -1909,8 +1909,11 @@ pub(crate) struct ScopeRead {
 impl ScopeRead {
     /// `raw` rows answered a read that asked for `page` per page: a full page may hide more.
     pub(crate) fn paged(rows: Vec<RemoteBranchPull>, raw: usize, page: usize) -> Self {
-        let incomplete = (raw >= page)
-            .then(|| AppError::Command(format!("GitDesktop read only the first {page} matches.")));
+        let incomplete = (raw >= page).then(|| {
+            AppError::Command(format!(
+                "Universal Git Desktop read only the first {page} matches."
+            ))
+        });
         Self { rows, incomplete }
     }
 
@@ -1923,8 +1926,9 @@ impl ScopeRead {
         more: bool,
     ) -> Self {
         if more && raw < page {
-            let incomplete =
-                AppError::Command("GitDesktop read only the first page of matches.".to_string());
+            let incomplete = AppError::Command(
+                "Universal Git Desktop read only the first page of matches.".to_string(),
+            );
             return Self {
                 rows,
                 incomplete: Some(incomplete),
@@ -2010,7 +2014,9 @@ fn repository_scope_read(
 
 /// GitLab and Bitbucket resolve their project from origin, so another remote is not read.
 fn origin_only(noun: &str) -> AppError {
-    AppError::Command(format!("GitDesktop looks up {noun} on origin only."))
+    AppError::Command(format!(
+        "Universal Git Desktop looks up {noun} on origin only."
+    ))
 }
 
 /// Open pull or merge requests on `remote`'s branch `branch`, in the repository the remote
@@ -3589,7 +3595,7 @@ pub async fn forge_ci_job_rerun(
 }
 
 /// Approve a CI run GitHub is withholding pending maintainer approval (the gate on
-/// a first-time contributor's fork PR). GitHub-only: GitDesktop surfaces run
+/// a first-time contributor's fork PR). GitHub-only: Universal Git Desktop surfaces run
 /// approval nowhere else, so the other providers refuse rather than guess.
 #[tauri::command]
 pub async fn forge_ci_run_approve(
@@ -3600,10 +3606,10 @@ pub async fn forge_ci_run_approve(
     let run_id = parse_ci_id("run", &run_id)?;
     match detect_non_github(&repo_path).await {
         Some((Provider::GitLab, _)) => Err(AppError::InvalidArgument(
-            "Approving held runs is GitHub-only — GitDesktop has no run approval for GitLab pipelines.".into(),
+            "Approving held runs is GitHub-only — Universal Git Desktop has no run approval for GitLab pipelines.".into(),
         )),
         Some((Provider::Bitbucket, _)) => Err(AppError::InvalidArgument(
-            "Approving held runs is GitHub-only — GitDesktop has no run approval for Bitbucket pipelines.".into(),
+            "Approving held runs is GitHub-only — Universal Git Desktop has no run approval for Bitbucket pipelines.".into(),
         )),
         _ => crate::github::actions::gh_run_approve(repo_path, run_id, lens).await,
     }
@@ -8551,7 +8557,8 @@ mod tests {
                     assert_eq!(items, [pull(1, PullScope::Repository)], "{provider}");
                     assert_eq!(unchecked.len(), 1, "{provider}");
                     assert_eq!(unchecked[0].scope, PullScope::Repository, "{provider}");
-                    let want = format!("GitDesktop read only the first {expected} matches.");
+                    let want =
+                        format!("Universal Git Desktop read only the first {expected} matches.");
                     assert!(
                         matches!(&unchecked[0].error, AppError::Command(m) if *m == want),
                         "{provider}: {:?}",
@@ -8588,7 +8595,7 @@ mod tests {
         let page = gitlab::SOURCE_BRANCH_PAGE;
         let read = repository_scope_read(fork_rows(page), "feat", "o/r", page);
         assert!(read.rows.is_empty(), "gitlab");
-        let want = format!("GitDesktop read only the first {page} matches.");
+        let want = format!("Universal Git Desktop read only the first {page} matches.");
         assert!(
             matches!(&read.incomplete, Some(AppError::Command(m)) if *m == want),
             "gitlab: {:?}",
@@ -8945,7 +8952,7 @@ mod tests {
                 }) => {
                     assert_eq!(got, provider);
                     assert!(items.is_empty(), "{remote}");
-                    let want = format!("GitDesktop looks up {noun} on origin only.");
+                    let want = format!("Universal Git Desktop looks up {noun} on origin only.");
                     let scopes: Vec<PullScope> = unchecked
                         .iter()
                         .map(|u| {

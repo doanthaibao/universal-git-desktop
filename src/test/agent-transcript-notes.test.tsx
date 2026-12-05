@@ -7,7 +7,7 @@ import type { TranscriptSegment } from "@/lib/ai/agent";
 import { unmockedCommands } from "./setup";
 
 const RESET =
-  "GitDesktop could not continue the earlier opencode conversation, so this turn started a new one. The agent does not remember the earlier turns.";
+  "Universal Git Desktop could not continue the earlier opencode conversation, so this turn started a new one. The agent does not remember the earlier turns.";
 
 function wrap({ children }: { children: ReactNode }) {
   const client = new QueryClient({

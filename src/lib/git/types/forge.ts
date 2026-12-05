@@ -88,7 +88,7 @@ export interface ForgeCapabilities {
   securityFindings: boolean;
 }
 
-/** Which hosted features GitDesktop has actually *built* for a provider — a different
+/** Which hosted features Universal Git Desktop has actually *built* for a provider — a different
  *  axis from {@link ForgeCapabilities} (what the platform can do). GitHub is all-true;
  *  a *ready* GitLab/Bitbucket repo whose feature isn't built degrades to "coming soon"
  *  rather than firing GitHub calls. Gated via `forgeFeatureReady`. */

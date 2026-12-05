@@ -1,4 +1,4 @@
-# GitDesktop — agent guide
+# Universal Git Desktop — agent guide
 
 An AI-native, keyboard-first Git desktop client (Tauri 2 + React 19), with an Astro
 marketing site in `site/`. This file is the standing brief for Claude/agents; the

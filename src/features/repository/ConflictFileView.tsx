@@ -274,8 +274,9 @@ const READ_REFUSAL_TAIL = (
     {" "}
     Take a side with <span className="font-medium">Accept all current</span> /{" "}
     <span className="font-medium">incoming</span>, or resolve it outside
-    GitDesktop and then <span className="font-medium">Mark resolved</span> to
-    stage it exactly as it is on disk.
+    Universal Git Desktop and then{" "}
+    <span className="font-medium">Mark resolved</span> to stage it exactly as it
+    is on disk.
   </>
 );
 
@@ -291,7 +292,7 @@ const SCAN_TAIL_COPY: Record<ScanTail, string | null> = {
   clean: null,
   binary: BINARY_TAIL,
   failed:
-    " You'll be asked first, because GitDesktop couldn't check this file for conflict markers.",
+    " You'll be asked first, because Universal Git Desktop couldn't check this file for conflict markers.",
 };
 
 function scanTailOf(scan: {

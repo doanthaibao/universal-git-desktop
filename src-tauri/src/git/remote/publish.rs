@@ -444,7 +444,7 @@ mod tests {
         );
         assert_eq!(
             err.to_string(),
-            "\"topic\" would push to https://***@host/o/r/gd/session/x, which is in gd/session/ — reserved for agent sessions, so GitDesktop won't push to it."
+            "\"topic\" would push to https://***@host/o/r/gd/session/x, which is in gd/session/ — reserved for agent sessions, so Universal Git Desktop won't push to it."
         );
         let Err(err) = super::refuse_session_destination("topic", "origin", "gd/session/x") else {
             panic!("a session destination on a named remote is refused");

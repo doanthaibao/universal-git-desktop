@@ -1659,7 +1659,7 @@ fn refuse_truncated_walk(truncated: bool) -> AppResult<()> {
         // frontend's list retry keys on the kind to skip a re-walk that would only spend
         // another round of `glab` calls reaching the same horizon.
         return Err(AppError::InvalidArgument(format!(
-            "This filter needs more of GitLab's list than GitDesktop searches ({} rows \
+            "This filter needs more of GitLab's list than Universal Git Desktop searches ({} rows \
              per filter value). Narrow the filter to fewer values, or to more specific \
              ones, or drop one of the combined filters.",
             FILTER_PAGE_SIZE * MAX_LEG_PAGES
@@ -2393,7 +2393,7 @@ mod remote_branch_pull_tests {
         assert!(read.rows.is_empty());
         assert!(
             matches!(&read.incomplete, Some(AppError::Command(m))
-                if m == "GitDesktop read only the first 100 matches."),
+                if m == "Universal Git Desktop read only the first 100 matches."),
             "{:?}",
             read.incomplete
         );

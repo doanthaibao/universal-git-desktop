@@ -62,13 +62,13 @@ const REPO = "C:/repos/keep";
 const HOOKS = "C:/repos/keep/.git/hooks";
 const SNIPPET = 'branch=$(git symbolic-ref -q HEAD)\necho "stop"';
 const J_BODY =
-  "GitDesktop and its MCP server already refuse to push a branch marked Keep local. A pre-push hook makes git push stop as well, in a terminal or in an agent's own shell.";
+  "Universal Git Desktop and its MCP server already refuse to push a branch marked Keep local. A pre-push hook makes git push stop as well, in a terminal or in an agent's own shell.";
 const J_BODY_NO_AI =
-  "GitDesktop already refuses to push a branch marked Keep local. A pre-push hook makes git push stop as well when it runs in a terminal.";
+  "Universal Git Desktop already refuses to push a branch marked Keep local. A pre-push hook makes git push stop as well when it runs in a terminal.";
 const L_BODY =
   "A pre-push hook in this clone stops git push for branches marked Keep local. It covers this clone only, and git push --no-verify skips it.";
 const LINKED =
-  "This clone's pre-push hook is a link to a file that carries GitDesktop's guard. Installing or removing the guard here leaves a linked hook alone, so change or delete the link yourself.";
+  "This clone's pre-push hook is a link to a file that carries Universal Git Desktop's guard. Installing or removing the guard here leaves a linked hook alone, so change or delete the link yourself.";
 const LEFTHOOK_NOTE =
   "With lefthook, the check sees the pushed refs only when it is the one pre-push command or script that sets use_stdin: true.";
 
@@ -305,7 +305,7 @@ describe("the not-installed state", () => {
     await user.click(button("Install hook"));
     const d = await dialog();
     await within(d).findByText(
-      /This clone already has a pre-push hook, so GitDesktop won't replace it\./,
+      /This clone already has a pre-push hook, so Universal Git Desktop won't replace it\./,
     );
     await expectFocusOn("Close");
     expect(success).not.toHaveBeenCalled();
@@ -349,7 +349,7 @@ describe("a write that doesn't take while its open is shown", () => {
     expect(success).not.toHaveBeenCalled();
   });
 
-  it("Remove answering blocked with GitDesktop's file gone toasts removed and closes", async () => {
+  it("Remove answering blocked with Universal Git Desktop's file gone toasts removed and closes", async () => {
     backend = hookStatus("installed");
     vi.mocked(gitKeepLocalHookRemove).mockImplementation(async () => {
       backend = hookStatus("blocked", "hookManager", "lefthook", false);
@@ -367,7 +367,7 @@ describe("a write that doesn't take while its open is shown", () => {
     expect(info).not.toHaveBeenCalled();
   });
 
-  it("Remove answering blocked with GitDesktop's file still there says it wasn't removed", async () => {
+  it("Remove answering blocked with Universal Git Desktop's file still there says it wasn't removed", async () => {
     backend = hookStatus("installed");
     vi.mocked(gitKeepLocalHookRemove).mockImplementation(async () => {
       backend = hookStatus("blocked", "customHooksPath", null, true);
@@ -382,7 +382,7 @@ describe("a write that doesn't take while its open is shown", () => {
     );
     expect(
       await screen.findByText(
-        /This repository keeps its hooks in a custom folder, so GitDesktop won't add a pre-push hook there/,
+        /This repository keeps its hooks in a custom folder, so Universal Git Desktop won't add a pre-push hook there/,
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole("dialog")).toBeInTheDocument();
@@ -404,7 +404,7 @@ describe("a write that doesn't take while its open is shown", () => {
     );
     expect(
       await screen.findByText(
-        /This repository keeps its hooks in a custom folder, so GitDesktop won't add a pre-push hook there/,
+        /This repository keeps its hooks in a custom folder, so Universal Git Desktop won't add a pre-push hook there/,
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole("dialog")).toBeInTheDocument();
@@ -503,7 +503,7 @@ describe("a settle after its open is gone", () => {
       "Terminal push guard not installed in keep",
       {
         description:
-          "This clone already has a pre-push hook, so GitDesktop won't replace it.",
+          "This clone already has a pre-push hook, so Universal Git Desktop won't replace it.",
       },
     );
     expect(success).not.toHaveBeenCalled();
@@ -541,7 +541,7 @@ describe("a settle after its open is gone", () => {
     await waitFor(() =>
       expect(info).toHaveBeenCalledWith("Terminal push guard not removed", {
         description:
-          "This repository keeps its hooks in a custom folder, so GitDesktop won't add a pre-push hook there.",
+          "This repository keeps its hooks in a custom folder, so Universal Git Desktop won't add a pre-push hook there.",
       }),
     );
     expect(success).not.toHaveBeenCalled();
@@ -696,16 +696,16 @@ describe("the can't-install state", () => {
   const reasons: [KeepLocalHookStatus, string][] = [
     [
       hookStatus("blocked", "foreignHook"),
-      "This clone already has a pre-push hook, so GitDesktop won't replace it.",
+      "This clone already has a pre-push hook, so Universal Git Desktop won't replace it.",
     ],
     [
       hookStatus("blocked", "customHooksPath"),
-      "This repository keeps its hooks in a custom folder, so GitDesktop won't add a pre-push hook there.",
+      "This repository keeps its hooks in a custom folder, so Universal Git Desktop won't add a pre-push hook there.",
     ],
     ...(["husky", "pre-commit", "lefthook"] as const).map(
       (m): [KeepLocalHookStatus, string] => [
         hookStatus("blocked", "hookManager", m),
-        `This repository's hooks are managed by ${m}, so GitDesktop won't add a pre-push hook of its own.`,
+        `This repository's hooks are managed by ${m}, so Universal Git Desktop won't add a pre-push hook of its own.`,
       ],
     ),
   ];
@@ -735,7 +735,7 @@ describe("the can't-install state", () => {
   }
 
   const INERT =
-    "A GitDesktop hook from an earlier install is still in this clone, but it no longer runs because the hooks folder changed.";
+    "A Universal Git Desktop hook from an earlier install is still in this clone, but it no longer runs because the hooks folder changed.";
 
   it("a pre-push linked to the guard says so and offers no check", async () => {
     backend = hookStatus("blocked", "linkedHook");
@@ -749,7 +749,7 @@ describe("the can't-install state", () => {
     await expectFocusOn("Close");
   });
 
-  it("offers neither the leftover line nor Remove when GitDesktop's file isn't there", async () => {
+  it("offers neither the leftover line nor Remove when Universal Git Desktop's file isn't there", async () => {
     backend = hookStatus("blocked", "customHooksPath", null, false);
     renderDialog();
     const d = await dialog();
@@ -769,7 +769,7 @@ describe("the can't-install state", () => {
     expect(within(d).queryByRole("button", { name: "Remove hook" })).toBe(null);
   });
 
-  it("offers Remove for a leftover GitDesktop file, which removes it and closes", async () => {
+  it("offers Remove for a leftover Universal Git Desktop file, which removes it and closes", async () => {
     backend = hookStatus("blocked", "customHooksPath", null, true);
     vi.mocked(gitKeepLocalHookRemove).mockImplementation(async () => {
       backend = hookStatus("blocked", "customHooksPath", null, false);

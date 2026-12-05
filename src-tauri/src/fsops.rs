@@ -906,7 +906,7 @@ fn launch_terminal_windows(kind: &str, program: &str, path: &str) -> AppResult<(
     // which makes Node/libuv abort ("Assertion failed: process_title"). The line is
     // built by hand and wrapped in outer quotes so `cmd /c` strips exactly that pair.
     let console = |exe: &str, args: &[String]| -> AppResult<()> {
-        let mut inner = format!("start \"GitDesktop\" \"{exe}\"");
+        let mut inner = format!("start \"Universal Git Desktop\" \"{exe}\"");
         for a in args {
             inner.push_str(" \"");
             inner.push_str(a);

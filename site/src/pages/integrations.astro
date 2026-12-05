@@ -25,13 +25,13 @@ const forges = [
     ],
     note: "Requires gh installed and authenticated. Switch the active account per host in Settings → Accounts.",
     image: appGithub,
-    alt: "A GitHub pull request in GitDesktop: its branch and line counts, a label, a rollup of 3 passed checks, and the description with Closes and Relates to issue links",
+    alt: "A GitHub pull request in Universal Git Desktop: its branch and line counts, a label, a rollup of 3 passed checks, and the description with Closes and Relates to issue links",
   },
   {
     forge: "gitlab",
     name: "GitLab",
     via: "via the GitLab CLI (glab)",
-    lead: "gitlab.com or self-managed: GitDesktop recognizes any host glab is signed in to. Browse and clone your projects, then read and act on merge requests, issues, pipelines, and releases in the same panels.",
+    lead: "gitlab.com or self-managed: Universal Git Desktop recognizes any host glab is signed in to. Browse and clone your projects, then read and act on merge requests, issues, pipelines, and releases in the same panels.",
     features: [
       "Merge requests — comment (edit/delete your own), close/reopen, edit title & description, react, edit labels & assignees, approve/unapprove, request changes, and merge (merge/squash), including auto-merge when the pipeline succeeds",
       "Issues — create, comment, close/reopen, labels, assignees, milestone, due date, confidential, time tracking (estimate + spent), and linked related issues; lock, move, or delete",
@@ -41,7 +41,7 @@ const forges = [
     ],
     note: "The activity feed folds in commits, approvals and close/reopen/merge, but GitLab has no force-push or draft events. Insights charts GitLab pipelines and lists the project's recently active forks alongside your local-git analytics.",
     image: appGitlab,
-    alt: "A GitLab merge request in GitDesktop: bug and enhancement labels, an assignee, time tracking, a rollup of 3 passed checks, and an activity feed with a pushed commit, a comment, and close and reopen events",
+    alt: "A GitLab merge request in Universal Git Desktop: bug and enhancement labels, an assignee, time tracking, a rollup of 3 passed checks, and an activity feed with a pushed commit, a comment, and close and reopen events",
   },
   {
     forge: "bitbucket",
@@ -58,7 +58,7 @@ const forges = [
     ],
     note: "Build statuses link out with name, state, and URL; logs aren't fetchable. Reopening a declined PR isn't available (a Bitbucket platform limit), and Bitbucket has no native issue tracker. Link a Jira project instead (below).",
     image: appBitbucket,
-    alt: "A Bitbucket pull request in GitDesktop: its description, an empty Tasks checklist with an Add task control, a comment, and the start of an automated AI review",
+    alt: "A Bitbucket pull request in Universal Git Desktop: its description, an empty Tasks checklist with an Add task control, a comment, and the start of an automated AI review",
   },
 ] as const;
 
@@ -74,10 +74,10 @@ const jiraFeatures = [
 
 <SiteLayout
   active="integrations"
-  title="Integrations — GitHub, GitLab, Bitbucket & Jira | GitDesktop"
-  description="GitDesktop works with GitHub, GitLab, and Bitbucket: the PR loop and CI on all three, issues and releases on GitHub & GitLab, plus linked Jira Cloud issues, each on its own identity."
+  title="Integrations — GitHub, GitLab, Bitbucket & Jira | Universal Git Desktop"
+  description="Universal Git Desktop works with GitHub, GitLab, and Bitbucket: the PR loop and CI on all three, issues and releases on GitHub & GitLab, plus linked Jira Cloud issues, each on its own identity."
   breadcrumbs={[{ name: "Integrations", path: "/integrations/" }]}
-  ogTitle="GitDesktop integrations — GitHub, GitLab, Bitbucket & Jira"
+  ogTitle="Universal Git Desktop integrations — GitHub, GitLab, Bitbucket & Jira"
   ogDescription="One calm client across GitHub, GitLab, and Bitbucket, with linked Jira Cloud issues. The PR loop and CI on all three, issues and releases on GitHub & GitLab, differences spelled out."
 >
   <!-- Hero -->
@@ -88,7 +88,7 @@ const jiraFeatures = [
         Works with your forge.
       </h1>
       <p data-reveal style="transition-delay:120ms" class="mt-6 max-w-[62ch] text-base leading-relaxed text-body sm:text-lg">
-        GitDesktop routes every pull-request and CI action through a forge
+        Universal Git Desktop routes every pull-request and CI action through a forge
         abstraction, so the same panels work whether your remote points at
         <span class="text-ink">GitHub</span>, <span class="text-ink">GitLab</span>, or
         <span class="text-ink">Bitbucket</span>, each on its own authenticated identity,
@@ -198,7 +198,7 @@ const jiraFeatures = [
       <figure data-reveal class="window mt-12">
         <Image
           src={appJira}
-          alt="The Issues tab in GitDesktop on a Bitbucket repository with a linked Jira project: the project's issues with their statuses and story points, and the open issue MYT-2 with its In Progress status, description, a comment, and its type, priority, assignee, story points, labels, and time tracking"
+          alt="The Issues tab in Universal Git Desktop on a Bitbucket repository with a linked Jira project: the project's issues with their statuses and story points, and the open issue MYT-2 with its In Progress status, description, a comment, and its type, priority, assignee, story points, labels, and time tracking"
           widths={[720, 1080, 1440]}
           sizes="(min-width: 1024px) 1100px, 94vw"
           format="webp"
@@ -222,7 +222,7 @@ const jiraFeatures = [
       </p>
       <div data-reveal style="transition-delay:140ms" class="mt-9 flex flex-wrap items-center justify-center gap-3">
         <a href={download} class="rounded-lg bg-mint px-6 py-3 font-medium text-mint-ink transition-opacity hover:opacity-90">
-          Download GitDesktop
+          Download Universal Git Desktop
         </a>
         <a href={`${base}features/`} class="rounded-lg border border-line-2 px-6 py-3 font-medium text-ink transition-colors hover:bg-surface">
           See all features

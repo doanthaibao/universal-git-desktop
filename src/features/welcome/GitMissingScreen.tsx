@@ -11,8 +11,8 @@ export function GitMissingScreen({ onRetry }: { onRetry: () => void }) {
           <WarningIcon />
           <AlertTitle>Git not found</AlertTitle>
           <AlertDescription>
-            GitDesktop needs the git command-line tool on your PATH. Install it,
-            then retry.
+            Universal Git Desktop needs the git command-line tool on your PATH.
+            Install it, then retry.
           </AlertDescription>
         </Alert>
         <div className="flex gap-2">

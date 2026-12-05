@@ -62,7 +62,7 @@ static CLIENT: OnceLock<Client> = OnceLock::new();
 fn client() -> &'static Client {
     CLIENT.get_or_init(|| {
         Client::builder()
-            .user_agent(concat!("GitDesktop/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("Universal Git Desktop/", env!("CARGO_PKG_VERSION")))
             .connect_timeout(CONNECT_TIMEOUT)
             .timeout(REQUEST_TIMEOUT)
             .build()

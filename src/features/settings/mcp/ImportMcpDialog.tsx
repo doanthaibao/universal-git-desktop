@@ -277,7 +277,7 @@ export function ImportMcpDialog({
                         <p className="text-[10px] text-warning">
                           {gateReason}
                           {allowFixable &&
-                            " The agent CLI connects outside GitDesktop's AI allowlist, so allow it before importing."}
+                            " The agent CLI connects outside Universal Git Desktop's AI allowlist, so allow it before importing."}
                         </p>
                       )}
                       {secretHoldReason && (

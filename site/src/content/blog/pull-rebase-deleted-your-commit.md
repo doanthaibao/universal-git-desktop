@@ -2,11 +2,11 @@
 title: "git pull --rebase deleted your commit: the rescue and the reason"
 description: "A force-pushed branch plus git pull --rebase silently drops commits you pushed. The reflog rescue, the fork-point mechanism, and why no flag prevents it."
 pubDate: 2026-09-02
-author: theBGuy
+author: Universal Git Desktop
 pillar: git-safety
 tags: ["git", "rebase", "recovery"]
 ogImage: "/og/pull-rebase-deleted-your-commit.png"
-ogImageAlt: "GitDesktop blog card reading “git pull --rebase Deleted Your Commit. Nothing Failed.” — a commit timeline contrasting git merge-base, which replays your commit, with --fork-point, which replays nothing at all."
+ogImageAlt: "Universal Git Desktop blog card reading “git pull --rebase Deleted Your Commit. Nothing Failed.” — a commit timeline contrasting git merge-base, which replays your commit, with --fork-point, which replays nothing at all."
 ---
 
 This morning `git pull --rebase` printed a success line and deleted the
@@ -275,7 +275,7 @@ The check you just ran by hand is two read-only commands: fork point
 against merge base, with the at-risk commits sitting between them. A
 Git client can afford to run that check before every rebase pull.
 
-[GitDesktop](/features/) runs it as a pre-flight check. When the two
+[Universal Git Desktop](/features/) runs it as a pre-flight check. When the two
 answers agree, the pull proceeds as normal. When they disagree, it
 stops before the rebase and asks "Keep or drop these commits?", with
 each at-risk commit listed by id, subject, and date. Keeping them

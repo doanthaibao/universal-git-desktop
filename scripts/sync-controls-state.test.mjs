@@ -1801,7 +1801,7 @@ const sessionHead = (over = {}) =>
 test("session: the reasons' spellings", () => {
   assert.equal(
     SESSION_PUSH,
-    "gd/session/abc belongs to an agent session, so GitDesktop never pushes or publishes it.",
+    "gd/session/abc belongs to an agent session, so Universal Git Desktop never pushes or publishes it.",
   );
   assert.equal(
     SESSION_PULL_REASON.untracked(SESSION, ""),

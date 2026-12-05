@@ -138,7 +138,7 @@ function resolveProvider(
 }
 
 /**
- * Filterable list of every repo GitDesktop has opened — a "Recent" shortcut
+ * Filterable list of every repo Universal Git Desktop has opened — a "Recent" shortcut
  * section plus all repos grouped by owner (from each repo's origin remote).
  * Used by the welcome screen and the in-app repo switcher; both render the
  * alias/remove dialogs themselves (the switcher's popover would unmount

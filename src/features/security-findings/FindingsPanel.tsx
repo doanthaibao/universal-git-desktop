@@ -1032,7 +1032,7 @@ function GlUnavailableCard({
         icon={WarningCircleIcon}
         // "the job that produces it" reads correctly whether this card speaks for
         // one category or, hoisted, for all three (up to three jobs).
-        message={`This pipeline produced a ${category} report GitDesktop can't download. Add the gl-*-report.json file to artifacts:paths in the job that produces it.`}
+        message={`This pipeline produced a ${category} report Universal Git Desktop can't download. Add the gl-*-report.json file to artifacts:paths in the job that produces it.`}
         detail={detail}
         action={retryAction}
       />

@@ -1,5 +1,5 @@
 name: Bug report
-description: Report something that is broken or behaving unexpectedly in GitDesktop.
+description: Report something that is broken or behaving unexpectedly in Universal Git Desktop.
 title: "bug: "
 labels: ["bug"]
 body:
@@ -10,21 +10,21 @@ body:
         so we can reproduce and fix it quickly.
 
         **App crashed, or showed no error at all?**
-        [TROUBLESHOOTING.md](https://github.com/theBGuy/GitDesktop/blob/master/TROUBLESHOOTING.md)
+        [TROUBLESHOOTING.md](https://github.com/doanthaibao/universal-git-desktop/blob/master/TROUBLESHOOTING.md)
         covers where each platform records the crash, and how to open DevTools on a
         release build.
 
         **Not a bug?** Use the [feature request](?template=feature_request.yml)
-        form for ideas, or [Discussions](https://github.com/theBGuy/GitDesktop/discussions)
+        form for ideas, or [Discussions](https://github.com/doanthaibao/universal-git-desktop/discussions)
         for questions. **Found a security vulnerability?** Do not file it here —
-        follow [SECURITY.md](https://github.com/theBGuy/GitDesktop/blob/master/SECURITY.md).
+        follow [SECURITY.md](https://github.com/doanthaibao/universal-git-desktop/blob/master/SECURITY.md).
 
   - type: textarea
     id: description
     attributes:
       label: What happened?
       description: A clear description of the bug.
-      placeholder: When I ..., GitDesktop ...
+      placeholder: When I ..., Universal Git Desktop ...
     validations:
       required: true
 
@@ -51,7 +51,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: GitDesktop version
+      label: Universal Git Desktop version
       description: Found in Settings → About (or the title bar). Please update to the latest release first.
       placeholder: "0.1.0"
     validations:
@@ -105,7 +105,7 @@ body:
       description: >-
         Paste any errors or attach media. Please redact tokens, secrets, and private paths.
         If the app closed by itself, see
-        [TROUBLESHOOTING.md](https://github.com/theBGuy/GitDesktop/blob/master/TROUBLESHOOTING.md)
+        [TROUBLESHOOTING.md](https://github.com/doanthaibao/universal-git-desktop/blob/master/TROUBLESHOOTING.md)
         for the crash log on your platform.
     validations:
       required: false
@@ -117,7 +117,7 @@ body:
       options:
         - label: I searched existing issues and this is not a duplicate.
           required: true
-        - label: I am on the latest release of GitDesktop.
+        - label: I am on the latest release of Universal Git Desktop.
           required: true
         - label: This is not a security vulnerability (those go through SECURITY.md).
           required: true

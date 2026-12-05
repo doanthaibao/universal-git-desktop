@@ -204,7 +204,7 @@ export function SubmitReviewDialog({
   // reachable state: GitLab and Bitbucket both implement the verdicts
   // (forge/model.rs `for_provider`), so a false cap on them means disconnected,
   // and GitHub never reaches the disabled arm (`canWrite ||` at the call site).
-  const unavailable = `available once GitDesktop connects to ${remoteLabel}`;
+  const unavailable = `available once Universal Git Desktop connects to ${remoteLabel}`;
   // Set by a failure that may have posted part of this review, so the next
   // Submit asks first: a second post can duplicate its comments.
   const mayHavePosted = useRef(false);

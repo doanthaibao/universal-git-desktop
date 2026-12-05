@@ -14,7 +14,7 @@ export interface RepoOpState {
 export type RepoOp = "merge" | "rebase" | "cherry-pick" | "revert";
 
 /**
- * One journaled entry from GitDesktop's operation log (`oplog.rs`) — a risky compound
+ * One journaled entry from Universal Git Desktop's operation log (`oplog.rs`) — a risky compound
  * git op plus the state it started from, so an interrupted op can be traced or
  * recovered. `op`/`status` are typed as their known values but must be rendered
  * tolerantly (a future backend value must not crash the UI). Wire shape is camelCase.

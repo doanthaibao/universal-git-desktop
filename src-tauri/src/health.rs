@@ -41,7 +41,7 @@ pub struct ToolStatus {
     version: Option<String>,
     /// Login state for tools that have one (git is always `Unknown` = N/A).
     authed: AuthStatus,
-    /// Why GitDesktop will not run this binary, as the sentence a run would be refused
+    /// Why Universal Git Desktop will not run this binary, as the sentence a run would be refused
     /// with. `None` when it is supported, is not opencode, or the `--version` check could
     /// not run.
     unsupported: Option<String>,
@@ -241,7 +241,7 @@ static PROBES: [Probe; 7] = [
 /// OS/app info + the status of every external CLI, for Settings → About. The
 /// per-tool detections (each spawns subprocesses) run concurrently. `fresh` (About's
 /// Re-check) forgets the remembered login-shell misses, the short-lived CLI and
-/// container-runtime lookups, and what GitDesktop remembered about each opencode binary,
+/// container-runtime lookups, and what Universal Git Desktop remembered about each opencode binary,
 /// before any detection starts.
 #[tauri::command]
 pub async fn system_health(fresh: Option<bool>) -> AppResult<SystemHealth> {

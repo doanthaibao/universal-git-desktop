@@ -16,7 +16,7 @@ export interface ContextBudgetProfile {
   deltaCharBudget: number;
   /** Cap for the prior review's findings. */
   priorCharBudget: number;
-  /** Cap for GitDesktop's own prior comments on the PR. */
+  /** Cap for Universal Git Desktop's own prior comments on the PR. */
   ownCharBudget: number;
   /** Cap for third-party AI-reviewer findings. */
   externalCharBudget: number;

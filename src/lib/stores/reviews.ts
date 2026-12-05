@@ -451,7 +451,7 @@ function notifyReviewDone(
  *
  * On a re-run the PREVIOUS review's findings + a "changes since" delta ride along as
  * soft, re-verifiable context; on a remote PR so do third-party AI findings, our own
- * prior GitDesktop comments, and the author's "Notes for reviewers". Prior, external and
+ * prior Universal Git Desktop comments, and the author's "Notes for reviewers". Prior, external and
  * notes are each suppressed by their own flag in {@link ReviewIgnoreOptions}. The result
  * is persisted on success so the NEXT run can build on it.
  */
@@ -667,7 +667,7 @@ export async function startReview(
       reads.share("extrev", () =>
         forgePrExternalReviews(target.repoPath, Number(target.ref), "origin"),
       );
-    // Third-party AI findings, GitDesktop's own prior comments, AND the author's "Notes
+    // Third-party AI findings, Universal Git Desktop's own prior comments, AND the author's "Notes
     // for reviewers" — all best-effort, remote-only soft context, resolved concurrently
     // over ONE shared read of the PR's review activity. The PR panel's external-reviews
     // and reviewer-notes queries still read it under two keys of their own.
@@ -740,7 +740,7 @@ export async function startReview(
     patch({ status: "" });
     // What an agentic run (`agenticRun`, resolved above) can actually do. A CLI
     // provider reviews with the PR's files on disk and (for the tool-capable CLIs —
-    // everything but codex) GitDesktop's own read-only MCP tools attached; an
+    // everything but codex) Universal Git Desktop's own read-only MCP tools attached; an
     // HTTP provider (null kind) instead drives a native AI-SDK tool loop with no
     // worktree. Computed before the prompt so it can frame truncation honestly,
     // and to gate `mcpSelf` / `reviewTools` on the stream.

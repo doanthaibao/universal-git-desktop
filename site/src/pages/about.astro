@@ -1,5 +1,5 @@
 ---
-// The E-E-A-T surface: who makes GitDesktop, why it exists, and the public
+// The E-E-A-T surface: who makes Universal Git Desktop, why it exists, and the public
 // record behind it. Every capability claim reuses a surface that already
 // states it (brand.ts, the ai/compare pages, privacy/terms) — this page
 // mints none. The Launch Llama badge is self-hosted (public/badges/) so the
@@ -14,8 +14,8 @@ const founderEssay = await getRequiredPost(
 );
 
 const base = import.meta.env.BASE_URL;
-const repo = "https://github.com/theBGuy/GitDesktop";
-const profile = "https://github.com/theBGuy";
+const repo = "https://github.com/doanthaibao/universal-git-desktop";
+const profile = "https://github.com/doanthaibao";
 const download = `${base}download/`;
 
 const principles: { term: string; note: string; ai?: boolean }[] = [
@@ -71,11 +71,11 @@ const record = [
 ---
 
 <SiteLayout
-  title="About GitDesktop — who makes it and how"
-  description="Who builds GitDesktop, why it exists, and the record behind it: open source under Apache-2.0, local-first, with optional AI you can hide."
-  ogTitle="About GitDesktop"
+  title="About Universal Git Desktop — who makes it and how"
+  description="Who builds Universal Git Desktop, why it exists, and the record behind it: open source under Apache-2.0, local-first, with optional AI you can hide."
+  ogTitle="About Universal Git Desktop"
   breadcrumbs={[{ name: "About", path: "/about/" }]}
-  person={{ name: "theBGuy", sameAs: [profile] }}
+  person={{ name: "doanthaibao", sameAs: [profile] }}
 >
   <!-- Hero -->
   <section class="border-b border-line">
@@ -86,14 +86,14 @@ const record = [
         style="transition-delay:60ms"
         class="mt-5 max-w-[24ch] text-[clamp(2rem,5vw,3.25rem)] font-semibold tracking-tight"
       >
-        Who makes GitDesktop, and why.
+        Who makes Universal Git Desktop, and why.
       </h1>
       <p
         data-reveal
         style="transition-delay:120ms"
         class="mt-6 max-w-[58ch] text-base leading-relaxed text-body sm:text-lg"
       >
-        GitDesktop is built by one person, in the open.
+        Universal Git Desktop is built in the open.
       </p>
     </div>
   </section>
@@ -104,7 +104,7 @@ const record = [
       <div data-reveal class="max-w-2xl">
         <h2 class="text-2xl tracking-[-0.02em] sm:text-3xl">Why it exists</h2>
         <p class="mt-6 max-w-[62ch] leading-relaxed text-body">
-          GitDesktop began with a question that kept coming back: why does
+          Universal Git Desktop began with a question that kept coming back: why does
           everything past the commit mean leaving the Git client? Creating a
           pull request, reviewing changes, managing branches<span data-view="ai">, using AI</span>. Each
           one meant leaving. The answer became a five-word design constraint.
@@ -126,21 +126,13 @@ const record = [
       <div data-reveal class="max-w-2xl">
         <h2 class="text-2xl tracking-[-0.02em] sm:text-3xl">Who makes it</h2>
         <p class="mt-6 max-w-[62ch] leading-relaxed text-body">
-          I'm <span class="text-ink">theBGuy</span>. I make developer tools.
-          For the past few years I've been a founding or lead engineer at
-          early-stage startups, and along the way I've contributed to Biome,
-          the toolchain this codebase lints with.
-        </p>
-        <p class="mt-4 max-w-[62ch] leading-relaxed text-body">
-          GitDesktop (Rust, Tauri, React) is my biggest solo project, and I
-          build it with itself: every change I write is reviewed in the app
-          before it merges.
+          Universal Git Desktop (Rust, Tauri, React) is an open-source project
+          maintained on GitHub, developed in the open under Apache-2.0. Every
+          change is reviewed in the app itself before it merges.
         </p>
         <p class="mt-6 max-w-[62ch] text-sm leading-relaxed text-muted">
-          Find me on
-          <a href={profile} class="text-mint underline-offset-4 hover:underline">GitHub</a>,
-          or email
-          <a href="mailto:thebguy.github@gmail.com" class="text-mint underline-offset-4 hover:underline">thebguy.github@gmail.com</a>.
+          Find it on
+          <a href={repo} class="text-mint underline-offset-4 hover:underline">GitHub</a>.
         </p>
       </div>
     </div>
@@ -227,7 +219,7 @@ const record = [
       </p>
       <div data-reveal style="transition-delay:140ms" class="mt-8 flex flex-wrap items-center justify-center gap-3">
         <a href={download} class="rounded-lg bg-mint px-6 py-3 font-medium text-mint-ink transition-opacity hover:opacity-90">
-          Download GitDesktop
+          Download Universal Git Desktop
         </a>
         <a href={repo} class="rounded-lg border border-line-2 px-6 py-3 font-medium text-ink transition-colors hover:bg-surface">
           View on GitHub

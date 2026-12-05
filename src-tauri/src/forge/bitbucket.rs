@@ -1739,7 +1739,7 @@ mod remote_branch_pull_tests {
         assert!(read.rows.is_empty());
         assert!(
             matches!(&read.incomplete, Some(AppError::Command(m))
-                if m == "GitDesktop read only the first 50 matches."),
+                if m == "Universal Git Desktop read only the first 50 matches."),
             "{:?}",
             read.incomplete
         );
@@ -1756,7 +1756,7 @@ mod remote_branch_pull_tests {
         let read = parent_scope_read(more, "me/fork", "feat", "up/repo");
         assert!(
             matches!(&read.incomplete, Some(AppError::Command(m))
-                if m == "GitDesktop read only the first page of matches."),
+                if m == "Universal Git Desktop read only the first page of matches."),
             "{:?}",
             read.incomplete
         );
@@ -1830,7 +1830,7 @@ mod remote_branch_pull_tests {
         assert!(read.rows.is_empty());
         assert!(
             matches!(&read.incomplete, Some(AppError::Command(m))
-                if m == "GitDesktop read only the first 50 matches."),
+                if m == "Universal Git Desktop read only the first 50 matches."),
             "{:?}",
             read.incomplete
         );
@@ -1846,7 +1846,7 @@ mod remote_branch_pull_tests {
         assert_eq!(numbers(&read), [1]);
         assert!(
             matches!(&read.incomplete, Some(AppError::Command(m))
-                if m == "GitDesktop read only the first page of matches."),
+                if m == "Universal Git Desktop read only the first page of matches."),
             "{:?}",
             read.incomplete
         );
@@ -4167,7 +4167,7 @@ fn merge_answer(
 /// it in the toast.
 fn merge_unconfirmed(err: AppError) -> AppError {
     AppError::Bitbucket(format!(
-        "Bitbucket accepted the merge, but GitDesktop couldn't confirm completion.\n{err}"
+        "Bitbucket accepted the merge, but Universal Git Desktop couldn't confirm completion.\n{err}"
     ))
 }
 
@@ -9437,7 +9437,7 @@ mod tests {
         let message = merge_unconfirmed(AppError::Bitbucket(cause.clone())).to_string();
         assert_eq!(
             message.lines().next(),
-            Some("Bitbucket accepted the merge, but GitDesktop couldn't confirm completion.")
+            Some("Bitbucket accepted the merge, but Universal Git Desktop couldn't confirm completion.")
         );
         assert!(message.contains(&cause));
     }

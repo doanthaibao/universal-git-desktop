@@ -266,7 +266,7 @@ export const capabilities: Capability[] = [
   },
   {
     group: "Pull requests & review",
-    label: "Local PRs follow a branch renamed in GitDesktop",
+    label: "Local PRs follow a branch renamed in Universal Git Desktop",
   },
   {
     group: "Pull requests & review",
@@ -1069,7 +1069,7 @@ export const capabilities: Capability[] = [
     group: "AI · MCP & providers",
     ai: true,
     label:
-      "Use GitDesktop as an MCP server — read-only default, opt-in write ladder",
+      "Use Universal Git Desktop as an MCP server — read-only default, opt-in write ladder",
     highlight: true,
   },
   {
@@ -1081,7 +1081,7 @@ export const capabilities: Capability[] = [
   {
     group: "AI · MCP & providers",
     ai: true,
-    label: "Trigger GitDesktop's AI generation from an external MCP client",
+    label: "Trigger Universal Git Desktop's AI generation from an external MCP client",
   },
   {
     group: "AI · MCP & providers",

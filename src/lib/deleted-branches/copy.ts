@@ -185,11 +185,11 @@ export const TIPS_READ_FAILED_HELD =
 
 export const RECOVER_TITLE = "Recover lost work";
 export const RECOVER_DESCRIPTION =
-  "Branches you deleted in GitDesktop, and lost uncommitted work that fell out of the stash list. Restoring a branch re-creates it without checking it out; restoring a stash re-applies it to the working tree.";
+  "Branches you deleted in Universal Git Desktop, and lost uncommitted work that fell out of the stash list. Restoring a branch re-creates it without checking it out; restoring a stash re-applies it to the working tree.";
 export const DELETED_BRANCHES_CAPTION = "Deleted branches";
 export const LOST_STASHES_CAPTION = "Lost stashes";
 export const DELETED_BRANCHES_EMPTY =
-  "No deleted branches. Branches you delete in GitDesktop are listed here so you can restore them.";
+  "No deleted branches. Branches you delete in Universal Git Desktop are listed here so you can restore them.";
 /** Read as "Loading deleted branches…" by ListRowSkeletons. */
 export const DELETED_BRANCHES_LOADING_NAME = "deleted branches";
 export const DELETED_BRANCHES_READ_FAILED = "Couldn't load deleted branches.";

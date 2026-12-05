@@ -54,7 +54,7 @@ export const KEPT_LOCAL_PULL_REASON: Record<
 /** Why a push or publish of an agent-session HEAD is held: the backend refuses
  *  every push of the namespace, so the bar never offers one. */
 export function sessionBranchPushReason(branch: string): string {
-  return `${branch} belongs to an agent session, so GitDesktop never pushes or publishes it.`;
+  return `${branch} belongs to an agent session, so Universal Git Desktop never pushes or publishes it.`;
 }
 
 /** Pull's reason on an agent-session HEAD with no live upstream: the usual ones

@@ -1,22 +1,22 @@
 name: Feature request
-description: Suggest an idea or improvement for GitDesktop.
+description: Suggest an idea or improvement for Universal Git Desktop.
 title: "feat: "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the idea! GitDesktop aims to be **calm, precise, and dependable** —
+        Thanks for the idea! Universal Git Desktop aims to be **calm, precise, and dependable** —
         the repo is the interface, AI is an assistant (not a spectacle), and fast
         loops beat feature tours. Proposals that fit that intent (see
-        [PRODUCT.md](https://github.com/theBGuy/GitDesktop/blob/master/PRODUCT.md))
+        [PRODUCT.md](https://github.com/doanthaibao/universal-git-desktop/blob/master/PRODUCT.md))
         are the easiest to land.
 
   - type: textarea
     id: problem
     attributes:
       label: What problem are you trying to solve?
-      description: Describe the friction or use case. What are you trying to do, and where does GitDesktop get in the way today?
+      description: Describe the friction or use case. What are you trying to do, and where does Universal Git Desktop get in the way today?
       placeholder: I'm always ... and it takes too many clicks to ...
     validations:
       required: true
@@ -25,7 +25,7 @@ body:
     id: solution
     attributes:
       label: Proposed solution
-      description: What would you like GitDesktop to do?
+      description: What would you like Universal Git Desktop to do?
     validations:
       required: true
 
@@ -41,7 +41,7 @@ body:
     id: area
     attributes:
       label: Area
-      description: Which part of GitDesktop does this touch?
+      description: Which part of Universal Git Desktop does this touch?
       options:
         - Repositories
         - Changes & commits

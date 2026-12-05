@@ -421,7 +421,7 @@ static ROOT: OnceLock<PathBuf> = OnceLock::new();
 
 /// The root is set only at startup, so this holds for the whole session.
 const ROOT_UNSET_REFUSAL: &str =
-    "Image attachments aren't available because GitDesktop couldn't open its cache folder.";
+    "Image attachments aren't available because Universal Git Desktop couldn't open its cache folder.";
 
 /// Stores `<cache_dir>/attachments` in `cell`; a second call keeps the first root.
 /// Absolute, so the checks and a CLI spawned in another cwd (glab's `file=@` runs in
@@ -1829,7 +1829,7 @@ pub(crate) mod tests {
         let cell = OnceLock::new();
         let err = stage_at(&cell, None, None, &b64(&png_fixture(1, 1))).unwrap_err();
         assert!(
-            matches!(&err, AppError::Command(m) if m == "Image attachments aren't available because GitDesktop couldn't open its cache folder."),
+            matches!(&err, AppError::Command(m) if m == "Image attachments aren't available because Universal Git Desktop couldn't open its cache folder."),
             "{err:?}"
         );
         assert!(cell.get().is_none());

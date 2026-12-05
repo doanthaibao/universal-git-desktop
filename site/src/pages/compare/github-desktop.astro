@@ -1,5 +1,5 @@
 ---
-// GitDesktop vs GitHub Desktop — the biggest winnable query for this site
+// Universal Git Desktop vs GitHub Desktop — the biggest winnable query for this site
 // ("github desktop alternative") against the slowest-moving competitor.
 //
 // Every row below is distilled from the local competitive audit, re-grounded
@@ -16,7 +16,7 @@ import SiteLayout from "../../layouts/SiteLayout.astro";
 import { type Group, verifiedOn } from "../../lib/compare";
 
 const base = import.meta.env.BASE_URL;
-const repo = "https://github.com/theBGuy/GitDesktop";
+const repo = "https://github.com/doanthaibao/universal-git-desktop";
 const download = `${base}download/`;
 
 const VERIFIED_ON = verifiedOn["github-desktop"];
@@ -297,32 +297,32 @@ const groups: Group[] = [
 
 const faqs = [
   {
-    q: "Is GitDesktop a GitHub Desktop alternative?",
-    a: "Yes. GitDesktop is a free, open-source (Apache-2.0) GitHub Desktop alternative for Windows, macOS, and Linux. GitDesktop covers the same daily loop (staging, branches, history, diffs, sync) and adds the parts GitHub Desktop hands to the browser: reading, reviewing, and merging pull requests, browsing CI runs, and working issues, across GitHub, GitLab, and Bitbucket (on Bitbucket, issues go through a linked Jira project).",
+    q: "Is Universal Git Desktop a GitHub Desktop alternative?",
+    a: "Yes. Universal Git Desktop is a free, open-source (Apache-2.0) GitHub Desktop alternative for Windows, macOS, and Linux. Universal Git Desktop covers the same daily loop (staging, branches, history, diffs, sync) and adds the parts GitHub Desktop hands to the browser: reading, reviewing, and merging pull requests, browsing CI runs, and working issues, across GitHub, GitLab, and Bitbucket (on Bitbucket, issues go through a linked Jira project).",
   },
   {
     q: "Does GitHub Desktop work with GitLab or Bitbucket?",
-    a: "No. GitHub Desktop can push and pull any git remote, but its hosted features (pull requests, checks, sign-in) are GitHub-only. GitDesktop runs the same pull-request, CI, and issue panels against GitHub, GitLab, and Bitbucket, each on its own authenticated identity (Bitbucket issues come from a linked Jira Cloud project).",
+    a: "No. GitHub Desktop can push and pull any git remote, but its hosted features (pull requests, checks, sign-in) are GitHub-only. Universal Git Desktop runs the same pull-request, CI, and issue panels against GitHub, GitLab, and Bitbucket, each on its own authenticated identity (Bitbucket issues come from a linked Jira Cloud project).",
   },
   {
     q: "Do you need GitHub Copilot for AI features?",
-    a: "In GitHub Desktop, yes: its commit messages and conflict resolution are Copilot-powered and require Copilot access, even when bringing your own key. In GitDesktop, no. AI runs on your own Anthropic, OpenAI, Google AI Studio, OpenRouter, or Ollama Cloud key, an OpenAI-compatible endpoint, a local Ollama model, or a keyless CLI agent such as Claude Code or Codex, and one setting hides every AI surface entirely.",
+    a: "In GitHub Desktop, yes: its commit messages and conflict resolution are Copilot-powered and require Copilot access, even when bringing your own key. In Universal Git Desktop, no. AI runs on your own Anthropic, OpenAI, Google AI Studio, OpenRouter, or Ollama Cloud key, an OpenAI-compatible endpoint, a local Ollama model, or a keyless CLI agent such as Claude Code or Codex, and one setting hides every AI surface entirely.",
   },
   {
     q: "What about the GitHub Copilot app?",
-    a: "The GitHub Copilot app is GitHub's second desktop product, built around agents. It has its own pull-request and issue views, a merge drawer, and a branch menu for committing and pushing a session's changes, but no staging you drive yourself, and it signs in with a GitHub account (Azure DevOps and Jira arrive through integrations). GitDesktop does both jobs in one window: a full manual Git client and agent delegation, on any of the three forges.",
+    a: "The GitHub Copilot app is GitHub's second desktop product, built around agents. It has its own pull-request and issue views, a merge drawer, and a branch menu for committing and pushing a session's changes, but no staging you drive yourself, and it signs in with a GitHub account (Azure DevOps and Jira arrive through integrations). Universal Git Desktop does both jobs in one window: a full manual Git client and agent delegation, on any of the three forges.",
   },
 ];
 ---
 
 <SiteLayout
-  title="GitDesktop vs GitHub Desktop — a verified comparison"
-  description="GitDesktop vs GitHub Desktop, verified November 2026: forges, the PR loop, CI, issues, recovery, and optional AI — plus what GitHub Desktop still does better."
-  ogTitle="GitDesktop vs GitHub Desktop"
+  title="Universal Git Desktop vs GitHub Desktop — a verified comparison"
+  description="Universal Git Desktop vs GitHub Desktop, verified November 2026: forges, the PR loop, CI, issues, recovery, and optional AI — plus what GitHub Desktop still does better."
+  ogTitle="Universal Git Desktop vs GitHub Desktop"
   ogDescription="Forges, the PR loop, CI, issues, recovery tooling, and optional AI — a verified, dated comparison."
   breadcrumbs={[
     { name: "Compare", path: "/compare/" },
-    { name: "GitDesktop vs GitHub Desktop", path: "/compare/github-desktop/" },
+    { name: "Universal Git Desktop vs GitHub Desktop", path: "/compare/github-desktop/" },
   ]}
   active="compare"
 >
@@ -334,7 +334,7 @@ const faqs = [
         style="transition-delay:60ms"
         class="mt-5 max-w-[24ch] text-[clamp(1.9rem,4.5vw,3rem)] font-semibold tracking-tight"
       >
-        GitDesktop vs GitHub Desktop
+        Universal Git Desktop vs GitHub Desktop
       </h1>
       {/* Answer-first: the paragraph a search snippet or answer engine lifts. */}
       <p
@@ -342,7 +342,7 @@ const faqs = [
         style="transition-delay:120ms"
         class="mt-6 max-w-[62ch] text-base leading-relaxed text-body sm:text-lg"
       >
-        GitDesktop is a free, open-source GitHub Desktop alternative that keeps
+        Universal Git Desktop is a free, open-source GitHub Desktop alternative that keeps
         the same approachable daily loop and adds what GitHub Desktop sends to
         the browser: the full pull-request loop, CI runs and logs, and issues,
         across <span class="text-ink">GitHub, GitLab, and Bitbucket</span> (on
@@ -370,7 +370,7 @@ const faqs = [
           <span class="mt-px select-none text-add" aria-hidden="true">+</span>
           <span>
             <span class="text-ink">Zero prerequisites.</span> GitHub Desktop bundles
-            its own Git and signs in with a browser OAuth flow. GitDesktop needs
+            its own Git and signs in with a browser OAuth flow. Universal Git Desktop needs
             system Git, plus <code class="text-ink">gh</code> or
             <code class="text-ink">glab</code> for GitHub and GitLab features
             (Bitbucket skips the CLI and signs in with an API token). Sign-in
@@ -389,7 +389,7 @@ const faqs = [
           <span class="mt-px select-none text-add" aria-hidden="true">+</span>
           <span>
             <span class="text-ink">Git LFS.</span> GitHub Desktop handles LFS repos
-            with more built-in affordance; GitDesktop relies on a system
+            with more built-in affordance; Universal Git Desktop relies on a system
             <code class="text-ink">git-lfs</code> install working transparently,
             with no dedicated UI yet.
           </span>
@@ -426,15 +426,15 @@ const faqs = [
         <a
           href={`${base}compare/sourcetree/`}
           class="text-mint underline-offset-4 hover:underline"
-          >GitDesktop vs Sourcetree</a
+          >Universal Git Desktop vs Sourcetree</a
         >, <a
           href={`${base}compare/gitkraken/`}
           class="text-mint underline-offset-4 hover:underline"
-          >GitDesktop vs GitKraken</a
+          >Universal Git Desktop vs GitKraken</a
         >, and <a
           href={`${base}compare/tower/`}
           class="text-mint underline-offset-4 hover:underline"
-          >GitDesktop vs Tower</a
+          >Universal Git Desktop vs Tower</a
         > — or see <a
           href={`${base}compare/`}
           class="text-mint underline-offset-4 hover:underline"
@@ -459,7 +459,7 @@ const faqs = [
       <figure data-reveal style="transition-delay:120ms" class="window mt-10">
         <Image
           src={appGithubPr}
-          alt="A pull request open in GitDesktop: a label, a rollup of 3 passed checks, Conversation, Commits, Files, and Review tabs, and the description"
+          alt="A pull request open in Universal Git Desktop: a label, a rollup of 3 passed checks, Conversation, Commits, Files, and Review tabs, and the description"
           widths={[720, 1080, 1440]}
           sizes="(min-width: 1024px) 1100px, 94vw"
           format="webp"
@@ -503,7 +503,7 @@ const faqs = [
       </p>
       <div data-reveal style="transition-delay:140ms" class="mt-8 flex flex-wrap items-center justify-center gap-3">
         <a href={download} class="rounded-lg bg-mint px-6 py-3 font-medium text-mint-ink transition-opacity hover:opacity-90">
-          Download GitDesktop
+          Download Universal Git Desktop
         </a>
         <a href={`${base}features/`} class="rounded-lg border border-line-2 px-6 py-3 font-medium text-ink transition-colors hover:bg-surface">
           See every feature

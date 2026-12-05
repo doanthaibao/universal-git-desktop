@@ -1,7 +1,7 @@
 import type { SVGProps } from "react";
 
 /**
- * GitDesktop brand mark — the app icon (full-bleed app window + git branch).
+ * Universal Git Desktop brand mark — the app icon (full-bleed app window + git branch).
  * Self-colored, so it renders identically anywhere regardless of text color.
  * Source of truth: design/logos/gitdesktop/final/gitdesktop-icon.svg
  */

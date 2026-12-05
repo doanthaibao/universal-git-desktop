@@ -171,7 +171,7 @@ jobs:
           APPLE_TEAM_ID: ${{ runner.os == 'macOS' && secrets.APPLE_TEAM_ID || '' }}
         with:
           tagName: ${{ env.RELEASE_TAG }}
-          releaseName: "GitDesktop ${{ env.RELEASE_TAG }}"
+          releaseName: "Universal Git Desktop ${{ env.RELEASE_TAG }}"
           releaseBody: ${{ needs.notes.outputs.body }}
           releaseDraft: true
           prerelease: false
@@ -196,7 +196,7 @@ jobs:
           APPLE_SIGNING_IDENTITY: "-"
         with:
           tagName: ${{ env.RELEASE_TAG }}
-          releaseName: "GitDesktop ${{ env.RELEASE_TAG }}"
+          releaseName: "Universal Git Desktop ${{ env.RELEASE_TAG }}"
           releaseBody: ${{ needs.notes.outputs.body }}
           releaseDraft: true
           prerelease: false

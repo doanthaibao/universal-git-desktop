@@ -2,11 +2,11 @@
 title: "Switch branches when Git says your changes would be overwritten"
 description: "git switch stops with \"Your local changes to the following files would be overwritten by checkout.\" Why only some files block it, and the ways past."
 pubDate: 2026-11-18
-author: theBGuy
+author: Universal Git Desktop
 pillar: git-safety
 tags: ["git", "branches", "stash"]
 ogImage: "/og/local-changes-would-be-overwritten.png"
-ogImageAlt: "GitDesktop blog card reading “Your Local Changes Would Be Overwritten”, above two terminal listings side by side. Under “$ git status --short”, M config.json and M theme.css; under “$ git diff --name-only HEAD release”, config.json and dark.css. config.json is lit in both lists. Captioned “git switch stops only where the two lists meet”."
+ogImageAlt: "Universal Git Desktop blog card reading “Your Local Changes Would Be Overwritten”, above two terminal listings side by side. Under “$ git status --short”, M config.json and M theme.css; under “$ git diff --name-only HEAD release”, config.json and dark.css. config.json is lit in both lists. Captioned “git switch stops only where the two lists meet”."
 ---
 
 You need a look at the release branch, but you're partway through a
@@ -230,7 +230,7 @@ pull with `--autostash`.
 
 ## Or don't do any of this
 
-In [GitDesktop](/features/), switching branches with uncommitted changes
+In [Universal Git Desktop](/features/), switching branches with uncommitted changes
 opens a prompt, **You have changes in progress**, offering two choices.
 **Bring changes** runs a plain `git switch`, which carries whatever Git can
 carry. **Stash and switch** stashes every change, untracked files included,

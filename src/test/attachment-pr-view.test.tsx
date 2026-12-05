@@ -1873,7 +1873,7 @@ describe("a stage in flight holds every post of the pull request draft", () => {
 
 describe("a GitLab record naming no full head (P6b)", () => {
   const UNCONFIRMED =
-    "GitDesktop couldn't confirm this diff is the merge request's latest. It checks again when the merge request refreshes.";
+    "Universal Git Desktop couldn't confirm this diff is the merge request's latest. It checks again when the merge request refreshes.";
 
   it("holds Request changes on the unconfirmed reason while its by-number diff read is failed", async () => {
     vi.mocked(forgePrView).mockImplementation(async () => ({

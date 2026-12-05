@@ -18,9 +18,9 @@ import {
   OWN_COMMENTS_CHAR_BUDGET,
 } from "./truncate";
 
-/** What `buildReviewPrompt` needs about GitDesktop's OWN prior comments on a PR. */
+/** What `buildReviewPrompt` needs about Universal Git Desktop's OWN prior comments on a PR. */
 export interface OwnCommentsContext {
-  /** One formatted block per comment GitDesktop itself posted on this PR — agent
+  /** One formatted block per comment Universal Git Desktop itself posted on this PR — agent
    *  follow-ups (refutations, "fixed in `<sha>`" replies) and thread replies, oldest
    *  first. Our own posted AI review/audit bodies are EXCLUDED (redundant with the
    *  prior-review section). Soft resolution context, never ground truth.
@@ -115,10 +115,10 @@ const DISTILL_RETRY_AFTER_MS = 60 * 60 * 1000;
 const DISTILL_TRIM_SHARE = 0.25;
 
 /**
- * Strips the branded wrapper from a GitDesktop-authored comment so only the substance
+ * Strips the branded wrapper from a Universal Git Desktop-authored comment so only the substance
  * feeds the prompt — POSITIONALLY (the wrapper's own header, footer, bracketing rules),
  * never by content, so an interior `---` or a body line that merely mentions the app
- * URL survives. Both footers are a single trailing `_Posted by [GitDesktop](…)_` line,
+ * URL survives. Both footers are a single trailing `_Posted by [Universal Git Desktop](…)_` line,
  * so we drop from the LAST anchor-bearing line onward; the header is only ever the
  * first non-blank line.
  */
@@ -137,7 +137,7 @@ function condenseOwnComment(body: string): string {
   const firstNonBlank = kept.findIndex((l) => l.trim() !== "");
   if (
     firstNonBlank >= 0 &&
-    /^🤖\s*\*\*GitDesktop/.test(kept[firstNonBlank].trim())
+    /^🤖\s*\*\*Universal Git Desktop/.test(kept[firstNonBlank].trim())
   ) {
     kept = kept.slice(firstNonBlank + 1);
   }
@@ -176,7 +176,7 @@ function isOwnAiReviewBody(body: string): boolean {
   const firstNonBlank = body.split("\n").find((l) => l.trim() !== "");
   return (
     firstNonBlank !== undefined &&
-    /^🤖\s*\*\*GitDesktop/.test(firstNonBlank.trim())
+    /^🤖\s*\*\*Universal Git Desktop/.test(firstNonBlank.trim())
   );
 }
 
@@ -268,7 +268,7 @@ function formatOwnComments(
 }
 
 /**
- * Loads the comments GitDesktop itself posted on a remote PR — agent refutations,
+ * Loads the comments Universal Git Desktop itself posted on a remote PR — agent refutations,
  * thread replies, "fixed in `<sha>`" notes — as soft resolution context, so a
  * re-review doesn't cold-raise something already addressed. Our own posted AI review
  * bodies are excluded (redundant with the prior-review section). Best-effort and
@@ -276,7 +276,7 @@ function formatOwnComments(
  * Bitbucket (no review-activity harvest), or any fetch failure yields `{}`; a partial
  * read with no own comments yields `{ ownIncomplete: true }`.
  *
- * Detection keys off the shared `https://gitdesktop.app` footer anchor in the comment
+ * Detection keys off the shared `https://github.com/doanthaibao/universal-git-desktop` footer anchor in the comment
  * BODY, not the author — the frontend review posts under the user's own account while
  * the MCP agent / GitLab bot post under other identities; only the anchor is common.
  */

@@ -88,7 +88,7 @@ function statusMeta(status: string): {
 }
 
 /**
- * A flat, browsable record of the risky operations GitDesktop has journaled in
+ * A flat, browsable record of the risky operations Universal Git Desktop has journaled in
  * this repo (see `OpLogEntry`), each showing the state it started from so the
  * user can trace or recover it. Read-only: recovery routes through the Stashes
  * dialog's Recoverable view, git-native continue/abort through ConflictBanner.
@@ -128,8 +128,8 @@ export function OperationHistoryDialog({
         <DialogHeader>
           <DialogTitle>Operation history</DialogTitle>
           <DialogDescription>
-            Risky operations GitDesktop performed in this repo, and the state
-            each one started from — so you can trace or recover them.
+            Risky operations Universal Git Desktop performed in this repo, and
+            the state each one started from — so you can trace or recover them.
           </DialogDescription>
         </DialogHeader>
 
@@ -139,11 +139,11 @@ export function OperationHistoryDialog({
           <div className="min-h-0 flex-1" />
         ) : list.length === 0 ? (
           <p className="flex-1 px-2 py-8 text-center text-xs text-muted-foreground">
-            No operations recorded yet. GitDesktop journals risky operations
-            here: local PR merges and branch updates, cherry-picks, history
-            edits, interactive rebases, and a rebase pull that drops commits.
-            Each is recorded with the state it started from, so you can trace or
-            recover it.
+            No operations recorded yet. Universal Git Desktop journals risky
+            operations here: local PR merges and branch updates, cherry-picks,
+            history edits, interactive rebases, and a rebase pull that drops
+            commits. Each is recorded with the state it started from, so you can
+            trace or recover it.
           </p>
         ) : (
           <ScrollArea className="min-h-0 flex-1 border">

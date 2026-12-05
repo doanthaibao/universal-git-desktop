@@ -1689,7 +1689,7 @@ export function LocalPrView({
           }}
           posting={reviewPosting}
           // The body arrives pre-branded from the panel; stamp the synthetic
-          // author so it renders as a GitDesktop-posted review, not authorless.
+          // author so it renders as a Universal Git Desktop-posted review, not authorless.
           // `opts` (asBot) is a remote-forge concern — ignored for local PRs.
           onPost={async (body) => {
             const mine = { repo: repoPath, id: pr.id };
@@ -1704,7 +1704,7 @@ export function LocalPrView({
                     {
                       id: crypto.randomUUID(),
                       body,
-                      author: "GitDesktop",
+                      author: "Universal Git Desktop",
                       createdAt: new Date().toISOString(),
                     },
                   ],

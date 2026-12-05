@@ -8,7 +8,7 @@ import {
 
 /** Absolute path to the managed MCP launcher executable — ensures the
  *  update-safe copy exists (Windows) before returning. The command for the
- *  "use GitDesktop as an MCP server" config (`<launcher> mcp --repo <path>`). */
+ *  "use Universal Git Desktop as an MCP server" config (`<launcher> mcp --repo <path>`). */
 export const mcpLauncherPath = () => invoke<string>("mcp_launcher_path");
 
 /** State of the `gitdesktop-mcp` command-line launcher (Settings → MCP servers).

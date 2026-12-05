@@ -8,7 +8,7 @@ import {
 import { writeWithRollback } from "@/lib/plugin-store-rollback";
 
 /**
- * A distilled decision ledger for one PR's over-budget GitDesktop-own comments,
+ * A distilled decision ledger for one PR's over-budget Universal Git Desktop-own comments,
  * cached so re-review only re-runs the generation model when the comments
  * actually change. `fingerprint` couples the ledger to the raw comments it was
  * distilled from (their count and newest timestamp, the section budget, and BOTH

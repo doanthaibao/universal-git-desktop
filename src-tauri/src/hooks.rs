@@ -5,7 +5,7 @@ use serde::Serialize;
 use crate::error::{AppError, AppResult};
 use crate::git::runner::{run_git, run_git_raw, DEFAULT_TIMEOUT};
 
-/// The client-side hooks GitDesktop surfaces, with a short description each.
+/// The client-side hooks Universal Git Desktop surfaces, with a short description each.
 /// (Server-side hooks like pre-receive/update aren't useful in a desktop app.)
 const KNOWN_HOOKS: &[(&str, &str)] = &[
     (
@@ -62,7 +62,7 @@ pub struct HookEntry {
     pub state: HookState,
     /// Whether git's stock `<name>.sample` is present (a starting point).
     pub has_sample: bool,
-    /// The active `pre-push` is GitDesktop's own Keep local guard, exactly when the
+    /// The active `pre-push` is Universal Git Desktop's own Keep local guard, exactly when the
     /// guard status for this repository reads installed; false on any failed read.
     pub managed: bool,
 }
@@ -321,7 +321,7 @@ pub async fn git_hooks_list(repo_path: String) -> AppResult<HooksInfo> {
     })
 }
 
-/// Whether `name` in the listed hooks dir is GitDesktop's managed guard, by the three
+/// Whether `name` in the listed hooks dir is Universal Git Desktop's managed guard, by the three
 /// reads that make the Keep local guard status `installed`, so the Hooks list never
 /// labels a file the guard dialog calls blocked. A name other than `pre-push`, no such
 /// file (a hooks path through a file included), a directory or symlink in its place,
@@ -432,7 +432,7 @@ fn link_refusal(
 ) -> AppResult<()> {
     match lstat {
         Ok(meta) if meta.file_type().is_symlink() => Err(AppError::Command(format!(
-            "{file} is a link, so GitDesktop won't {act}. Edit or replace the link outside GitDesktop."
+            "{file} is a link, so Universal Git Desktop won't {act}. Edit or replace the link outside Universal Git Desktop."
         ))),
         Ok(_) => Ok(()),
         Err(e) if is_absent(&e) => Ok(()),
@@ -775,7 +775,7 @@ fn delete_failure(done: Option<&str>, act: &str, cause: &std::io::Error) -> AppE
 }
 
 /// A `pre-push` holding a line equal to this (trailing whitespace ignored) is
-/// GitDesktop's managed hook, whatever else the file holds.
+/// Universal Git Desktop's managed hook, whatever else the file holds.
 const KEEP_LOCAL_HOOK_MARKER: &str = "# gitdesktop:keep-local-pre-push";
 
 /// The managed pre-push hook: plain POSIX sh, LF endings, ASCII. An inline literal,
@@ -792,8 +792,8 @@ const KEEP_LOCAL_HOOK_MARKER: &str = "# gitdesktop:keep-local-pre-push";
 const KEEP_LOCAL_HOOK_SCRIPT: &str = concat!(
     "#!/bin/sh\n",
     "# gitdesktop:keep-local-pre-push\n",
-    "# Managed by GitDesktop: stops a push of any branch marked Keep local.\n",
-    "# Bypass once with: git push --no-verify. Remove it from GitDesktop, or delete this file.\n",
+    "# Managed by Universal Git Desktop: stops a push of any branch marked Keep local.\n",
+    "# Bypass once with: git push --no-verify. Remove it from Universal Git Desktop, or delete this file.\n",
     "gd_blocked=0\n",
     "gd_refs=\n",
     "gd_rc=0\n",
@@ -804,7 +804,7 @@ const KEEP_LOCAL_HOOK_SCRIPT: &str = concat!(
     "case $gd_rc in\n",
     "  0) ;;\n",
     "  *)\n",
-    "    printf 'GitDesktop: could not read the pushed refs, so this push was stopped. Bypass once with: git push --no-verify\\n' >&2\n",
+    "    printf 'Universal Git Desktop: could not read the pushed refs, so this push was stopped. Bypass once with: git push --no-verify\\n' >&2\n",
     "    exit 1 ;;\n",
     "esac\n",
     "printf '%s\\n' \"$gd_refs\" | {\n",
@@ -818,7 +818,7 @@ const KEEP_LOCAL_HOOK_SCRIPT: &str = concat!(
     "        0) ;;\n",
     "        1) continue ;;\n",
     "        *)\n",
-    "          printf 'GitDesktop: could not read which branch HEAD is on, so this push was stopped. Bypass once with: git push --no-verify\\n' >&2\n",
+    "          printf 'Universal Git Desktop: could not read which branch HEAD is on, so this push was stopped. Bypass once with: git push --no-verify\\n' >&2\n",
     "          gd_blocked=1\n",
     "          continue ;;\n",
     "      esac\n",
@@ -832,11 +832,11 @@ const KEEP_LOCAL_HOOK_SCRIPT: &str = concat!(
     "  gd_flag=$(git config --type=bool --get \"branch.$gd_branch.gitdesktopLocalOnly\" 2>/dev/null) || gd_rc=$?\n",
     "  case \"$gd_rc:$gd_flag\" in\n",
     "    0:true)\n",
-    "      printf 'GitDesktop: \"%s\" is marked Keep local, so this push was stopped. Turn off Keep local in GitDesktop, or bypass once with: git push --no-verify\\n' \"$gd_branch\" >&2\n",
+    "      printf 'Universal Git Desktop: \"%s\" is marked Keep local, so this push was stopped. Turn off Keep local in Universal Git Desktop, or bypass once with: git push --no-verify\\n' \"$gd_branch\" >&2\n",
     "      gd_blocked=1 ;;\n",
     "    0:*|1:*) ;;\n",
     "    *)\n",
-    "      printf 'GitDesktop: could not read whether \"%s\" is marked Keep local, so this push was stopped. Bypass once with: git push --no-verify\\n' \"$gd_branch\" >&2\n",
+    "      printf 'Universal Git Desktop: could not read whether \"%s\" is marked Keep local, so this push was stopped. Bypass once with: git push --no-verify\\n' \"$gd_branch\" >&2\n",
     "      gd_blocked=1 ;;\n",
     "  esac\n",
     "done\n",
@@ -1563,10 +1563,10 @@ mod tests {
         assert!(script.contains("could not read which branch HEAD is on"));
         // The message set, verbatim: a failed read of the refs stops the push too.
         for message in [
-            "printf 'GitDesktop: could not read the pushed refs, so this push was stopped. Bypass once with: git push --no-verify\\n' >&2\n",
-            "printf 'GitDesktop: could not read which branch HEAD is on, so this push was stopped. Bypass once with: git push --no-verify\\n' >&2\n",
-            "printf 'GitDesktop: \"%s\" is marked Keep local, so this push was stopped. Turn off Keep local in GitDesktop, or bypass once with: git push --no-verify\\n' \"$gd_branch\" >&2\n",
-            "printf 'GitDesktop: could not read whether \"%s\" is marked Keep local, so this push was stopped. Bypass once with: git push --no-verify\\n' \"$gd_branch\" >&2\n",
+            "printf 'Universal Git Desktop: could not read the pushed refs, so this push was stopped. Bypass once with: git push --no-verify\\n' >&2\n",
+            "printf 'Universal Git Desktop: could not read which branch HEAD is on, so this push was stopped. Bypass once with: git push --no-verify\\n' >&2\n",
+            "printf 'Universal Git Desktop: \"%s\" is marked Keep local, so this push was stopped. Turn off Keep local in Universal Git Desktop, or bypass once with: git push --no-verify\\n' \"$gd_branch\" >&2\n",
+            "printf 'Universal Git Desktop: could not read whether \"%s\" is marked Keep local, so this push was stopped. Bypass once with: git push --no-verify\\n' \"$gd_branch\" >&2\n",
         ] {
             assert!(script.contains(message), "{message}");
         }
@@ -3601,7 +3601,8 @@ mod tests {
         commit(&repo, "unmarked").await;
         let out = git(&repo, &["push", "origin", "HEAD"]).await;
         assert_ne!(out.code, 0, "{}", out.stderr);
-        let stopped = "GitDesktop: could not read the pushed refs, so this push was stopped. \
+        let stopped =
+            "Universal Git Desktop: could not read the pushed refs, so this push was stopped. \
                        Bypass once with: git push --no-verify";
         assert!(
             out.stderr.contains(stopped) && !out.stderr.contains(SENTINEL),
@@ -3651,7 +3652,7 @@ mod tests {
 
     fn assert_link_refused(result: AppResult<HookWriteOutcome>, file: &str, act: &str) {
         let want = format!(
-            "{file} is a link, so GitDesktop won't {act}. Edit or replace the link outside GitDesktop."
+            "{file} is a link, so Universal Git Desktop won't {act}. Edit or replace the link outside Universal Git Desktop."
         );
         assert!(
             matches!(&result, Err(AppError::Command(m)) if *m == want),

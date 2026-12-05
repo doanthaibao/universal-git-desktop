@@ -1,9 +1,9 @@
 ---
 name: gd-conventions
-description: GitDesktop repo playbook — hard repo rules, frontend and Rust/Tauri conventions, verification commands, and hard-won gotchas that are NOT in CLAUDE.md. Consult this before writing, refactoring, or reviewing ANY code in this repo, even for small changes. Preloaded into the implementer, spec-reviewer and spec-writer subagents; the main conversation should read it before direct implementation work too.
+description: Universal Git Desktop repo playbook — hard repo rules, frontend and Rust/Tauri conventions, verification commands, and hard-won gotchas that are NOT in CLAUDE.md. Consult this before writing, refactoring, or reviewing ANY code in this repo, even for small changes. Preloaded into the implementer, spec-reviewer and spec-writer subagents; the main conversation should read it before direct implementation work too.
 ---
 
-# GitDesktop conventions & gotchas
+# Universal Git Desktop conventions & gotchas
 
 You are working in the user's real repository. CLAUDE.md covers the project
 brief and docs-sync; this file adds what past sessions learned the hard way.
@@ -2327,7 +2327,7 @@ one grep away on the named symbol. Grows via Conventions-sync.
   its next finish starts one fresh episode; collapsing the rollup or hiding
   its tab pauses it without resolving it.
 - **Polls keep running while the window is unfocused** (owner ruling: the user
-  works in an editor with GitDesktop on another screen): never pause a poll on
+  works in an editor with Universal Git Desktop on another screen): never pause a poll on
   blur, cut each poll's cost instead; a minimized-only pause is an open owner
   call.
 

@@ -82,10 +82,10 @@ export const GeneralSection = withForm({
             )}
           </form.AppField>
           <p className="text-xs text-muted-foreground">
-            Closing the window hides GitDesktop to the system tray instead of
-            quitting, so background work keeps running. Reopen from the tray
-            icon, or use its Quit menu to exit. Turn this off to make closing
-            quit the app.
+            Closing the window hides Universal Git Desktop to the system tray
+            instead of quitting, so background work keeps running. Reopen from
+            the tray icon, or use its Quit menu to exit. Turn this off to make
+            closing quit the app.
           </p>
         </div>
         <div className="space-y-1.5">

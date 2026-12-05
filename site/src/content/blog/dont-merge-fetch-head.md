@@ -2,11 +2,11 @@
 title: "What FETCH_HEAD is, and why you shouldn't merge it"
 description: "FETCH_HEAD holds whatever the last fetch brought — any fetch, including your editor's. Merge it by name and the branch can swap between your two commands."
 pubDate: 2026-09-09
-author: theBGuy
+author: Universal Git Desktop
 pillar: git-safety
 tags: ["git", "merge", "recovery"]
 ogImage: "/og/dont-merge-fetch-head.png"
-ogImageAlt: "GitDesktop blog card reading “You Merged FETCH_HEAD. It Wasn't Your Fetch.” — two reads of .git/FETCH_HEAD returning different commits, labeled your fetch and what merge reads."
+ogImageAlt: "Universal Git Desktop blog card reading “You Merged FETCH_HEAD. It Wasn't Your Fetch.” — two reads of .git/FETCH_HEAD returning different commits, labeled your fetch and what merge reads."
 ---
 
 Somebody opens a pull request from a fork, and you want to run the
@@ -306,7 +306,7 @@ instead of after. Turning it off to protect a two-command habit would
 be backwards. The race lives in the habit: two commands, one shared
 file, and no claim on the gap between them.
 
-[GitDesktop](/features/) fetches in the background as a matter of
+[Universal Git Desktop](/features/) fetches in the background as a matter of
 course, so it treats an operation in flight as something a fetch must
 not be able to steer. When you pull, the tips produced by one fetch
 are read once and pinned; the fast-forward check, the merge or

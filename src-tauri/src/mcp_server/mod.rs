@@ -1,6 +1,6 @@
-//! Tier-3: GitDesktop **as** an MCP server.
+//! Tier-3: Universal Git Desktop **as** an MCP server.
 //!
-//! Exposes GitDesktop's git/forge knowledge as MCP tools any external agent can call —
+//! Exposes Universal Git Desktop's git/forge knowledge as MCP tools any external agent can call —
 //! the opposite direction from [`crate::mcp`], which is the CLIENT side.
 //!
 //! Per-domain sibling modules each contribute a [`ToolRouter`] that `with_options`
@@ -57,13 +57,13 @@ const READ_FILE_MAX_BYTES: usize = 200_000;
 const GH_TEXT_MAX_BYTES: usize = 100_000;
 
 /// Attribution appended to every PR comment posted through the MCP server, so the
-/// comment is identifiable as coming from GitDesktop (an automated agent acting via
-/// the server) rather than a human. Shares the `Posted by [GitDesktop](…)` anchor
+/// comment is identifiable as coming from Universal Git Desktop (an automated agent acting via
+/// the server) rather than a human. Shares the `Posted by [Universal Git Desktop](…)` anchor
 /// with the in-app AI-review footer (`src/lib/ai/comment-branding.ts`) so a single
 /// detection rule catches both — e.g. the PR reviewer skipping/attributing our own
 /// comments when it re-reviews after changes.
 const GD_COMMENT_FOOTER: &str =
-    "\n\n---\n\n_Posted by [GitDesktop](https://gitdesktop.app) — automated agent comment, verify before acting on it._";
+    "\n\n---\n\n_Posted by [Universal Git Desktop](https://github.com/doanthaibao/universal-git-desktop) — automated agent comment, verify before acting on it._";
 
 /// The MCP server handler, bound to a single repository — the `--repo` the server
 /// was launched against. Every tool operates on `repo` (no ambient "active repo"
@@ -380,7 +380,7 @@ impl GitDesktopMcp {
     /// NEVER take a `site`/`projectKey` param — the stored link is the single source of
     /// truth (an agent must not be able to point them at an arbitrary Jira site), so
     /// every one resolves through here. A repo with no link returns an actionable error
-    /// telling the user how to create one in GitDesktop (the same call-time pattern the
+    /// telling the user how to create one in Universal Git Desktop (the same call-time pattern the
     /// Bitbucket-issue tools use — registration stays static).
     async fn jira_link(&self) -> Result<crate::jira_links::JiraLinkEntry, McpError> {
         let mut link = crate::jira_links::get_link(&self.repo)
@@ -396,7 +396,7 @@ impl GitDesktopMcp {
         }
         link.ok_or_else(|| {
             McpError::invalid_request(
-                "This repository has no linked Jira project — link one in GitDesktop \
+                "This repository has no linked Jira project — link one in Universal Git Desktop \
                  (repo menu → Link Jira project).",
                 None,
             )
@@ -437,14 +437,14 @@ impl ServerHandler for GitDesktopMcp {
         let mut info = ServerConfig::default();
         // rmcp's default derives name/version from ITS OWN build env, so without this
         // every client lists the server as "rmcp" at the SDK's version.
-        info.server_info = Implementation::new("GitDesktop", env!("CARGO_PKG_VERSION"));
+        info.server_info = Implementation::new("Universal Git Desktop", env!("CARGO_PKG_VERSION"));
         info.capabilities = ServerCapabilities::builder()
             .enable_tools()
             .enable_prompts()
             .build();
         info.instructions = Some(
-            "GitDesktop as an MCP server. Tools act on the repository this server was launched \
-             against (--repo). The PR/issue/CI tools route through GitDesktop's forge abstraction, \
+            "Universal Git Desktop as an MCP server. Tools act on the repository this server was launched \
+             against (--repo). The PR/issue/CI tools route through Universal Git Desktop's forge abstraction, \
              so they work against whichever forge the repo's remote points at — GitHub, GitLab, or \
              Bitbucket — each using its own authenticated identity (GitHub the `gh` CLI, GitLab the \
              `glab` CLI, Bitbucket a stored API token). One exception: Bitbucket's native issue \
@@ -455,17 +455,17 @@ impl ServerHandler for GitDesktopMcp {
              repo plus its owner's projects. \
              Separately, the `jira_*` tools operate on a per-repo LINKED Jira project — a Jira \
              link is independent of the repo's git host, so those tools work on ANY repo that has \
-             one configured in GitDesktop (GitHub, GitLab, or Bitbucket), and are the issue story \
+             one configured in Universal Git Desktop (GitHub, GitLab, or Bitbucket), and are the issue story \
              for Bitbucket repos; they read the linked project (site + key) server-side and take \
              no site/project param, erroring with a link hint when the repo has none. \
              Capabilities are opt-in in an escalating ladder — each tier is a separate flag and \
              enabling one never grants another: (0) READ tools (status, log, diffs, blame, file \
              history, PRs, issues, CI, releases, discussions, GitHub Projects boards (the repo's \
              catalog), and linked-Jira issues) are always \
-             available and are the default. (1) --allow-write enables GitDesktop's own app-data \
+             available and are the default. (1) --allow-write enables Universal Git Desktop's own app-data \
              write tools: local PRs \
              AND local issues (create/comment/status and equivalents). These are review artifacts \
-             stored in GitDesktop's app data — never git commits and never remote/forge writes. \
+             stored in Universal Git Desktop's app data — never git commits and never remote/forge writes. \
              (2) --allow-remote-write enables the full forge remote-write surface under the \
              authenticated forge identity: the PR lifecycle (create/merge/edit, plus GitHub PR \
              stack create/add/dissolve), reviewers, labels, assignees and approvals, review \
@@ -485,7 +485,7 @@ impl ServerHandler for GitDesktopMcp {
              assemble the context and prompt for commit-message / branch-name generation) is \
              always available and performs no writes. The same three generation recipes \
              (commit-message, pr-description, branch-name) are ALSO exposed as MCP prompts that \
-             assemble GitDesktop's generation context for the client's own model to complete — \
+             assemble Universal Git Desktop's generation context for the client's own model to complete — \
              read-only, always available, no opt-in required."
                 .into(),
         );

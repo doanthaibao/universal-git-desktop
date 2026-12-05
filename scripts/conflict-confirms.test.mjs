@@ -47,7 +47,7 @@ test("an unreadable file is hedged, never asserted to hold markers", () => {
 test("a binary file alone asks about the file, never about markers", () => {
   assert.deepEqual(markerStagePrompt([binary("logo.png")], false), {
     title: "Stage logo.png as it is on disk?",
-    body: "logo.png looks like a binary file, so GitDesktop can't merge it or check what it holds. Staging it marks the conflict resolved with the file exactly as it is on disk now.",
+    body: "logo.png looks like a binary file, so Universal Git Desktop can't merge it or check what it holds. Staging it marks the conflict resolved with the file exactly as it is on disk now.",
     confirmLabel: "Stage anyway",
     confirmVariant: "destructive",
   });
@@ -58,7 +58,7 @@ test("a bulk action with one binary file keeps a singular generic title", () => 
   assert.equal(prompt.title, "Stage a binary file as it is on disk?");
   assert.equal(
     prompt.body,
-    "logo.png looks like a binary file, so GitDesktop can't merge it or check what it holds. Staging it marks the conflict resolved with the file exactly as it is on disk now.",
+    "logo.png looks like a binary file, so Universal Git Desktop can't merge it or check what it holds. Staging it marks the conflict resolved with the file exactly as it is on disk now.",
   );
 });
 
@@ -67,7 +67,7 @@ test("several binary files read as one group", () => {
     markerStagePrompt([binary("a.png"), binary("b.png")], false),
     {
       title: "Stage binary files as they are on disk?",
-      body: "a.png, b.png look like binary files, so GitDesktop can't merge them or check what they hold. Staging them marks those conflicts resolved with the files exactly as they are on disk now.",
+      body: "a.png, b.png look like binary files, so Universal Git Desktop can't merge them or check what they hold. Staging them marks those conflicts resolved with the files exactly as they are on disk now.",
       confirmLabel: "Stage anyway",
       confirmVariant: "destructive",
     },

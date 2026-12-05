@@ -1,11 +1,11 @@
 # Security Policy
 
-We take the security of GitDesktop seriously. Thank you for helping keep the
+We take the security of Universal Git Desktop seriously. Thank you for helping keep the
 project and its users safe.
 
 ## Supported versions
 
-GitDesktop is pre-1.0 and ships from a single active release line. Security fixes
+Universal Git Desktop is pre-1.0 and ships from a single active release line. Security fixes
 land on the **latest released `0.x` version**, so always update to the newest
 release before reporting. Older versions are not patched separately.
 
@@ -31,7 +31,7 @@ A helpful report includes:
 - The type of issue and the component affected (e.g. a Tauri command in
   `src-tauri/src/`, secret handling, the auto-updater, or a `gh`/`git` invocation).
 - Steps to reproduce, or a proof-of-concept.
-- The GitDesktop version and your OS.
+- The Universal Git Desktop version and your OS.
 - The potential impact, and any suggested mitigation if you have one.
 
 ## What to expect
@@ -45,17 +45,17 @@ A helpful report includes:
 
 ## Scope and design notes
 
-A few things that are intentional in GitDesktop and helpful context when assessing
+A few things that are intentional in Universal Git Desktop and helpful context when assessing
 an issue:
 
 - **Tokens are never stored by the app.** All GitHub access goes through the
-  GitHub CLI (`gh`); GitDesktop relies on `gh`'s own authentication.
+  GitHub CLI (`gh`); Universal Git Desktop relies on `gh`'s own authentication.
 - **API keys live in the OS keychain** (Windows Credential Manager, macOS
   Keychain, libsecret) — never in plaintext app files.
 - **Auto-updates are cryptographically signed** and verified by the app before
   install, separate from OS code signing. Reports about update integrity are in
   scope.
 - Issues in **third-party dependencies** are best reported upstream, but let us
-  know if GitDesktop's usage makes an upstream issue exploitable here.
+  know if Universal Git Desktop's usage makes an upstream issue exploitable here.
 
 Thanks again for reporting responsibly.

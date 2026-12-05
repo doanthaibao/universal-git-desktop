@@ -167,7 +167,7 @@ pub struct AgentInfo {
     pub path: Option<String>,
     pub version: Option<String>,
     pub authed: AuthStatus,
-    /// Why GitDesktop will not run this binary, as the sentence a run would be refused
+    /// Why Universal Git Desktop will not run this binary, as the sentence a run would be refused
     /// with. `None` when it is supported, is not opencode, or the `--version` check could
     /// not run.
     pub unsupported: Option<String>,
@@ -546,7 +546,7 @@ fn candidate_dirs() -> Vec<PathBuf> {
 
 /// Windows analog of `resolve_via_login_shell`. A process captures PATH at
 /// launch and Windows never pushes later edits into it, so a CLI installed
-/// after GitDesktop started is invisible to a process-PATH search. Read the
+/// after Universal Git Desktop started is invisible to a process-PATH search. Read the
 /// current user + system PATH straight from the registry instead, so a
 /// freshly-installed tool resolves without relaunching the app.
 #[cfg(windows)]
@@ -1645,7 +1645,7 @@ fn binary_identity(path: &Path) -> Option<BinaryIdentity> {
     })
 }
 
-/// What GitDesktop remembers about opencode binaries, per identity, until the next
+/// What Universal Git Desktop remembers about opencode binaries, per identity, until the next
 /// [`forget_cli_lookups`] or a restart.
 #[derive(Default)]
 struct OpencodeFacts {
@@ -1831,7 +1831,7 @@ fn opencode_verdict_cli(verdict: OpencodeVerdict) -> AppResult<crate::opencode2:
         OpencodeVerdict::Supported(cli) => Ok(cli),
         OpencodeVerdict::Refused(refusal) => Err(AppError::Command(refusal.message())),
         OpencodeVerdict::ProbeFailed(clause) => Err(AppError::Command(format!(
-            "GitDesktop could not check which opencode this is (\"opencode --version\" {clause}). Try again, or pick another binary in Settings."
+            "Universal Git Desktop could not check which opencode this is (\"opencode --version\" {clause}). Try again, or pick another binary in Settings."
         ))),
     }
 }
@@ -1911,13 +1911,13 @@ const NOTICE_SESSION_RESET: &str = "nativeSessionReset";
 
 const NOTICE_RESET_V1: &str = "This conversation has turns from opencode 2, and the opencode installed now is 1.x, which cannot continue it. This turn started a new opencode conversation, so the agent does not remember the earlier turns.";
 
-const NOTICE_RESET_GENERIC: &str = "GitDesktop could not continue the earlier opencode conversation, so this turn started a new one. The agent does not remember the earlier turns.";
+const NOTICE_RESET_GENERIC: &str = "Universal Git Desktop could not continue the earlier opencode conversation, so this turn started a new one. The agent does not remember the earlier turns.";
 
 /// The reset note for a host turn that starts fresh; one template with
 /// `NOTICE_RESET_GENERIC` and the frontend's `resumeMissNote`.
 fn fresh_start_note(kind: AgentKind) -> String {
     format!(
-        "GitDesktop could not continue the earlier {} conversation, so this turn started a new one. The agent does not remember the earlier turns.",
+        "Universal Git Desktop could not continue the earlier {} conversation, so this turn started a new one. The agent does not remember the earlier turns.",
         kind.label()
     )
 }
@@ -1961,15 +1961,15 @@ const SIGN_INS_COPIED: &str = "Copied your opencode sign-ins into this session's
 
 const SIGN_INS_NOT_COPIED: &str = "Your opencode sign-ins couldn't be copied into the container. This session can use opencode's free models. Start a new session to try the copy again.";
 
-const SIGN_INS_LEFTOVER_KEPT: &str = "GitDesktop couldn't replace the sign-in file copied into this session's container earlier, so this session may use those sign-ins instead of your current ones. Start a new session to try the copy again.";
+const SIGN_INS_LEFTOVER_KEPT: &str = "Universal Git Desktop couldn't replace the sign-in file copied into this session's container earlier, so this session may use those sign-ins instead of your current ones. Start a new session to try the copy again.";
 
 const SIGN_INS_RETRY_HINT: &str = "Start a new session to try the copy again.";
 
 const NO_SIGN_INS: &str = "This computer's opencode has no sign-ins to copy into the container. The session can use opencode's free models.";
 
-const SIGN_INS_UNCHECKED: &str = "GitDesktop could not check this computer's opencode version, so this session has only the sign-ins from opencode 1.x's sign-in file, if there is one. Start a new session to try the copy again.";
+const SIGN_INS_UNCHECKED: &str = "Universal Git Desktop could not check this computer's opencode version, so this session has only the sign-ins from opencode 1.x's sign-in file, if there is one. Start a new session to try the copy again.";
 
-const SIGN_INS_HOST_REFUSED: &str = "GitDesktop can't run this computer's opencode version, so this session has only the sign-ins from opencode 1.x's sign-in file, if there is one. After you change opencode, start a new session to try the copy again.";
+const SIGN_INS_HOST_REFUSED: &str = "Universal Git Desktop can't run this computer's opencode version, so this session has only the sign-ins from opencode 1.x's sign-in file, if there is one. After you change opencode, start a new session to try the copy again.";
 
 /// How a container turn brings the host's sign-ins into its home.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -2222,7 +2222,7 @@ fn opencode2_probe_answer(captured: AppResult<Captured>, timeout: Duration) -> P
     }
 }
 
-/// The longest stretch of opencode's own text a GitDesktop sentence quotes.
+/// The longest stretch of opencode's own text a Universal Git Desktop sentence quotes.
 fn opencode2_clip(text: &str) -> String {
     text.chars().take(200).collect()
 }
@@ -2719,7 +2719,7 @@ fn opencode2_stream_event(stream: &mut Opencode2Stream, line: &str) -> [Option<R
     }
 }
 
-/// The exit code a 2.x run's end is read from: none for a run GitDesktop killed (a
+/// The exit code a 2.x run's end is read from: none for a run Universal Git Desktop killed (a
 /// cancel, a timeout, an expired exit grace), so a kill never reads as success.
 fn opencode2_exit_code(forced: bool, status: Option<i32>) -> Option<i32> {
     if forced {
@@ -2752,7 +2752,8 @@ fn opencode2_timeout_message(
 }
 
 /// What a 2.x run reports when reading its stdout failed.
-const OPENCODE2_OUTPUT_LOST: &str = "GitDesktop lost opencode's output before the run finished.";
+const OPENCODE2_OUTPUT_LOST: &str =
+    "Universal Git Desktop lost opencode's output before the run finished.";
 
 /// A 2.x run's terminal event when its stream ended uncancelled and in time. A read error
 /// fails the run whatever the exit, since the text read before it may be cut short; else
@@ -3357,7 +3358,7 @@ const EFFORT_NO_MODEL: &str =
 const EFFORT_MODEL_HAS_VARIANT: &str = "This model name already picks a variant, so effort is off.";
 
 const EFFORT_CATALOG_UNREADABLE: &str =
-    "GitDesktop could not read opencode's model list, so effort is off. Try again in a moment.";
+    "Universal Git Desktop could not read opencode's model list, so effort is off. Try again in a moment.";
 
 /// `{model}` stands for the model's id in this sentence and the next two.
 const EFFORT_NONE_DECLARED: &str = "{model} has no effort settings in opencode.";
@@ -3366,7 +3367,7 @@ const EFFORT_VARIANTS_UNNAMED: &str = "{model} names its effort settings differe
 
 const EFFORT_LEVEL_UNAVAILABLE: &str = "Not offered by {model} in opencode.";
 
-const EFFORT_CONTAINER_NEEDS_HOST: &str = "Effort isn't available for this container session. GitDesktop reads each model's effort settings from the opencode installed on this computer, and that needs opencode 2.2 or later here.";
+const EFFORT_CONTAINER_NEEDS_HOST: &str = "Effort isn't available for this container session. Universal Git Desktop reads each model's effort settings from the opencode installed on this computer, and that needs opencode 2.2 or later here.";
 
 /// The control every CLI but opencode 2 has: one set of levels for all models.
 fn effort_not_per_model() -> EffortSupport {
@@ -3873,7 +3874,7 @@ fn copilot_review_args(
     prompt: &str,
     repo_aware: bool,
     effort: &str,
-    // Per-review MCP config (GitDesktop's own self-server), passed via
+    // Per-review MCP config (Universal Git Desktop's own self-server), passed via
     // `--additional-mcp-config @<path>` — AUGMENTS the user's
     // `~/.copilot/mcp-config.json`, never mutates it. `None` = no self-MCP.
     mcp_config: Option<&str>,
@@ -6175,7 +6176,7 @@ pub async fn agent_review(
     user_prompt: String,
     repo_path: String,
     repo_aware: bool,
-    // Attach GitDesktop ITSELF as a read-only MCP server (`gitdesktop mcp --repo
+    // Attach Universal Git Desktop ITSELF as a read-only MCP server (`gitdesktop mcp --repo
     // <repo_path>`) so the review agent can pull the full PR diff / read files at
     // any ref / blame, instead of the budget-truncated diff in the prompt. Honored
     // for Claude / Copilot / opencode; Codex is exempt (see below).
@@ -6228,7 +6229,7 @@ pub async fn agent_review(
         }
     }
 
-    // Per-review MCP config exposing EXACTLY one server — GitDesktop itself,
+    // Per-review MCP config exposing EXACTLY one server — Universal Git Desktop itself,
     // read-only against `repo_path`. Written under `<app_data>/mcp` keyed by
     // `review_id`, same lifecycle as sessions; removed after the run on every path.
     // Codex is excluded: host `codex exec` cancels every MCP tool call (stdin EOF →
@@ -7376,7 +7377,7 @@ async fn opencode2_container_session(
         cwd: &worktree_path,
         model: &model,
         // The container's opencode never sees the host's variable: it is forwarded by
-        // name, carrying GitDesktop's document.
+        // name, carrying Universal Git Desktop's document.
         inherited_content: None,
         case: crate::opencode2::MatchCase::Sensitive,
         diff_only_proven: false,
@@ -9989,7 +9990,7 @@ opencode/x-preview-f-free
         match opencode_verdict_cli(failed.clone()) {
             Err(AppError::Command(message)) => assert_eq!(
                 message,
-                "GitDesktop could not check which opencode this is (\"opencode --version\" timed out after 20s). Try again, or pick another binary in Settings."
+                "Universal Git Desktop could not check which opencode this is (\"opencode --version\" timed out after 20s). Try again, or pick another binary in Settings."
             ),
             other => panic!("probe failure: {other:?}"),
         }
@@ -11062,7 +11063,7 @@ opencode/x-preview-f-free
         opencode2_stream_event(&mut stream, &dropped.to_string());
         let message = opencode2_timeout_message(base(), Some(&stream.parser));
         assert!(
-            message.starts_with("opencode did not load GitDesktop's read-only lock"),
+            message.starts_with("opencode did not load Universal Git Desktop's read-only lock"),
             "{message}"
         );
     }
@@ -11117,7 +11118,7 @@ opencode/x-preview-f-free
         );
         assert_eq!(
             OPENCODE2_OUTPUT_LOST,
-            "GitDesktop lost opencode's output before the run finished."
+            "Universal Git Desktop lost opencode's output before the run finished."
         );
         // The same stream read to its end succeeds.
         let event = opencode2_conclusion(opencode2_streamed(&lines).parser, false, Some(0), "");

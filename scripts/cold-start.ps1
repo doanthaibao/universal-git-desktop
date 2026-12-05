@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Launch GitDesktop in cold-start test mode, a brand-new-user simulation for
+  Launch Universal Git Desktop in cold-start test mode, a brand-new-user simulation for
   walking the onboarding flow.
 
 .DESCRIPTION
@@ -50,7 +50,7 @@ $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 
 # Tauri app-data dir on Windows = %APPDATA%\<identifier>.
-$dataDir = Join-Path $env:APPDATA "com.thebguy.gitdesktop"
+$dataDir = Join-Path $env:APPDATA "com.doanthaibao.universal-git-desktop"
 
 if ($Reset) {
   $files = Get-ChildItem -Path $dataDir -Filter "coldstart-*.json" -ErrorAction SilentlyContinue
@@ -75,7 +75,7 @@ else { Remove-Item Env:\VITE_COLD_START_AUTOMATIONS -ErrorAction SilentlyContinu
 # adopt it. WEBVIEW2_* stay untouched: operators set those to get a CDP port here.
 Remove-Item Env:\GD_INSTANCE_ID -ErrorAction SilentlyContinue
 
-Write-Host "Launching GitDesktop in COLD-START test mode" -ForegroundColor Cyan
+Write-Host "Launching Universal Git Desktop in COLD-START test mode" -ForegroundColor Cyan
 Write-Host "  NoGit = $NoGit   NoGh = $NoGh   Automations = $Automations" -ForegroundColor Cyan
 Write-Host "  Real settings / local PRs / API keys are untouched." -ForegroundColor DarkGray
 

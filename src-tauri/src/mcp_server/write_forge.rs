@@ -322,7 +322,7 @@ struct ReplyToReviewThreadArgs {
     number: u64,
     /// The review thread id (as carried by list_pull_request_comments' review_threads).
     thread_id: String,
-    /// The reply body (markdown). A "Posted by GitDesktop" attribution footer is
+    /// The reply body (markdown). A "Posted by Universal Git Desktop" attribution footer is
     /// appended automatically.
     body: String,
 }
@@ -412,7 +412,7 @@ struct CreateReviewThreadArgs {
     /// GitLab; Bitbucket has no range API and anchors at `line`).
     #[serde(default)]
     start_line: Option<u64>,
-    /// The comment body (markdown). A "Posted by GitDesktop" attribution footer is
+    /// The comment body (markdown). A "Posted by Universal Git Desktop" attribution footer is
     /// appended automatically.
     body: String,
 }
@@ -522,7 +522,7 @@ struct CreateDiscussionArgs {
 struct CommentDiscussionArgs {
     /// The discussion number.
     number: u64,
-    /// The comment body (markdown). A "Posted by GitDesktop" attribution footer is
+    /// The comment body (markdown). A "Posted by Universal Git Desktop" attribution footer is
     /// appended automatically.
     body: String,
 }
@@ -851,7 +851,7 @@ impl GitDesktopMcp {
         description = "Post a comment to a pull request (by number) in the bound repository's forge \
                        (GitHub, GitLab, or Bitbucket, per its remote), under the authenticated \
                        forge user — e.g. an agent posting its review. A short \"Posted by \
-                       GitDesktop\" attribution footer is appended automatically. Requires \
+                       Universal Git Desktop\" attribution footer is appended automatically. Requires \
                        --allow-remote-write.",
         annotations(read_only_hint = false, destructive_hint = false)
     )]
@@ -873,8 +873,8 @@ impl GitDesktopMcp {
                        `head` to origin first, then opens `head` → `base`. Labels/assignees are \
                        GitHub/GitLab-only; create-time reviewers are Bitbucket-only (elsewhere use \
                        request_reviewers after creation) — the forge layer rejects an unsupported \
-                       combination. Refuses a GitDesktop agent-session `head` (gd/session/*, in any \
-                       letter case) or a `head` marked Keep local in GitDesktop, and refuses when \
+                       combination. Refuses a Universal Git Desktop agent-session `head` (gd/session/*, in any \
+                       letter case) or a `head` marked Keep local in Universal Git Desktop, and refuses when \
                        pushing `head` would go to a remote configured as a mirror. Returns the \
                        created PR ref (number + URL) as JSON, plus `followup_warning` when the PR \
                        was created but its labels/assignees couldn't be applied, and \
@@ -1406,7 +1406,7 @@ impl GitDesktopMcp {
     #[tool(
         description = "Reply to a pull request's file:line review thread in the bound repository's \
                        forge (GitHub, GitLab, or Bitbucket, per its remote). The `thread_id` comes \
-                       from list_pull_request_comments' review_threads. A \"Posted by GitDesktop\" \
+                       from list_pull_request_comments' review_threads. A \"Posted by Universal Git Desktop\" \
                        attribution footer is appended automatically. Requires --allow-remote-write.",
         annotations(read_only_hint = false, destructive_hint = false)
     )]
@@ -1639,7 +1639,7 @@ impl GitDesktopMcp {
                        \"new\" (added/right side, default) or \"old\" (removed/left side); \
                        `start_line` opens a multi-line range (GitHub/GitLab; Bitbucket anchors at \
                        `line`). To reply to an EXISTING thread use reply_to_review_thread. A \
-                       \"Posted by GitDesktop\" attribution footer is appended automatically. \
+                       \"Posted by Universal Git Desktop\" attribution footer is appended automatically. \
                        Requires --allow-remote-write.",
         annotations(read_only_hint = false, destructive_hint = false)
     )]
@@ -1896,7 +1896,7 @@ impl GitDesktopMcp {
     #[tool(
         description = "Post a comment to a discussion (by number) in the bound repository (GitHub \
                        only — GitLab/Bitbucket have no discussions; the tool errors on those \
-                       remotes), under the authenticated forge user. A \"Posted by GitDesktop\" \
+                       remotes), under the authenticated forge user. A \"Posted by Universal Git Desktop\" \
                        attribution footer is appended automatically. Requires --allow-remote-write.",
         annotations(read_only_hint = false, destructive_hint = false)
     )]

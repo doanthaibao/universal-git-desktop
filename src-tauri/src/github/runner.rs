@@ -1032,9 +1032,9 @@ const CLOCK_SLACK_SECS: i64 = 60;
 // GitHub's advisory rate_limit read must settle even when the network stalls.
 const RATE_LIMIT_PROBE_TIMEOUT: Duration = Duration::from_secs(10);
 
-const HELD_CORE: &str = "GitHub's REST API rate limit has been reached, so GitDesktop didn't send this request. Try again once the limit lifts.";
-const HELD_GRAPHQL: &str = "GitHub's GraphQL API rate limit has been reached, so GitDesktop didn't send this request. Try again once the limit lifts.";
-const HELD_SEARCH: &str = "GitHub's search API rate limit has been reached, so GitDesktop didn't send this request. Try again once the limit lifts.";
+const HELD_CORE: &str = "GitHub's REST API rate limit has been reached, so Universal Git Desktop didn't send this request. Try again once the limit lifts.";
+const HELD_GRAPHQL: &str = "GitHub's GraphQL API rate limit has been reached, so Universal Git Desktop didn't send this request. Try again once the limit lifts.";
+const HELD_SEARCH: &str = "GitHub's search API rate limit has been reached, so Universal Git Desktop didn't send this request. Try again once the limit lifts.";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum Bucket {
@@ -1957,9 +1957,9 @@ mod tests {
     #[test]
     fn rate_held_copy_keeps_existing_failure_class() {
         for (bucket, expected) in [
-            (Bucket::Core, "GitHub's REST API rate limit has been reached, so GitDesktop didn't send this request. Try again once the limit lifts."),
-            (Bucket::Graphql, "GitHub's GraphQL API rate limit has been reached, so GitDesktop didn't send this request. Try again once the limit lifts."),
-            (Bucket::Search, "GitHub's search API rate limit has been reached, so GitDesktop didn't send this request. Try again once the limit lifts."),
+            (Bucket::Core, "GitHub's REST API rate limit has been reached, so Universal Git Desktop didn't send this request. Try again once the limit lifts."),
+            (Bucket::Graphql, "GitHub's GraphQL API rate limit has been reached, so Universal Git Desktop didn't send this request. Try again once the limit lifts."),
+            (Bucket::Search, "GitHub's search API rate limit has been reached, so Universal Git Desktop didn't send this request. Try again once the limit lifts."),
         ] {
             let out = held_output(bucket);
             assert_eq!(out.code, 1);

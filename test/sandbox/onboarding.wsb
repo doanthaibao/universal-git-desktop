@@ -9,12 +9,12 @@
   -->
   <MappedFolders>
     <MappedFolder>
-      <HostFolder>C:\ProjectRepos\Misc\GitDesktop\src-tauri\target\release\bundle</HostFolder>
+      <HostFolder>C:\ProjectRepos\Misc\Universal Git Desktop\src-tauri\target\release\bundle</HostFolder>
       <SandboxFolder>C:\Installer</SandboxFolder>
       <ReadOnly>true</ReadOnly>
     </MappedFolder>
     <MappedFolder>
-      <HostFolder>C:\ProjectRepos\Misc\GitDesktop\test\sandbox</HostFolder>
+      <HostFolder>C:\ProjectRepos\Misc\Universal Git Desktop\test\sandbox</HostFolder>
       <SandboxFolder>C:\Setup</SandboxFolder>
       <ReadOnly>true</ReadOnly>
     </MappedFolder>

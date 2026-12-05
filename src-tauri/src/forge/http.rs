@@ -73,7 +73,7 @@ static CLIENT: OnceLock<Client> = OnceLock::new();
 fn client() -> &'static Client {
     CLIENT.get_or_init(|| {
         Client::builder()
-            .user_agent(concat!("GitDesktop/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("Universal Git Desktop/", env!("CARGO_PKG_VERSION")))
             .connect_timeout(CONNECT_TIMEOUT)
             .timeout(REQUEST_TIMEOUT)
             .build()
@@ -374,7 +374,7 @@ fn resolve_url(path_or_url: &str) -> AppResult<String> {
             }
         }
         Err(AppError::Bitbucket(format!(
-            "Bitbucket returned a URL outside {BB_API_BASE}; GitDesktop sends your Bitbucket credentials only to that API."
+            "Bitbucket returned a URL outside {BB_API_BASE}; Universal Git Desktop sends your Bitbucket credentials only to that API."
         )))
     } else {
         let rel = path_or_url.trim_start_matches('/');

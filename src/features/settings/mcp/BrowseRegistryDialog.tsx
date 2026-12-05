@@ -621,7 +621,7 @@ export function BrowseRegistryDialog({
                               allowedHosts={allowedHosts}
                               onAllowHost={onAllowHost}
                               defaultNote={null}
-                              consequence="the agent CLI connects outside GitDesktop's AI allowlist, so allow it before adding."
+                              consequence="the agent CLI connects outside Universal Git Desktop's AI allowlist, so allow it before adding."
                             />
                           ) : null}
                         </div>

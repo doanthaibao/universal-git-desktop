@@ -66,8 +66,8 @@ export function StashReapplyDialog({
             Stash your changes and {target?.operationLabel}?
           </DialogTitle>
           <DialogDescription>
-            GitDesktop can set your uncommitted changes aside, run the{" "}
-            {target?.operationLabel}
+            Universal Git Desktop can set your uncommitted changes aside, run
+            the {target?.operationLabel}
             {detailPhrase}, then put them back where they were — including
             untracked files. If putting them back hits conflicts, your stash is
             kept as a backup.

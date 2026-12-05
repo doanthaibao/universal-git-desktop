@@ -54,12 +54,12 @@
 //!   (`core/src/permission.ts` around 175-180, the deny check at 199-206). A session's
 //!   rules can be set through the server API and child sessions inherit them, and the
 //!   read-back lists agent rules only, so a ruleset another client attached to a session
-//!   GitDesktop later resumes would land after the lock. `opencode run` has no flag for
+//!   Universal Git Desktop later resumes would land after the lock. `opencode run` has no flag for
 //!   it, and reviews and generation never resume a session, so this reaches resumed Plan
 //!   and Research sessions only, and only through another client with API access to the
 //!   user's opencode;
 //! - in a session (project config on), a project `opencode.json` that defines a server
-//!   with the same name as one GitDesktop passes replaces it, and that server's tools pass
+//!   with the same name as one Universal Git Desktop passes replaces it, and that server's tools pass
 //!   the lock's `<name>_* * allow`; reviews run with the project layer off and are
 //!   unaffected;
 //! - `--session <id>` for a session opencode no longer has creates a new, empty session
@@ -75,14 +75,14 @@
 //!   file and the run directory without consulting the read rules (as on 1.x), and follows
 //!   a linked one to wherever it points;
 //! - `--session` runs in the session's own stored directory, so a session moved by the user
-//!   or another client, or a repository relocated in GitDesktop, can run under another
+//!   or another client, or a repository relocated in Universal Git Desktop, can run under another
 //!   folder's project config than the one the read-back probed;
 //! - a rule whose action pattern is anything but the literal `read` (`*`, `r*`, `read*`)
 //!   keeps a home-spelled resource (`~`, `$HOME`) literal, while the same rule mirrored onto
 //!   `read` is expanded, so the mirrored deny covers the home path instead of the literal one;
 //! - passing servers replaces an inherited `OPENCODE_CONFIG`, so a config file named there
 //!   (its read rules included) is not loaded for that run, as on 1.x;
-//! - the version is read in GitDesktop's own directory, so a per-directory version manager
+//! - the version is read in Universal Git Desktop's own directory, so a per-directory version manager
 //!   can run another opencode in the worktree than the one classified.
 
 use std::collections::BTreeMap;
@@ -99,7 +99,7 @@ pub(crate) struct Version {
     patch: u32,
 }
 
-/// The oldest 2.x GitDesktop runs: the tested set starts there, and only from it does 2.x
+/// The oldest 2.x Universal Git Desktop runs: the tested set starts there, and only from it does 2.x
 /// accept `--standalone` in any position.
 const MIN_V2: Version = Version {
     major: 2,
@@ -223,17 +223,17 @@ impl VersionRefusal {
                     format!("\"{text}\"")
                 };
                 format!(
-                    "GitDesktop could not read this opencode's version (it printed {printed}). Update opencode or pick another binary in Settings{end}"
+                    "Universal Git Desktop could not read this opencode's version (it printed {printed}). Update opencode or pick another binary in Settings{end}"
                 )
             }
             Self::TooNew { text } => format!(
-                "This opencode reports version \"{text}\", which is newer than GitDesktop supports. GitDesktop works with opencode 1.x and 2.x (tested with 2.2.0 to 2.3.2). Update GitDesktop, or pick an opencode 2.x binary in Settings."
+                "This opencode reports version \"{text}\", which is newer than Universal Git Desktop supports. Universal Git Desktop works with opencode 1.x and 2.x (tested with 2.2.0 to 2.3.2). Update Universal Git Desktop, or pick an opencode 2.x binary in Settings."
             ),
             Self::TooOld { text } => format!(
-                "This opencode reports version \"{text}\", which is older than GitDesktop's opencode 2 support needs. Update opencode to 2.2.0 or later (run \"opencode upgrade\"){end}"
+                "This opencode reports version \"{text}\", which is older than Universal Git Desktop's opencode 2 support needs. Update opencode to 2.2.0 or later (run \"opencode upgrade\"){end}"
             ),
             Self::Preview { text } => format!(
-                "This opencode reports version \"{text}\", a preview build GitDesktop can't check. Install a released opencode (1.x, or 2.2.0 or later) or pick another binary in Settings{end}"
+                "This opencode reports version \"{text}\", a preview build Universal Git Desktop can't check. Install a released opencode (1.x, or 2.2.0 or later) or pick another binary in Settings{end}"
             ),
         }
     }
@@ -411,9 +411,9 @@ impl LockError {
     pub(crate) fn message(&self) -> String {
         match self {
             Self::TooLarge { units } => format!(
-                "GitDesktop could not start this read-only opencode run: the read rules in your opencode config are too large to pass along ({units} characters, limit {LOCK_DOCUMENT_CAP}). Shorten the permission rules in your opencode config, then try again."
+                "Universal Git Desktop could not start this read-only opencode run: the read rules in your opencode config are too large to pass along ({units} characters, limit {LOCK_DOCUMENT_CAP}). Shorten the permission rules in your opencode config, then try again."
             ),
-            Self::InheritedContent => "GitDesktop did not start this read-only opencode run because the OPENCODE_CONFIG_CONTENT environment variable is set. GitDesktop needs that variable for its read-only lock, and replacing yours could drop read rules you keep there. Move those settings into your opencode config file or unset the variable, then try again.".to_string(),
+            Self::InheritedContent => "Universal Git Desktop did not start this read-only opencode run because the OPENCODE_CONFIG_CONTENT environment variable is set. Universal Git Desktop needs that variable for its read-only lock, and replacing yours could drop read rules you keep there. Move those settings into your opencode config file or unset the variable, then try again.".to_string(),
         }
     }
 }
@@ -428,7 +428,9 @@ pub(crate) enum ReadbackError {
 impl ReadbackError {
     pub(crate) fn message(&self) -> String {
         let detail = match self {
-            Self::NotJson => " opencode's agent list was not the JSON GitDesktop expected.",
+            Self::NotJson => {
+                " opencode's agent list was not the JSON Universal Git Desktop expected."
+            }
             Self::AgentAbsent => " opencode did not load the lock.",
             Self::NotLast => " Another opencode setting takes effect after the lock.",
         };
@@ -441,7 +443,7 @@ impl ReadbackError {
 /// The one spelling of the read-back refusal's lead; every lock-refusal sentence starts
 /// with it.
 pub(crate) const READBACK_REFUSAL_LEAD: &str =
-    "GitDesktop could not confirm that opencode applied its read-only lock, so it did not start the run.";
+    "Universal Git Desktop could not confirm that opencode applied its read-only lock, so it did not start the run.";
 
 /// The variable that carries the lock document.
 pub(crate) const CONTENT_ENV: &str = "OPENCODE_CONFIG_CONTENT";
@@ -973,7 +975,7 @@ pub(crate) fn session_env(
 
 /// What `finish` reports when an error line names the lock's agent: opencode did not load
 /// the lock document, so the run never started.
-const LOCK_DROPPED: &str = "opencode did not load GitDesktop's read-only lock, so the run was stopped before it started. Check your opencode config with \"opencode debug config\", then try again.";
+const LOCK_DROPPED: &str = "opencode did not load Universal Git Desktop's read-only lock, so the run was stopped before it started. Check your opencode config with \"opencode debug config\", then try again.";
 
 /// How many blocks a projected `text` event may skip past a message's last known block.
 const PROJECTED_GAP_LIMIT: usize = 1024;
@@ -1421,7 +1423,7 @@ impl ModelCatalog {
     }
 }
 
-/// GitDesktop's effort levels, lowest first.
+/// Universal Git Desktop's effort levels, lowest first.
 pub(crate) const EFFORT_LEVELS: [&str; 4] = ["low", "medium", "high", "xhigh"];
 
 /// The variant to send for an effort level: the first of the level's names that the model
@@ -1708,23 +1710,23 @@ mod tests {
         );
         assert_eq!(
             unparseable.message(),
-            "GitDesktop could not read this opencode's version (it printed \"opencode build abc\"). Update opencode or pick another binary in Settings, then try again."
+            "Universal Git Desktop could not read this opencode's version (it printed \"opencode build abc\"). Update opencode or pick another binary in Settings, then try again."
         );
         assert_eq!(
             refusal(" \n ").message(),
-            "GitDesktop could not read this opencode's version (it printed nothing). Update opencode or pick another binary in Settings, then try again."
+            "Universal Git Desktop could not read this opencode's version (it printed nothing). Update opencode or pick another binary in Settings, then try again."
         );
         assert_eq!(
             refusal("opencode v3.0.0").message(),
-            "This opencode reports version \"opencode v3.0.0\", which is newer than GitDesktop supports. GitDesktop works with opencode 1.x and 2.x (tested with 2.2.0 to 2.3.2). Update GitDesktop, or pick an opencode 2.x binary in Settings."
+            "This opencode reports version \"opencode v3.0.0\", which is newer than Universal Git Desktop supports. Universal Git Desktop works with opencode 1.x and 2.x (tested with 2.2.0 to 2.3.2). Update Universal Git Desktop, or pick an opencode 2.x binary in Settings."
         );
         assert_eq!(
             refusal("opencode v2.1.9").message(),
-            "This opencode reports version \"opencode v2.1.9\", which is older than GitDesktop's opencode 2 support needs. Update opencode to 2.2.0 or later (run \"opencode upgrade\"), then try again."
+            "This opencode reports version \"opencode v2.1.9\", which is older than Universal Git Desktop's opencode 2 support needs. Update opencode to 2.2.0 or later (run \"opencode upgrade\"), then try again."
         );
         assert_eq!(
             refusal("opencode v0.0.0-beta-12").message(),
-            "This opencode reports version \"opencode v0.0.0-beta-12\", a preview build GitDesktop can't check. Install a released opencode (1.x, or 2.2.0 or later) or pick another binary in Settings, then try again."
+            "This opencode reports version \"opencode v0.0.0-beta-12\", a preview build Universal Git Desktop can't check. Install a released opencode (1.x, or 2.2.0 or later) or pick another binary in Settings, then try again."
         );
         let long = format!("opencode {}", "x".repeat(100));
         let VersionRefusal::Unparseable { text } = refusal(&long) else {
@@ -2518,7 +2520,7 @@ mod tests {
         assert!(message.contains(&format!("({units} characters, limit 30000)")));
         assert_eq!(
             message,
-            format!("GitDesktop could not start this read-only opencode run: the read rules in your opencode config are too large to pass along ({units} characters, limit 30000). Shorten the permission rules in your opencode config, then try again.")
+            format!("Universal Git Desktop could not start this read-only opencode run: the read rules in your opencode config are too large to pass along ({units} characters, limit 30000). Shorten the permission rules in your opencode config, then try again.")
         );
     }
 
@@ -2841,7 +2843,7 @@ mod tests {
         for (error, detail) in [
             (
                 ReadbackError::NotJson,
-                " opencode's agent list was not the JSON GitDesktop expected.",
+                " opencode's agent list was not the JSON Universal Git Desktop expected.",
             ),
             (
                 ReadbackError::AgentAbsent,
@@ -2859,7 +2861,7 @@ mod tests {
         }
         assert!(ReadbackError::NotJson
             .message()
-            .contains("was not the JSON GitDesktop expected"));
+            .contains("was not the JSON Universal Git Desktop expected"));
         let needle = ["could not confirm", "that opencode applied"].join(" ");
         assert_eq!(include_str!("opencode2.rs").matches(&needle).count(), 1);
         assert!(READBACK_REFUSAL_LEAD.contains(&needle));
@@ -2892,7 +2894,7 @@ mod tests {
         assert!(message.contains(CONTENT_ENV));
         assert_eq!(
             message,
-            "GitDesktop did not start this read-only opencode run because the OPENCODE_CONFIG_CONTENT environment variable is set. GitDesktop needs that variable for its read-only lock, and replacing yours could drop read rules you keep there. Move those settings into your opencode config file or unset the variable, then try again."
+            "Universal Git Desktop did not start this read-only opencode run because the OPENCODE_CONFIG_CONTENT environment variable is set. Universal Git Desktop needs that variable for its read-only lock, and replacing yours could drop read rules you keep there. Move those settings into your opencode config file or unset the variable, then try again."
         );
     }
 
@@ -3517,7 +3519,7 @@ mod tests {
         assert_eq!(error_message(locked.finish(Some(1), None)), LOCK_DROPPED);
         assert_eq!(
             LOCK_DROPPED,
-            "opencode did not load GitDesktop's read-only lock, so the run was stopped before it started. Check your opencode config with \"opencode debug config\", then try again."
+            "opencode did not load Universal Git Desktop's read-only lock, so the run was stopped before it started. Check your opencode config with \"opencode debug config\", then try again."
         );
         assert_eq!(error_message(outcome(&[line], Some(1))), raw);
         // Another agent's name is not the lock's.
