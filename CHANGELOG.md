@@ -12,6 +12,12 @@ under `changelog.d/` (see its README); those are assembled here at release time 
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-05
+
+### Changed
+
+- The app is now **Universal Git Desktop**: the window title, menu bar, installer and download names, and every in-app mention carry the new name, and the update feed, issue links and comment footer point at the project's new home. macOS treats it as a new application (new bundle identifier), so the first launch may ask again for permissions granted to the old one.
+
 ## [0.18.0] - 2026-12-05
 
 ### Added
@@ -6805,7 +6811,8 @@ built on Tauri 2; every GitHub feature runs through the GitHub CLI (`gh`).
 - Diff-renderer exceptions are caught by an error boundary instead of taking
   down the whole app.
 
-[Unreleased]: https://github.com/theBGuy/GitDesktop/compare/v0.18.0...HEAD
+[Unreleased]: https://github.com/theBGuy/GitDesktop/compare/v0.19.0...HEAD
+[0.19.0]: https://github.com/theBGuy/GitDesktop/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/theBGuy/GitDesktop/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/theBGuy/GitDesktop/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/theBGuy/GitDesktop/compare/v0.15.0...v0.16.0

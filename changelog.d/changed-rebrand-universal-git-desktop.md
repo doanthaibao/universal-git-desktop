@@ -1,1 +1,0 @@
-- The app is now **Universal Git Desktop**: the window title, menu bar, installer and download names, and every in-app mention carry the new name, and the update feed, issue links and comment footer point at the project's new home. macOS treats it as a new application (new bundle identifier), so the first launch may ask again for permissions granted to the old one.
