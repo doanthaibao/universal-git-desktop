@@ -1,0 +1,79 @@
+name: pages
+
+# Deploys the marketing site to GitHub Pages on every master push that touches
+# it. Mirrors site.yml's trigger paths: anything that can change the built
+# output redeploys it. The deploy target is the repo's GitHub Pages environment
+# at https://doanthaibao.github.io/universal-git-desktop/ — astro.config.mjs
+# carries the matching `site`/`base`, and the two must move together.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "site/**"
+      - "CHANGELOG.md"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".node-version"
+      - "biome.json"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+# One deploy at a time; a newer push supersedes a waiting older one.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6.1.1
+
+      - name: Install Node
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --filter site
+
+      - name: Build the marketing site
+        run: pnpm --filter site build
+
+      - name: Assert inline whitespace survived HTML compression
+        run: |
+          node scripts/check-built-whitespace.mjs \
+            site/dist/index.html site/dist/about/index.html
+
+      - uses: actions/configure-pages@v5
+
+      # GitHub Pages serves the artifact at the BASE path of the project site,
+      # so the dist tree is uploaded as-is: Astro already emitted every link
+      # under /universal-git-desktop/.
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,7 +1,7 @@
 ---
 layout: ../layouts/LegalLayout.astro
 title: "Privacy Policy — Universal Git Desktop"
-description: "The limited, anonymous data Universal Git Desktop collects, what the gitdesktop.app website measures, the third-party services your activity can reach, and your choices."
+description: "The limited, anonymous data Universal Git Desktop collects, what this website measures, the third-party services your activity can reach, and your choices."
 ---
 
 # Privacy Policy
@@ -10,7 +10,7 @@ _Last updated: 2026-07-25_
 
 Universal Git Desktop is a desktop Git client. This policy explains the limited, anonymous
 data it collects to improve the app, the third-party services your activity can
-reach, what the gitdesktop.app website measures, and your choices. It is not
+reach, what this website measures, and your choices. It is not
 legal advice.
 
 ## Who we are
@@ -74,7 +74,7 @@ their own privacy policies, not ours:
   Code / Codex CLI** agents, this stays on your machine. We never receive or
   store this content; it is governed by your chosen provider's terms.
 
-## The gitdesktop.app website
+## This website
 
 This site is static. It has no accounts, sets no cookies, and runs no
 advertising or cross-site tracking.
@@ -102,7 +102,7 @@ advertising or cross-site tracking.
   buttons stay current; that request (and your IP) goes to GitHub, and the
   installers themselves download from GitHub Releases.
 
-Fonts and every other asset are served from gitdesktop.app itself. The only
+Fonts and every other asset are served from this site itself. The only
 third-party script is Cloudflare's analytics beacon described above.
 
 ## Retention

@@ -45,10 +45,10 @@ function rehypeTableWrap() {
 // site/package.json declares Vite explicitly so @tailwindcss/vite's peer
 // resolves to the same major Astro itself builds with (8, since Astro 7).
 export default defineConfig({
-  site: "https://gitdesktop.app",
+  site: "https://doanthaibao.github.io",
   // import.meta.env.BASE_URL mirrors this, so `${BASE_URL}app-icon.svg`
   // resolves to `/app-icon.svg` at the domain root.
-  base: "/",
+  base: "/universal-git-desktop/",
 
   // Cloudflare 308-redirects every extension-less path to its slash form, so
   // matching that here is what makes an internal link land in one hop instead

@@ -139,4 +139,4 @@ iterating, full once at the end".
   `src-tauri/src/app_menu.rs::build_menu`. Whatever you change there, keep all seven Edit
   `PredefinedMenuItem`s (undo, redo, separator, cut, copy, paste, select-all) or derive
   from `Menu::default()`, or macOS text editing breaks in every input.
-- The site deploys to Cloudflare Pages at `gitdesktop.app` (`base: "/"`).
+- The site deploys to GitHub Pages at `https://doanthaibao.github.io/universal-git-desktop/` (`base: "/universal-git-desktop/"`).

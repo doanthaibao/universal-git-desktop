@@ -9,7 +9,7 @@ description: "The terms that govern your use of the Universal Git Desktop app an
 _Last updated: 2026-06-19_
 
 These terms govern your use of the Universal Git Desktop application and the
-[gitdesktop.app](https://gitdesktop.app) website ("Universal Git Desktop"). By downloading
+the Universal Git Desktop website ("Universal Git Desktop"). By downloading
 or using Universal Git Desktop, you agree to them. If you don't agree, don't use it. This is
 not legal advice.
 
