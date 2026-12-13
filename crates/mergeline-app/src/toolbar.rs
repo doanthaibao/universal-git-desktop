@@ -9,6 +9,7 @@ use crate::state::{AppState, RemoteOp, Tab};
 #[component]
 pub fn Toolbar() -> Element {
     let mut state = use_context::<AppState>();
+    let panel_open = *state.agent_open.read();
     let repo_name = state
         .repo
         .read()
@@ -129,6 +130,16 @@ pub fn Toolbar() -> Element {
                     onclick: move |_| async move { state.refresh().await },
                     Icon { glyph: Glyph::Refresh }
                 }
+            }
+            button {
+                class: if panel_open { "action quiet active" } else { "action quiet" },
+                "data-testid": "toggle-agent",
+                title: "Chat with the AI agent in this repository",
+                aria_label: "AI agent chat",
+                aria_pressed: "{panel_open}",
+                onclick: move |_| state.agent_open.set(!panel_open),
+                Icon { glyph: Glyph::Sparkle }
+                "Agent"
             }
         }
         NoticeBar {}

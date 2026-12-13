@@ -13,7 +13,6 @@ enum Place {
     Home,
     Repository,
     Reviews,
-    Agent,
     Help,
     Settings,
 }
@@ -24,8 +23,6 @@ fn current(state: &AppState, reviews: &ReviewState) -> Place {
         Place::Help
     } else if *state.settings_open.read() {
         Place::Settings
-    } else if *state.agent_open.read() {
-        Place::Agent
     } else if *reviews.open.read() {
         Place::Reviews
     } else if state.repo.read().is_none() || *state.home_open.read() {
@@ -40,14 +37,11 @@ fn go(mut state: AppState, reviews: ReviewState, place: Place) {
     state.clone_open.set(false);
     state.guide_open.set(place == Place::Help);
     state.settings_open.set(place == Place::Settings);
-    state.agent_open.set(place == Place::Agent);
     match place {
         Place::Reviews => reviews.show(),
-        Place::Home | Place::Repository | Place::Agent => {
+        Place::Home | Place::Repository => {
             reviews.hide();
-            if place != Place::Agent {
-                state.home_open.set(place == Place::Home);
-            }
+            state.home_open.set(place == Place::Home);
         }
         Place::Help | Place::Settings => {}
     }
@@ -89,13 +83,6 @@ pub fn Rail() -> Element {
                         "{fresh}"
                     }
                 }
-            }
-            RailItem {
-                place: Place::Agent,
-                here,
-                testid: "open-agent",
-                label: "AI agent chat",
-                glyph: Glyph::Sparkle,
             }
             div { class: "spacer" }
             RailItem { place: Place::Help, here, testid: "open-guide", label: "Help (⌘/)", glyph: Glyph::Help }

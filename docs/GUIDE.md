@@ -59,7 +59,7 @@ The app can ask an AI agent to write commit messages and to explain changes. It 
 - Choose the agent in Settings under "AI agents", which also shows what is installed.
 - With changes staged, "Write with AI" in the commit box writes the message for them; you read it and press Commit yourself.
 - "Explain" above a file's diff or next to a commit in History answers what the change does, in a sentence or two.
-- The sparkle icon in the left rail opens the chat: ask anything about the repository, and the answer streams in. When the agent wants to run a command or change a file, it asks right there in the conversation and you allow or refuse.
+- The "Agent" button in the toolbar opens the chat beside your changes, the way editors do it: ask anything about the repository while the diff stays in view, and the answer streams in. When the agent wants to run a command or change a file, it asks right there in the conversation and you allow or refuse.
 - The header shows which repository the agent works in; the combobox there moves the chat to another of your recent repositories, starting over since the agent's memory cannot move.
 - "New conversation" ends the chat and the agent; nothing carries over.
 

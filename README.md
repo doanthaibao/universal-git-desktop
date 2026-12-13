@@ -55,8 +55,8 @@ cargo run --release -p mergeline-app -- ~/code/project
 - Browse history and see what each commit changed.
 - Ask an AI agent without leaving the window: "Write with AI" drafts the
   commit message from the staged changes, and "Explain" says what a file's
-  changes or a commit do. The sparkle icon opens a chat with the agent in
-  the repository — multi-turn, streaming, and the agent asks permission in
+  changes or a commit do. The chat docks beside your changes like an
+  editor panel — multi-turn, streaming, and the agent asks permission in
   the conversation before running commands or changing files. The app
   speaks the Agent Client Protocol — Claude Code, Codex, Gemini CLI and
   opencode all work — and sign-in stays in each agent's own command-line

@@ -507,8 +507,18 @@ async fn steps(repo: PathBuf, report: &mut impl FnMut(&str)) -> Step {
 /// and permission mediation — all against the pretend agent over the real
 /// protocol.
 async fn chat_steps(report: &mut impl FnMut(&str)) -> Step {
-    click("[data-testid=open-agent]").await?;
-    wait_for("the chat screen", &exists("[data-testid=agent-screen]")).await?;
+    click("[data-testid=toggle-agent]").await?;
+    wait_for(
+        "the chat panel docked in the repository",
+        &exists("[data-testid=agent-screen]"),
+    )
+    .await?;
+    // The repository stays visible beside it — the point of docking.
+    wait_for(
+        "the repository still showing beside the panel",
+        "document.querySelector('.changes, .history') !== null && document.querySelector('[data-testid=agent-screen]') !== null",
+    )
+    .await?;
     wait_for("the seed prompts", &exists("[data-testid=agent-seed]")).await?;
     // The header says which repository the agent works in: the clone that
     // is open, among both repositories the picker offers.

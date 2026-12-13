@@ -274,8 +274,6 @@ fn App() -> Element {
             div { class: "stage",
                 if *state.guide_open.read() {
                     GuideScreen {}
-                } else if *state.agent_open.read() {
-                    agent_screen::AgentScreen {}
                 } else if *state.clone_open.read() {
                     CloneScreen {}
                 } else if *state.settings_open.read() {
@@ -284,9 +282,14 @@ fn App() -> Element {
                     ReviewScreen {}
                 } else if open {
                     Toolbar {}
-                    match tab {
-                        Tab::Changes => rsx! { ChangesTab {} },
-                        Tab::History => rsx! { HistoryTab {} },
+                    div { class: "repo-body",
+                        match tab {
+                            Tab::Changes => rsx! { ChangesTab {} },
+                            Tab::History => rsx! { HistoryTab {} },
+                        }
+                        if *state.agent_open.read() {
+                            agent_screen::AgentScreen {}
+                        }
                     }
                     if *state.branch_menu.read() {
                         BranchMenu {}

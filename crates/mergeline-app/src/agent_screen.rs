@@ -27,18 +27,20 @@ pub fn AgentScreen() -> Element {
     rsx! {
         div { class: "agent-screen", "data-testid": "agent-screen",
             header { class: "agent-head",
-                h1 { "Agent" }
-                span { class: "agent-with", "with {agent_name}" }
-                RepoPicker {}
-                div { class: "spacer" }
-                button {
-                    class: "mini",
-                    "data-testid": "new-conversation",
-                    disabled: items.is_empty(),
-                    title: "End this conversation and start over",
-                    onclick: move |_| agents.new_conversation(),
-                    "New conversation"
+                div { class: "agent-title",
+                    h1 { "Agent" }
+                    span { class: "agent-with", "with {agent_name}" }
+                    div { class: "spacer" }
+                    button {
+                        class: "mini",
+                        "data-testid": "new-conversation",
+                        disabled: items.is_empty(),
+                        title: "End this conversation and start over",
+                        onclick: move |_| agents.new_conversation(),
+                        "New conversation"
+                    }
                 }
+                RepoPicker {}
             }
             if items.is_empty() {
                 div { class: "agent-empty",

@@ -4,6 +4,13 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.11.0
+
+- The agent chat moves into the repository view, docked at the right edge
+  the way editors do it: the diff, the files and the history stay in view
+  while you talk. The "Agent" button in the toolbar opens and closes the
+  panel; Escape closes it too.
+
 ## 0.10.0
 
 - The chat says which repository the agent works in, in its header — and a
