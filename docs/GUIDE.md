@@ -144,7 +144,7 @@ Settings (⌘,) is a page with its sections listed on the left. Every setting ta
 
 ## Syncing settings
 
-Sync keeps this app's settings the same on every Mac you use. They live in a private repository on your own GitHub — only you can see it — and the app reads and writes one file there.
+Sync keeps this app's settings the same on every Mac you use. They live in a private repository on your own GitHub — only you can see it — called universal-git-desktop-settings. Inside is one file, settings.json, written as plain JSON; you can open the repository on GitHub and read it.
 
 1. Open Settings (⌘,) and look at Sync, then press "Turn sync on". The repository is created for you when it is not there yet.
 2. That is all. A change pushes itself a moment after you make it, and the app pulls when it starts; "Sync now" does the round trip at once.
