@@ -91,8 +91,9 @@ cargo run --release -p mergeline-app -- ~/code/project
   notifications, syntax and tab width, your editor and terminal, accounts,
   updates and more.
 - Light and dark themes, following the system or chosen in Settings.
-- Checks for a newer version when it starts, shows what changed and
-  downloads it. Can be turned off.
+- Checks for a newer version when it starts, shows what changed, and
+  updates itself: one click downloads, installs and offers a restart.
+  Can be turned off.
 - A user guide in the app (Help, or ⌘/) and in
   [docs/GUIDE.md](docs/GUIDE.md).
 

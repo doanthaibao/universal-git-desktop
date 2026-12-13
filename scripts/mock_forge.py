@@ -363,6 +363,16 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(length) if length else b""
         body = json.loads(raw) if raw else {}
+        if parsed.path == "/update.dmg" and os.environ.get("MOCK_UPDATE_DMG"):
+            # The self-update download: a real disk image, made by the harness.
+            with open(os.environ["MOCK_UPDATE_DMG"], "rb") as held:
+                data = held.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if parsed.path == "/gh/repos/doanthaibao/universal-git-desktop/releases/latest":
             # The update check signs in to nothing.
             result, status = {
@@ -370,7 +380,7 @@ class Handler(BaseHTTPRequestHandler):
                 "html_url": "https://example.test/releases/v99.0.0",
                 "assets": [{"name": "notes.txt", "browser_download_url": "https://example.test/notes.txt"},
                            {"name": "Universal-Git-Desktop-99.0.0-universal.dmg",
-                            "browser_download_url": "https://example.test/app.dmg"}],
+                            "browser_download_url": f"http://127.0.0.1:{self.server.server_port}/update.dmg"}],
             }, 200
         elif self.headers.get("Authorization") not in (
             "Bearer mock-token",

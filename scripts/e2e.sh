@@ -42,7 +42,20 @@ cd - > /dev/null
 # A stand-in for GitHub and GitLab, so the review steps post nothing real.
 port=$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
 mkdir -p "$work/clone-parent"
-MOCK_TRIGGER="$work/trigger" MOCK_CLONE_SOURCE="file://$work/origin.git" python3 scripts/mock_forge.py "$port" &
+
+# The self-update fixture: a real disk image holding a new dummy app, and an
+# old dummy already sitting where the update should land.
+fixapp="$work/fixture/Test App.app/Contents/MacOS"
+mkdir -p "$fixapp"
+echo "e2e-new-version" > "$fixapp/test-app"
+echo "<plist/>" > "$work/fixture/Test App.app/Contents/Info.plist"
+hdiutil create -quiet -volname fixture -srcfolder "$work/fixture" -ov -format UDZO "$work/update.dmg"
+oldapp="$work/update-home/Test App.app/Contents/MacOS"
+mkdir -p "$oldapp"
+echo "e2e-old-version" > "$oldapp/test-app"
+echo "<plist/>" > "$work/update-home/Test App.app/Contents/Info.plist"
+
+MOCK_TRIGGER="$work/trigger" MOCK_CLONE_SOURCE="file://$work/origin.git" MOCK_UPDATE_DMG="$work/update.dmg" python3 scripts/mock_forge.py "$port" &
 forge=$!
 trap 'kill "$forge" 2>/dev/null; rm -rf "$work"' EXIT
 for _ in $(seq 1 50); do
@@ -51,6 +64,7 @@ for _ in $(seq 1 50); do
 done
 
 MERGELINE_E2E=1 MERGELINE_CONFIG_DIR="$work/config" MERGELINE_NO_KEYRING=1 \
+  MERGELINE_UPDATE_TARGET="$work/update-home/Test App.app" \
   MERGELINE_GITHUB_API="http://127.0.0.1:$port/gh" GITHUB_TOKEN=mock-token \
   MERGELINE_UPDATE_API="http://127.0.0.1:$port/gh" \
   MERGELINE_OPEN_LOG="$work/opened.log" \

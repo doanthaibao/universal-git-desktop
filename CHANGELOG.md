@@ -4,6 +4,14 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.14.0
+
+- Updates install themselves. When a newer version is out, "Update to
+  version…" downloads the disk image, puts the new build in place of this
+  one and offers "Restart now" — the copy is complete before anything
+  moves, and the restart is always your own click. The manual download
+  stays as a small fallback.
+
 ## 0.13.1
 
 - Cursor is no longer among the agents; Grok takes its place.

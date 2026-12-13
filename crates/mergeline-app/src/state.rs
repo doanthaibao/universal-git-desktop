@@ -78,6 +78,20 @@ pub enum UpdateStatus {
     Failed(String),
 }
 
+/// Where an update in progress stands, for the Updates settings.
+#[derive(Debug, Clone, PartialEq)]
+pub enum UpdateStep {
+    /// The disk image is coming down: bytes so far, and the total when the
+    /// server says how big it is.
+    Downloading { got: u64, total: Option<u64> },
+    /// The download is whole; the new bundle is being copied into place.
+    Installing,
+    /// In place and waiting for a restart; holds the bundle to open.
+    Ready(std::path::PathBuf),
+    /// Some step broke, in plain words.
+    Failed(String),
+}
+
 /// What a hunk button does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HunkOp {
@@ -162,6 +176,8 @@ pub struct AppState {
     pub theme: Signal<platform::Theme>,
     pub check_updates: Signal<bool>,
     pub update: Signal<UpdateStatus>,
+    /// Progress of an update being installed; `None` when nothing is happening.
+    pub update_step: Signal<Option<UpdateStep>>,
     pub branches: Signal<Vec<Branch>>,
     pub commits: Signal<Vec<Commit>>,
     /// Every commit has been loaded; there is no further page.
@@ -202,6 +218,7 @@ impl AppState {
             theme: Signal::new(platform::load_settings().theme),
             check_updates: Signal::new(platform::load_settings().check_updates),
             update: Signal::new(UpdateStatus::NotChecked),
+            update_step: Signal::new(None),
             branches: Signal::new(Vec::new()),
             commits: Signal::new(Vec::new()),
             commits_complete: Signal::new(false),
@@ -330,6 +347,66 @@ impl AppState {
             Ok(_) => UpdateStatus::UpToDate,
             Err(why) => UpdateStatus::Failed(why),
         });
+    }
+
+    /// Downloads the release and puts it in place, then waits in `Ready`
+    /// for the user's own restart. Nothing here ever force-quits the app.
+    pub async fn install_update(mut self, release: mergeline_forge::updates::Release) {
+        if self.update_step.peek().is_some() {
+            return;
+        }
+        let Some(url) = release.download.clone() else {
+            return;
+        };
+        self.update_step.set(Some(UpdateStep::Downloading {
+            got: 0,
+            total: None,
+        }));
+        let (send, mut progress) = tokio::sync::mpsc::unbounded_channel::<(u64, Option<u64>)>();
+        let dmg = std::env::temp_dir().join(format!("mergeline-update-{}.dmg", std::process::id()));
+        let for_download = dmg.clone();
+        let step = self.update_step;
+        spawn(async move {
+            let mut step = step;
+            while let Some((got, total)) = progress.recv().await {
+                step.set(Some(UpdateStep::Downloading { got, total }));
+            }
+        });
+        let downloaded = blocking(move || {
+            mergeline_forge::updates::download_dmg(&url, &for_download, move |got, total| {
+                let _ = send.send((got, total));
+            })
+        })
+        .await;
+        if let Err(why) = downloaded {
+            self.update_step.set(Some(UpdateStep::Failed(why)));
+            return;
+        }
+        self.update_step.set(Some(UpdateStep::Installing));
+        let target = match crate::selfupdate::target_bundle() {
+            Ok(target) => target,
+            Err(why) => {
+                self.update_step.set(Some(UpdateStep::Failed(why)));
+                return;
+            }
+        };
+        let for_install = target.clone();
+        let installed = blocking(move || crate::selfupdate::install_dmg(&dmg, &for_install)).await;
+        let _ = std::fs::remove_file(
+            std::env::temp_dir().join(format!("mergeline-update-{}.dmg", std::process::id())),
+        );
+        match installed {
+            Ok(()) => self.update_step.set(Some(UpdateStep::Ready(target))),
+            Err(why) => self.update_step.set(Some(UpdateStep::Failed(why))),
+        }
+    }
+
+    /// Starts the updated copy and ends this one; the update has already
+    /// been fully installed, so nothing can be half-done here.
+    pub fn restart_for_update(self) {
+        if let Some(UpdateStep::Ready(app)) = self.update_step.peek().clone() {
+            crate::selfupdate::relaunch(&app);
+        }
     }
 
     /// Changes the theme now and remembers it for the next launch.

@@ -475,28 +475,7 @@ pub fn SettingsScreen() -> Element {
                         if !release.notes.is_empty() {
                             pre { class: "prose release-notes", "data-testid": "release-notes", "{release.notes}" }
                         }
-                        div { class: "settings-row",
-                            if let Some(download) = release.download.clone() {
-                                button {
-                                    class: "action primary",
-                                    "data-testid": "download-update",
-                                    onclick: move |_| platform::open_url(&download),
-                                    "Download version {release.version}"
-                                }
-                            }
-                            button {
-                                class: "action",
-                                "data-testid": "release-page",
-                                onclick: {
-                                    let page = release.page.clone();
-                                    move |_| platform::open_url(&page)
-                                },
-                                "Release page on GitHub"
-                            }
-                        }
-                        p { class: "hint",
-                            "The download is a disk image. Open it, drag the app to Applications to replace this one, and start it again."
-                        }
+                        UpdateAction { release: release.clone() }
                     }
                     div { class: "settings-row",
                         button {
@@ -588,6 +567,99 @@ pub fn SettingsScreen() -> Element {
                     },
                 }
             }
+            }
+        }
+    }
+}
+
+/// The one-click update: download, install, and the restart that is always
+/// the user's own click. The manual links stay underneath in case the
+/// automatic path cannot go through.
+#[component]
+fn UpdateAction(release: mergeline_forge::updates::Release) -> Element {
+    let state = use_context::<AppState>();
+    let step = state.update_step.read().clone();
+    rsx! {
+        match &step {
+            Some(crate::state::UpdateStep::Downloading { got, total }) => rsx! {
+                p { class: "account", "data-testid": "update-progress",
+                    match total {
+                        Some(total) if *total > 0 => format!(
+                            "Downloading… {:.0} of {:.0} MB",
+                            *got as f64 / 1_000_000.0,
+                            *total as f64 / 1_000_000.0
+                        ),
+                        _ => format!("Downloading… {:.0} MB", *got as f64 / 1_000_000.0),
+                    }
+                }
+            },
+            Some(crate::state::UpdateStep::Installing) => rsx! {
+                p { class: "account", "data-testid": "update-progress", "Installing…" }
+            },
+            Some(crate::state::UpdateStep::Ready(_)) => rsx! {
+                div { class: "settings-row",
+                    button {
+                        class: "action primary",
+                        "data-testid": "restart-update",
+                        onclick: move |_| state.restart_for_update(),
+                        "Restart now"
+                    }
+                }
+                p { class: "hint",
+                    "The update is in place. Restarting opens the new version; if you do nothing, it applies when you next quit and open the app."
+                }
+            },
+            Some(crate::state::UpdateStep::Failed(why)) => rsx! {
+                p { class: "account error", "data-testid": "update-progress", "The update did not go through. {why}" }
+                ManualLinks { release: release.clone() }
+            },
+            None => rsx! {
+                if release.download.is_some() {
+                    div { class: "settings-row",
+                        button {
+                            class: "action primary",
+                            "data-testid": "install-update",
+                            onclick: {
+                                let for_install = release.clone();
+                                move |_| {
+                                    let release = for_install.clone();
+                                    async move { state.install_update(release).await }
+                                }
+                            },
+                            "Update to version {release.version}"
+                        }
+                    }
+                    p { class: "hint",
+                        "Downloads the disk image, puts the new version in place of this one, and offers a restart. Nothing else is touched."
+                    }
+                }
+                ManualLinks { release: release.clone() }
+            },
+        }
+    }
+}
+
+/// The manual route, small, for when the automatic one cannot go.
+#[component]
+fn ManualLinks(release: mergeline_forge::updates::Release) -> Element {
+    rsx! {
+        div { class: "settings-row",
+            if let Some(download) = release.download.clone() {
+                button {
+                    class: "action quiet",
+                    "data-testid": "download-update",
+                    onclick: move |_| platform::open_url(&download),
+                    "Download it myself"
+                }
+            }
+            button {
+                class: "action quiet",
+                "data-testid": "release-page",
+                onclick: {
+                    let page = release.page.clone();
+                    move |_| platform::open_url(&page)
+                },
+                "Release page"
             }
         }
     }

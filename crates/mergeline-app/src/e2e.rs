@@ -1018,10 +1018,40 @@ async fn settings_steps(report: &mut impl FnMut(&str)) -> Step {
     )
     .await?;
     wait_for(
-        "a download button for the disk image",
-        &text_is("[data-testid=download-update]", "Download version 99.0.0"),
+        "the one-click update offered",
+        &text_is("[data-testid=install-update]", "Update to version 99.0.0"),
     )
     .await?;
+    wait_for(
+        "the manual route still underneath",
+        &text_is("[data-testid=download-update]", "Download it myself"),
+    )
+    .await?;
+
+    // The self-update, end to end: a real disk image comes down from the
+    // mock, the dummy inside it replaces the dummy in the target folder,
+    // and the restart button appears — untouched, since clicking it would
+    // end the very process running this test.
+    click("[data-testid=install-update]").await?;
+    wait_for(
+        "the restart offered once the install finished",
+        &text_is("[data-testid=restart-update]", "Restart now"),
+    )
+    .await?;
+    let target = std::env::var("MERGELINE_UPDATE_TARGET")
+        .map_err(|_| "MERGELINE_UPDATE_TARGET is not set".to_string())?;
+    let written = std::fs::read_to_string(Path::new(&target).join("Contents/MacOS/test-app"))
+        .map_err(|err| format!("the updated bundle cannot be read: {err}"))?;
+    if written.trim() != "e2e-new-version" {
+        return Err(format!(
+            "the target holds {written:?}, not the version from the image"
+        ));
+    }
+    let parent = Path::new(&target).parent().unwrap().to_path_buf();
+    if parent.join(".mergeline-new.app").exists() || parent.join(".mergeline-old.app").exists() {
+        return Err("staging or retired bundles were left behind".to_string());
+    }
+    report("the update downloads, installs over the old copy and offers the restart");
     click("[data-testid=check-update]").await?;
     wait_for(
         "a second check to agree",
@@ -1039,7 +1069,7 @@ async fn settings_steps(report: &mut impl FnMut(&str)) -> Step {
     })
     .await?;
     click("[data-testid=rail-repo]").await?;
-    report("Settings finds a newer release, shows its notes and offers the download");
+    report("Settings finds a newer release and shows its notes");
 
     click("[data-testid=open-settings]").await?;
     wait_for(

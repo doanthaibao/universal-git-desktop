@@ -1,5 +1,7 @@
 //! Looks for a newer release of the app on GitHub.
 
+use std::io::{Read, Write};
+use std::path::Path;
 use std::time::Duration;
 
 use serde::Deserialize;
@@ -98,6 +100,66 @@ pub fn latest_release() -> Result<Release, String> {
             .find(|asset| asset.name.ends_with(".dmg"))
             .map(|asset| asset.browser_download_url),
     })
+}
+
+/// Downloads `url` to `dest`, reporting progress as (bytes so far, total
+/// when the server says) after each chunk. The file is whole or the error
+/// says what broke; a partial download is removed.
+pub fn download_dmg(
+    url: &str,
+    dest: &Path,
+    progress: impl Fn(u64, Option<u64>) + Send,
+) -> Result<(), String> {
+    let outcome = download_inner(url, dest, progress);
+    if outcome.is_err() {
+        let _ = std::fs::remove_file(dest);
+    }
+    outcome
+}
+
+fn download_inner(
+    url: &str,
+    dest: &Path,
+    progress: impl Fn(u64, Option<u64>) + Send,
+) -> Result<(), String> {
+    let agent: ureq::Agent = ureq::Agent::config_builder()
+        .timeout_global(Some(Duration::from_secs(300)))
+        .user_agent("mergeline")
+        .build()
+        .into();
+    let mut response = agent
+        .get(url)
+        .call()
+        .map_err(|err| format!("The download could not start: {err}."))?;
+    if response.status().as_u16() != 200 {
+        return Err(format!(
+            "The download was answered with status {}.",
+            response.status().as_u16()
+        ));
+    }
+    let total = response
+        .headers()
+        .get("content-length")
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.parse::<u64>().ok());
+    let mut file = std::fs::File::create(dest)
+        .map_err(|err| format!("The download had nowhere to go: {err}."))?;
+    let mut reader = response.body_mut().as_reader();
+    let mut buffer = [0_u8; 65_536];
+    let mut got = 0_u64;
+    loop {
+        let read = reader
+            .read(&mut buffer)
+            .map_err(|err| format!("The download stopped midway: {err}."))?;
+        if read == 0 {
+            break;
+        }
+        file.write_all(&buffer[..read])
+            .map_err(|err| format!("The download could not be written: {err}."))?;
+        got += read as u64;
+        progress(got, total);
+    }
+    Ok(())
 }
 
 #[cfg(test)]

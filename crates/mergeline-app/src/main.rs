@@ -18,6 +18,7 @@ mod platform;
 mod rail;
 mod review;
 mod review_state;
+mod selfupdate;
 mod settings;
 mod state;
 mod toolbar;

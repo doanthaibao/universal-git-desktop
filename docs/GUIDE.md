@@ -145,9 +145,10 @@ Settings (⌘,) is a page with its sections listed on the left. Every setting ta
 When the app starts it asks GitHub whether a newer version has been released. If one has, an Update mark appears on the Settings button.
 
 1. Open Settings (⌘,) and look at Updates. It names the new version and shows what changed.
-2. Press "Download". Your browser downloads a disk image.
-3. Open the disk image and drag the app to Applications, replacing the old one.
-4. Quit the app and start it again.
+2. Press "Update to version…". The app downloads the disk image itself and puts the new version in place of this one.
+3. Press "Restart now", or do nothing: the update applies when you next quit and open the app.
+
+If the automatic way cannot go through, the manual links underneath still offer the download.
 
 "Check for updates" looks again at any time, and you can turn off the check at start. The check sends nothing about you or your repositories: it only reads the public list of releases.
 
