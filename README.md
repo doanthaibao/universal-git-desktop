@@ -53,6 +53,8 @@ cargo run --release -p mergeline-app -- ~/code/project
 - Commit, or amend the last commit.
 - Switch, create and delete branches.
 - Browse history and see what each commit changed.
+![The agent chat docked beside the changes](docs/screenshots/agent.png)
+
 - Ask an AI agent without leaving the window: "Write with AI" drafts the
   commit message from the staged changes, and "Explain" says what a file's
   changes or a commit do. The chat docks beside your changes like an
@@ -87,6 +89,8 @@ cargo run --release -p mergeline-app -- ~/code/project
 
 ![Settings in the light theme](docs/screenshots/settings.png)
 
+![The AI agents section](docs/screenshots/agents.png)
+
 - Settings (⌘,) is a full page with a search box: appearance and text size,
   notifications, syntax and tab width, your editor and terminal, accounts,
   updates and more.
@@ -94,6 +98,8 @@ cargo run --release -p mergeline-app -- ~/code/project
 - Checks for a newer version when it starts, shows what changed, and
   updates itself: one click downloads, installs and offers a restart.
   Can be turned off.
+![The Sync section](docs/screenshots/sync.png)
+
 - Settings sync across your Macs through a private repository on your own
   GitHub: turn it on once per machine and changes follow you. Tokens never
   sync — sign-in stays in each machine's credential store.

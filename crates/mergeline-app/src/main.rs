@@ -227,6 +227,13 @@ fn App() -> Element {
             let mut state = state;
             state.agent_open.set(true);
         }
+        // And this one both opens the panel and asks, so a screenshot can
+        // hold a real conversation.
+        if let Ok(question) = std::env::var("MERGELINE_AGENT_ASK") {
+            let mut state = state;
+            state.agent_open.set(true);
+            agents.ask(state, question);
+        }
         if *state.check_updates.peek() {
             spawn(state.check_for_update());
         }

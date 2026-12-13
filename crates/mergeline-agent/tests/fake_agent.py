@@ -10,6 +10,7 @@ can drive the whole mediation loop. Each later prompt numbers its answer,
 so multi-turn order is observable.
 """
 import json
+import os
 import sys
 
 
@@ -134,11 +135,18 @@ def main():
                 })
                 chunk(session_id, "permission was " + str(outcome))
             else:
-                for piece in ["Fake answer", " part two", " part three"]:
-                    chunk(session_id, piece)
-                if echo:
-                    chunk(session_id, " " + echo)
-                chunk(session_id, " turn%d" % turn)
+                staged = os.environ.get("FAKE_ANSWER")
+                if staged:
+                    piece = staged
+                    while piece:
+                        chunk(session_id, piece[:200])
+                        piece = piece[200:]
+                else:
+                    for piece in ["Fake answer", " part two", " part three"]:
+                        chunk(session_id, piece)
+                    if echo:
+                        chunk(session_id, " " + echo)
+                    chunk(session_id, " turn%d" % turn)
             send({
                 "jsonrpc": "2.0",
                 "id": request_id,
