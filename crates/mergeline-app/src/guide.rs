@@ -100,6 +100,8 @@ pub const GUIDE: &[Section] = &[
                 "Choose the agent in Settings under \"AI agents\", which also shows what is installed.",
                 "With changes staged, \"Write with AI\" in the commit box writes the message for them; you read it and press Commit yourself.",
                 "\"Explain\" above a file's diff or next to a commit in History answers what the change does, in a sentence or two.",
+                "The sparkle icon in the left rail opens the chat: ask anything about the repository, and the answer streams in. When the agent wants to run a command or change a file, it asks right there in the conversation and you allow or refuse.",
+                "\"New conversation\" ends the chat and the agent; nothing carries over.",
             ]),
             Part::Text(
                 "What you send — the diff — goes to the model the agent is signed into. Nothing is committed, pushed or posted on its own: the app asks, you decide.",

@@ -4,6 +4,17 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.9.0
+
+- The agent becomes a conversation: the sparkle icon in the left rail opens
+  a chat with the AI agent in the open repository. Answers stream in as
+  they are written, commands and file changes the agent wants to make are
+  asked about right in the conversation — you allow or refuse, once or
+  always — and the tools it uses show as quiet activity lines. "New
+  conversation" ends the chat and the agent process.
+- The conversation is real multi-turn: everything you ask after the first
+  answer remembers what came before, because one session stays open.
+
 ## 0.8.0
 
 - AI agents answer from inside the app. With changes staged, "Write with AI"

@@ -180,9 +180,12 @@ it on a version tag.
   Phase one is deliberately small: "Write with AI" drafts the commit
   message from the staged diff, and "Explain" answers for a file's changes
   or a commit. Claude Code and Codex run through their adapters via `npx`
-  when the bare binary is absent, so there is nothing to install. Later
-  phases (a chat panel with permission mediation, review assistance) are
-  intentionally not built yet.
+  when the bare binary is absent, so there is nothing to install. The
+  chat panel followed in 0.9.0: one session per conversation over a
+  persistent connection, tool calls as activity lines, and permission
+  requests mediated in the conversation itself — allowed or refused, the
+  answer reaching the agent. Review assistance is intentionally not built
+  yet.
 
 ### Still to come: the roadmap
 

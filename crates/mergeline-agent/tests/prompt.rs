@@ -31,11 +31,11 @@ fn streams_the_whole_answer() {
         )
         .await
         .expect("the agent answers");
-        assert_eq!(answer, "Fake answer part two part three hello-test");
+        assert_eq!(answer, "Fake answer part two part three hello-test turn1");
         assert_eq!(
             chunks.lock().unwrap().len(),
-            3,
-            "three chunks streamed as they arrived"
+            5,
+            "the answer, the echo and the turn number stream as separate chunks"
         );
     });
 }

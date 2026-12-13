@@ -20,9 +20,11 @@ use agent_client_protocol::{AcpAgent, AcpAgentConfig, Agent, Client, ErrorCode};
 
 mod detect;
 mod prompt_text;
+mod session;
 
 pub use detect::{AgentKind, AgentSetup, detect_agents};
 pub use prompt_text::{COMMIT_MESSAGE_INSTRUCTION, EXPLAIN_INSTRUCTION, build_prompt};
+pub use session::{AgentEvent, ChatSession};
 
 /// Why the agent could not answer.
 #[derive(Debug)]
@@ -63,7 +65,7 @@ pub struct AgentCommand {
 }
 
 impl AgentCommand {
-    fn acp_agent(&self) -> AcpAgent {
+    pub(crate) fn acp_agent(&self) -> AcpAgent {
         AcpAgent::new(AcpAgentConfig::new(&self.program).args(self.args.iter().cloned()))
     }
 }

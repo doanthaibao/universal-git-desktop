@@ -1,5 +1,6 @@
 //! Mergeline's desktop application.
 
+mod agent_screen;
 mod agent_state;
 mod bench;
 mod branches;
@@ -127,12 +128,14 @@ async fn handle_window_event(mut state: AppState, reviews: ReviewState, event: &
         "," => {
             state.guide_open.set(false);
             state.clone_open.set(false);
+            state.agent_open.set(false);
             state.settings_open.set(true);
         }
         "shortcuts" => state.open_settings(Section::Keyboard),
         "guide" | "/" => {
             state.settings_open.set(false);
             state.clone_open.set(false);
+            state.agent_open.set(false);
             state.guide_open.set(true);
         }
         "update" => {
@@ -142,10 +145,12 @@ async fn handle_window_event(mut state: AppState, reviews: ReviewState, event: &
         "project" => platform::open_url(menu::PROJECT_URL),
         "issue" => platform::open_url(&format!("{}/issues/new", menu::PROJECT_URL)),
         "escape" if *state.guide_open.peek() => state.guide_open.set(false),
+        "escape" if *state.agent_open.peek() => state.agent_open.set(false),
         "escape" if *state.clone_open.peek() => state.clone_open.set(false),
         "escape" if *state.settings_open.peek() => state.settings_open.set(false),
         "3" => {
             state.clone_open.set(false);
+            state.agent_open.set(false);
             reviews.show();
         }
         "r" if reviewing => reviews.refresh().await,
@@ -216,6 +221,10 @@ fn App() -> Element {
             let mut state = state;
             state.clone_open.set(true);
         }
+        if std::env::var_os("MERGELINE_OPEN_AGENT").is_some() {
+            let mut state = state;
+            state.agent_open.set(true);
+        }
         if *state.check_updates.peek() {
             spawn(state.check_for_update());
         }
@@ -265,6 +274,8 @@ fn App() -> Element {
             div { class: "stage",
                 if *state.guide_open.read() {
                     GuideScreen {}
+                } else if *state.agent_open.read() {
+                    agent_screen::AgentScreen {}
                 } else if *state.clone_open.read() {
                     CloneScreen {}
                 } else if *state.settings_open.read() {

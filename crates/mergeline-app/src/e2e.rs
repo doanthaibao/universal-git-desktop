@@ -499,7 +499,112 @@ async fn steps(repo: PathBuf, report: &mut impl FnMut(&str)) -> Step {
     settings_steps(report).await?;
     review_steps(report).await?;
     clone_steps(report).await?;
-    agent_steps(report).await
+    agent_steps(report).await?;
+    chat_steps(report).await
+}
+
+/// The agent chat: multi-turn conversation, streaming, tool-call activity,
+/// and permission mediation — all against the pretend agent over the real
+/// protocol.
+async fn chat_steps(report: &mut impl FnMut(&str)) -> Step {
+    click("[data-testid=open-agent]").await?;
+    wait_for("the chat screen", &exists("[data-testid=agent-screen]")).await?;
+    wait_for("the seed prompts", &exists("[data-testid=agent-seed]")).await?;
+
+    // A seed is a real prompt, sent as-is; the answer streams in.
+    click("[data-testid=agent-seed]").await?;
+    wait_for(
+        "the question in the list",
+        &exists("[data-testid=chat-user]"),
+    )
+    .await?;
+    wait_for(
+        "the streamed answer",
+        &text_has(
+            "[data-testid=chat-agent]",
+            "Fake answer part two part three turn1",
+        ),
+    )
+    .await?;
+    report("the chat answers a seeded prompt, streaming");
+
+    // Typing and sending continues the conversation; turns keep their order.
+    fill("[data-testid=agent-input]", "tell me more").await?;
+    click("[data-testid=agent-send]").await?;
+    wait_for(
+        "the second answer after the first",
+        "document.querySelectorAll('[data-testid=chat-agent]').length === 2",
+    )
+    .await?;
+    wait_for(
+        "the second turn numbered",
+        "[...document.querySelectorAll('[data-testid=chat-agent]')].some((el) => el.textContent.includes('turn2'))",
+    )
+    .await?;
+    report("the conversation continues over one session");
+
+    // The agent asks permission; the user answers where the question is.
+    fill("[data-testid=agent-input]", "PERMISSION_TEST now").await?;
+    click("[data-testid=agent-send]").await?;
+    wait_for("the tool call line", &exists("[data-testid=chat-tool]")).await?;
+    wait_for(
+        "the tool call saying what it is",
+        &text_has("[data-testid=chat-tool]", "make-believe"),
+    )
+    .await?;
+    wait_for(
+        "the permission card",
+        &exists("[data-testid=chat-permission]"),
+    )
+    .await?;
+    click("[data-testid=permission-option]").await?;
+    wait_for(
+        "the card marked answered",
+        &exists("[data-testid=permission-answered]"),
+    )
+    .await?;
+    wait_for(
+        "the agent completing after the answer",
+        "[...document.querySelectorAll('[data-testid=chat-agent]')].some((el) => el.textContent.includes('permission was'))",
+    )
+    .await?;
+    report("permission is asked in the conversation and the answer reaches the agent");
+
+    // Refusing is an answer too.
+    fill("[data-testid=agent-input]", "PERMISSION_TEST again").await?;
+    click("[data-testid=agent-send]").await?;
+    wait_for(
+        "a second permission card",
+        "document.querySelectorAll('[data-testid=chat-permission]').length === 2",
+    )
+    .await?;
+    click("[data-testid=permission-refuse]").await?;
+    wait_for(
+        "the refusal reaching the agent",
+        "[...document.querySelectorAll('[data-testid=chat-agent]')].some((el) => el.textContent.includes('cancelled'))",
+    )
+    .await?;
+    report("refusing reaches the agent as well");
+
+    // Starting over clears the conversation and ends the agent.
+    click("[data-testid=new-conversation]").await?;
+    wait_for(
+        "the empty conversation again",
+        &exists("[data-testid=agent-seed]"),
+    )
+    .await?;
+    report("a new conversation starts clean");
+
+    // Escape leaves the chat.
+    js("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return true;")
+        .await?;
+    wait_for(
+        "the chat closed",
+        "!document.querySelector('[data-testid=agent-screen]')",
+    )
+    .await?;
+    report("Escape leaves the chat");
+    Ok(())
 }
 
 /// The AI agent steps run against a pretend agent speaking the real
@@ -533,14 +638,14 @@ and a new line
     click("[data-testid=write-with-ai]").await?;
     wait_for(
         "the streamed message in the box",
-        "document.querySelector('[data-testid=commit-message]').value === 'Fake answer part two part three'",
+        "document.querySelector('[data-testid=commit-message]').value === 'Fake answer part two part three turn1'",
     )
     .await?;
     report("Write with AI streams the agent's commit message into the box");
 
     click("[data-testid=commit]").await?;
     wait_until("the commit really made with the agent's message", || {
-        git(&clone, &["log", "-1", "--format=%s"]) == "Fake answer part two part three"
+        git(&clone, &["log", "-1", "--format=%s"]) == "Fake answer part two part three turn1"
     })
     .await?;
     report("the commit is made with the message the agent wrote");

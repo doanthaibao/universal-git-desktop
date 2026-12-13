@@ -153,6 +153,8 @@ pub struct AppState {
     /// Home is showing although a repository is open.
     pub home_open: Signal<bool>,
     pub clone_open: Signal<bool>,
+    /// The agent chat is showing.
+    pub agent_open: Signal<bool>,
     /// The account menu, opened from the avatar, is showing.
     pub account_menu: Signal<bool>,
     /// The guide section that is showing, by position.
@@ -194,6 +196,7 @@ impl AppState {
             guide_open: Signal::new(false),
             home_open: Signal::new(false),
             clone_open: Signal::new(false),
+            agent_open: Signal::new(false),
             account_menu: Signal::new(false),
             guide_section: Signal::new(0),
             theme: Signal::new(platform::load_settings().theme),

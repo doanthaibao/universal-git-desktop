@@ -8,8 +8,8 @@ use std::path::PathBuf;
 use dioxus::prelude::*;
 
 use mergeline_agent::{
-    AgentCommand, AgentSetup, COMMIT_MESSAGE_INSTRUCTION, EXPLAIN_INSTRUCTION, build_prompt,
-    detect_agents, prompt_once,
+    AgentCommand, AgentEvent, AgentSetup, COMMIT_MESSAGE_INSTRUCTION, ChatSession,
+    EXPLAIN_INSTRUCTION, build_prompt, detect_agents, prompt_once,
 };
 
 use crate::state::{AppState, blocking};
@@ -34,6 +34,36 @@ pub struct AgentState {
     pub busy: Signal<Option<&'static str>>,
     /// The explanation showing in its dialog: title and text so far.
     pub explanation: Signal<Option<(String, String)>>,
+    /// The conversation in the chat panel, in the order it happened.
+    pub items: Signal<Vec<ChatItem>>,
+    /// The live session behind the chat; created on the first prompt.
+    pub session: Signal<Option<ChatSession>>,
+    /// A prompt's answer is still streaming in.
+    pub streaming: Signal<bool>,
+}
+
+/// One entry in the chat panel.
+#[derive(Clone, PartialEq)]
+pub enum ChatItem {
+    /// What the user asked.
+    User(String),
+    /// The agent's answer, growing as it streams.
+    Agent(String),
+    /// A tool the agent used, in its latest state.
+    Tool {
+        id: String,
+        title: String,
+        status: String,
+    },
+    /// The agent is waiting for permission — or was answered.
+    Permission {
+        id: u64,
+        title: String,
+        options: Vec<String>,
+        answered: Option<String>,
+    },
+    /// The agent or the connection failed.
+    Error(String),
 }
 
 impl AgentState {
@@ -42,7 +72,133 @@ impl AgentState {
             setups: Signal::new(Vec::new()),
             busy: Signal::new(None),
             explanation: Signal::new(None),
+            items: Signal::new(Vec::new()),
+            session: Signal::new(None),
+            streaming: Signal::new(false),
         }
+    }
+
+    /// The session, creating it on first use: the agent starts with the
+    /// open repository as its working directory, or the home folder when
+    /// no repository is open.
+    fn ensure_session(mut self, state: AppState) -> Option<ChatSession> {
+        if let Some(session) = self.session.peek().as_ref() {
+            return Some(session.clone());
+        }
+        let command = self.command(state, state.prefs.peek().agent)?;
+        let cwd = state
+            .repo
+            .peek()
+            .as_ref()
+            .map(|repo| repo.root().to_path_buf())
+            .or_else(dirs::home_dir)?;
+        let (session, events) = ChatSession::start(&command, &cwd);
+        self.session.set(Some(session.clone()));
+        self.listen(events);
+        Some(session)
+    }
+
+    /// Feeds everything the agent says into the conversation.
+    fn listen(mut self, mut events: tokio::sync::mpsc::UnboundedReceiver<AgentEvent>) {
+        spawn(async move {
+            while let Some(event) = events.recv().await {
+                match event {
+                    AgentEvent::Chunk(chunk) => {
+                        let mut items = self.items.write();
+                        match items.last_mut() {
+                            Some(ChatItem::Agent(text)) => text.push_str(&chunk),
+                            _ => items.push(ChatItem::Agent(chunk)),
+                        }
+                    }
+                    AgentEvent::Tool { id, title, status } => {
+                        let mut items = self.items.write();
+                        let found = items.iter_mut().rev().find_map(|item| match item {
+                            ChatItem::Tool { id: mine, .. } if *mine == id => Some(item),
+                            _ => None,
+                        });
+                        if let Some(ChatItem::Tool {
+                            title: mine,
+                            status: mine_status,
+                            ..
+                        }) = found
+                        {
+                            if !title.is_empty() {
+                                *mine = title;
+                            }
+                            if !status.is_empty() {
+                                *mine_status = status;
+                            }
+                        } else {
+                            items.push(ChatItem::Tool { id, title, status });
+                        }
+                    }
+                    AgentEvent::Permission { id, title, options } => {
+                        self.items.write().push(ChatItem::Permission {
+                            id,
+                            title,
+                            options,
+                            answered: None,
+                        });
+                    }
+                    AgentEvent::TurnEnded => {
+                        self.streaming.set(false);
+                        if matches!(self.items.peek().last(), Some(ChatItem::Agent(text)) if text.is_empty())
+                        {
+                            self.items.write().pop();
+                        }
+                    }
+                    AgentEvent::Failed(err) => {
+                        self.streaming.set(false);
+                        if matches!(self.items.peek().last(), Some(ChatItem::Agent(text)) if text.is_empty())
+                        {
+                            self.items.write().pop();
+                        }
+                        self.items.write().push(ChatItem::Error(err));
+                    }
+                }
+            }
+        });
+    }
+
+    /// Sends a prompt to the conversation. Answers stream into the items.
+    pub fn ask(mut self, mut state: AppState, text: String) {
+        let text = text.trim().to_string();
+        if text.is_empty() {
+            return;
+        }
+        let Some(session) = self.ensure_session(state) else {
+            state.fail("No AI agent is set up. See Settings, under AI agents.");
+            return;
+        };
+        self.items.write().push(ChatItem::User(text.clone()));
+        self.streaming.set(true);
+        session.prompt(text);
+    }
+
+    /// Answers a permission request showing in the conversation.
+    pub fn answer_permission(mut self, id: u64, choice: Option<(usize, String)>) {
+        if let Some(session) = self.session.peek().as_ref() {
+            session.answer_permission(id, choice.as_ref().map(|(index, _)| *index));
+        }
+        for item in self.items.write().iter_mut() {
+            if let ChatItem::Permission {
+                id: mine, answered, ..
+            } = item
+                && *mine == id
+            {
+                *answered = Some(match &choice {
+                    Some((_, name)) => name.clone(),
+                    None => "Refused".to_string(),
+                });
+            }
+        }
+    }
+
+    /// Starts over: the agent process ends and the conversation clears.
+    pub fn new_conversation(mut self) {
+        self.session.set(None);
+        self.items.set(Vec::new());
+        self.streaming.set(false);
     }
 
     /// Finds the agents on the machine again.
