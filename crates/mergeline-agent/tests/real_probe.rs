@@ -35,31 +35,6 @@ fn real_claude_answers() {
 
 #[test]
 #[ignore]
-fn real_cursor_answers() {
-    let runtime = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-        .unwrap();
-    runtime.block_on(async {
-        let command = AgentCommand {
-            program: PathBuf::from("cursor-agent"),
-            args: vec!["acp".to_string()],
-        };
-        let answer = prompt_once(
-            &command,
-            &std::env::temp_dir(),
-            "Reply with exactly: hello.",
-            |chunk| eprintln!("chunk: {chunk}"),
-        )
-        .await
-        .expect("the real cursor agent answers");
-        eprintln!("answer: {answer}");
-        assert!(!answer.trim().is_empty());
-    });
-}
-
-#[test]
-#[ignore]
 fn real_grok_answers() {
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()

@@ -12,7 +12,6 @@ pub enum AgentKind {
     Codex,
     Gemini,
     OpenCode,
-    Cursor,
     Grok,
 }
 
@@ -23,7 +22,6 @@ impl AgentKind {
             AgentKind::Codex => "Codex",
             AgentKind::Gemini => "Gemini CLI",
             AgentKind::OpenCode => "opencode",
-            AgentKind::Cursor => "Cursor",
             AgentKind::Grok => "Grok",
         }
     }
@@ -36,7 +34,6 @@ impl AgentKind {
             AgentKind::Codex => "codex",
             AgentKind::Gemini => "gemini",
             AgentKind::OpenCode => "opencode",
-            AgentKind::Cursor => "cursor-agent",
             AgentKind::Grok => "grok",
         }
     }
@@ -49,7 +46,6 @@ impl AgentKind {
             AgentKind::Codex => ("codex-acp", &[]),
             AgentKind::Gemini => ("gemini", &["--acp"]),
             AgentKind::OpenCode => ("opencode", &["acp"]),
-            AgentKind::Cursor => ("cursor-agent", &["acp"]),
             AgentKind::Grok => ("grok", &["agent", "stdio"]),
         }
     }
@@ -98,7 +94,7 @@ fn command_for(kind: AgentKind) -> Option<AgentCommand> {
         AgentKind::Claude => Some("@agentclientprotocol/claude-agent-acp"),
         AgentKind::Codex => Some("@agentclientprotocol/codex-acp"),
         AgentKind::Grok => Some("@xai-official/grok"),
-        AgentKind::Gemini | AgentKind::OpenCode | AgentKind::Cursor => None,
+        AgentKind::Gemini | AgentKind::OpenCode => None,
     };
     if let Some(package) = package
         && let Some(npx) = on_path("npx")
@@ -119,7 +115,6 @@ pub fn all_kinds() -> Vec<AgentKind> {
         AgentKind::Codex,
         AgentKind::Gemini,
         AgentKind::OpenCode,
-        AgentKind::Cursor,
         AgentKind::Grok,
     ]
 }

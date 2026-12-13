@@ -641,7 +641,7 @@ fn AgentsSection() -> Element {
             }
         }
         p { class: "hint",
-            "To use Claude Code, install claude-agent-acp. Codex uses codex-acp. Gemini CLI, opencode, Cursor and Grok speak the agent protocol themselves."
+            "To use Claude Code, install claude-agent-acp. Codex uses codex-acp. Gemini CLI, opencode and Grok speak the agent protocol themselves."
         }
     }
 }
@@ -692,7 +692,7 @@ const INDEX: &[(Section, &str, &str)] = &[
     (
         Section::Agents,
         "Which AI agent to ask",
-        "claude codex gemini opencode cursor grok commit message explain artificial intelligence",
+        "claude codex gemini opencode grok commit message explain artificial intelligence",
     ),
     (
         Section::General,

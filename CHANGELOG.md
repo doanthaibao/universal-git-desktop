@@ -4,6 +4,10 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.13.1
+
+- Cursor is no longer among the agents; Grok takes its place.
+
 ## 0.13.0
 
 - Cursor and Grok join the agents the app can drive — both speak the Agent
