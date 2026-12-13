@@ -163,10 +163,13 @@ it on a version tag.
   Editor, which a native notification library would fix.
 - An update check against the GitHub releases, with the release notes and
   the download, and a release workflow that reads the changelog.
+- Settings sync (0.15.0): a private repository on the user's own GitHub
+  holds one JSON file — the settings, recents and hosts files verbatim,
+  wrapped with a timestamp and machine name. The Contents API reads and
+  writes it; there is no clone. Tokens never sync. Last write wins.
 - The interface redrawn neutral: one grey family, one blue accent, the
   system typeface, an icon rail on the left edge, and a new icon drawn by
-  `scripts/icon.py`. The rail's account button carries the future
-  settings-sync row, as interface only.
+  `scripts/icon.py`.
 - Home can clone (0.6.0): the forge trait grew `repositories(query)` and
   `clone_authorization`, and Home searches every signed-in forge for a
   repository and clones it. The sign-in travels in Git's environment as a

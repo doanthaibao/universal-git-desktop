@@ -15,6 +15,51 @@ use crate::state::AppState;
 type Step = Result<(), String>;
 
 /// Runs JavaScript in the page and returns what it returns.
+/// The mock forge's backdoor address, derived from the API address the
+/// harness hands the app.
+fn backdoor_url() -> String {
+    std::env::var("MERGELINE_GITHUB_API")
+        .unwrap_or_default()
+        .trim_end_matches("/gh")
+        .to_string()
+        + "/backdoor/sync"
+}
+
+/// What the backdoor answers, or nothing when curl or the mock fails.
+fn backdoor() -> String {
+    std::process::Command::new("curl")
+        .args(["-s", &backdoor_url()])
+        .output()
+        .ok()
+        .map(|out| String::from_utf8_lossy(&out.stdout).to_string())
+        .unwrap_or_default()
+}
+
+/// The payload text the app last pushed, decoded out of the backdoor's
+/// answer.
+fn backdoor_content() -> Option<String> {
+    let answer = backdoor();
+    let json: serde_json::Value = serde_json::from_str(&answer).ok()?;
+    json.get("content")?.as_str().map(str::to_string)
+}
+
+/// Seeds the remote as though another machine wrote `content` to it.
+fn seed_backdoor(content: &str) {
+    let body = serde_json::json!({ "content": content }).to_string();
+    let _ = std::process::Command::new("curl")
+        .args([
+            "-s",
+            "-X",
+            "POST",
+            "-H",
+            "Content-Type: application/json",
+            "-d",
+            &body,
+            &backdoor_url(),
+        ])
+        .output();
+}
+
 async fn js(script: &str) -> Result<Value, String> {
     let script = format!("{}{script}", crate::bench::KEEP_CHANNEL);
     document::eval(&script)
@@ -464,8 +509,8 @@ async fn steps(repo: PathBuf, report: &mut impl FnMut(&str)) -> Step {
     )
     .await?;
     wait_for(
-        "settings sync shown but not offered yet",
-        "document.querySelector('[data-testid=sync-settings]').disabled",
+        "settings sync offered in the menu",
+        &exists("[data-testid=sync-settings]"),
     )
     .await?;
     click("[data-testid=manage-accounts]").await?;
@@ -1073,8 +1118,8 @@ async fn settings_steps(report: &mut impl FnMut(&str)) -> Step {
 
     click("[data-testid=open-settings]").await?;
     wait_for(
-        "all twelve sections in the left panel",
-        &count("[role=tab][data-testid^=settings-nav-]", 12),
+        "all thirteen sections in the left panel",
+        &count("[role=tab][data-testid^=settings-nav-]", 13),
     )
     .await?;
     press("[data-testid=settings-nav-updates]", "ArrowDown").await?;
@@ -1193,6 +1238,70 @@ async fn settings_steps(report: &mut impl FnMut(&str)) -> Step {
         notified().contains("Notifications are working.")
     })
     .await?;
+    // --- Sync: turn it on, watch a change push itself, pull another
+    // machine's change, turn it off. The mock's backdoor stands in for the
+    // repository on the user's GitHub.
+    click("[data-testid=settings-nav-sync]").await?;
+    wait_for(
+        "sync explained before it is on",
+        &text_has("[data-testid=sync-status]", "private repository"),
+    )
+    .await?;
+    click("[data-testid=sync-enable]").await?;
+    wait_for(
+        "the first push to land",
+        &text_has("[data-testid=sync-status]", "Pushed"),
+    )
+    .await?;
+    wait_until("the repository created on GitHub", || {
+        backdoor().contains("\"created\":true") || backdoor().contains("\"created\": true")
+    })
+    .await?;
+    report("Settings sync turns on and pushes to the private repository");
+
+    // A settings change pushes itself a moment later, no click needed.
+    click("[data-testid=settings-nav-appearance]").await?;
+    choose("[data-testid=theme]", "dark").await?;
+    wait_until("the dark choice saved", || saved().contains("\"dark\"")).await?;
+    wait_until("and pushed by itself", || backdoor().contains("dark")).await?;
+    report("a settings change pushes itself a moment after it is made");
+
+    // The other machine writes: the same payload back, only light, stamped
+    // far in the future so it is plainly newer.
+    let payload = backdoor_content().expect("the pushed payload is there to read back");
+    let mut seeded: serde_json::Value =
+        serde_json::from_str(&payload).expect("the payload is JSON");
+    seeded["updated"] = serde_json::json!(4_000_000_000i64);
+    seeded["machine"] = serde_json::json!("the other Mac");
+    seeded["files"]["settings.json"]["theme"] = serde_json::json!("light");
+    seed_backdoor(&seeded.to_string());
+    click("[data-testid=settings-nav-sync]").await?;
+    click("[data-testid=sync-now]").await?;
+    wait_for(
+        "the pull named as pulled",
+        &text_has("[data-testid=sync-status]", "Pulled"),
+    )
+    .await?;
+    wait_for(
+        "the other machine's theme applied",
+        "getComputedStyle(document.body).backgroundColor === 'rgb(248, 248, 248)'",
+    )
+    .await?;
+    // Back to system, so nothing that follows is thrown by the light theme.
+    click("[data-testid=settings-nav-appearance]").await?;
+    choose("[data-testid=theme]", "").await?;
+    wait_for(
+        "the forced theme removed again",
+        "!('theme' in document.documentElement.dataset)",
+    )
+    .await?;
+    report("sync now pulls the other machine's settings and applies them");
+
+    click("[data-testid=settings-nav-sync]").await?;
+    click("[data-testid=sync-disable]").await?;
+    wait_for("sync off again", &exists("[data-testid=sync-enable]")).await?;
+    report("sync turns off");
+
     click("[data-testid=rail-repo]").await?;
     wait_for(
         "Back to leave Settings",
@@ -1200,7 +1309,7 @@ async fn settings_steps(report: &mut impl FnMut(&str)) -> Step {
     )
     .await?;
     report(
-        "Settings is a page with a left panel of twelve sections, moved through by click or arrow keys",
+        "Settings is a page with a left panel of thirteen sections, moved through by click or arrow keys",
     );
 
     let opened = || {
@@ -1320,7 +1429,7 @@ async fn settings_steps(report: &mut impl FnMut(&str)) -> Step {
     .await?;
     wait_for(
         "the search cleared and all sections back",
-        &count("[role=tab][data-testid^=settings-nav-]", 12),
+        &count("[role=tab][data-testid^=settings-nav-]", 13),
     )
     .await?;
     fill("[data-testid=settings-search]", "dark").await?;
@@ -2078,5 +2187,20 @@ pub async fn probe_accounts() {
         Ok(other) => println!("{other}"),
         Err(why) => println!("probe failed: {why}"),
     }
+    std::process::exit(0);
+}
+
+/// Prints what the Sync section shows after turning sync on, for diagnosing
+/// the round trip by hand.
+pub async fn probe_sync() {
+    click("[data-testid=open-settings]").await.ok();
+    click("[data-testid=settings-nav-sync]").await.ok();
+    click("[data-testid=sync-enable]").await.ok();
+    tokio::time::sleep(std::time::Duration::from_secs(8)).await;
+    let shown = js(
+        "return document.querySelector('[data-testid=sync-status]')?.textContent ?? 'no status';",
+    )
+    .await;
+    println!("sync probe: {shown:?}");
     std::process::exit(0);
 }

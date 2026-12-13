@@ -72,6 +72,7 @@ pub enum Section {
     Notifications,
     Keyboard,
     Accounts,
+    Sync,
     Agents,
     Git,
     Syntax,
@@ -82,12 +83,13 @@ pub enum Section {
 }
 
 impl Section {
-    pub const ALL: [Section; 12] = [
+    pub const ALL: [Section; 13] = [
         Section::General,
         Section::Appearance,
         Section::Notifications,
         Section::Keyboard,
         Section::Accounts,
+        Section::Sync,
         Section::Agents,
         Section::Git,
         Section::Syntax,
@@ -104,6 +106,7 @@ impl Section {
             Section::Notifications => "Notifications",
             Section::Keyboard => "Keyboard",
             Section::Accounts => "Accounts",
+            Section::Sync => "Sync",
             Section::Agents => "AI agents",
             Section::Git => "Git",
             Section::Syntax => "Syntax",
@@ -129,6 +132,7 @@ impl Section {
                 "Notifications" => "notifications",
                 "Keyboard" => "keyboard",
                 "Accounts" => "accounts",
+                "Sync" => "sync",
                 "AI agents" => "agents",
                 "Git" => "git",
                 "Syntax" => "syntax",
@@ -455,6 +459,9 @@ pub fn SettingsScreen() -> Element {
                         if checking { "Checking…" } else { "Check accounts" }
                     }
                     },
+                    Section::Sync => rsx! {
+                        SyncSection {}
+                    },
                     Section::Agents => rsx! {
                         AgentsSection {}
                     },
@@ -635,6 +642,80 @@ fn UpdateAction(release: mergeline_forge::updates::Release) -> Element {
                 }
                 ManualLinks { release: release.clone() }
             },
+        }
+    }
+}
+
+/// The Sync section: one switch, one button, and the plain truth about
+/// what goes where.
+#[component]
+fn SyncSection() -> Element {
+    let state = use_context::<AppState>();
+    let status = state.sync.read().clone();
+    let signed = crate::sync_state::signed_in();
+    rsx! {
+        div { "data-testid": "sync",
+            if !signed {
+                p { class: "account", "data-testid": "sync-status",
+                    "Sync uses your GitHub sign-in, and there is none yet. Sign in with gh auth login in a terminal, then come back."
+                }
+            } else {
+                match &status {
+                    crate::state::SyncStatus::Off => rsx! {
+                        p { class: "account", "data-testid": "sync-status",
+                            "Keep this app's settings the same on every Mac you use. They live in a private repository on your own GitHub — only you can see it."
+                        }
+                        div { class: "settings-row",
+                            button {
+                                class: "action primary",
+                                "data-testid": "sync-enable",
+                                onclick: move |_| async move { state.enable_sync().await },
+                                "Turn sync on"
+                            }
+                        }
+                        SyncFootnote {}
+                    },
+                    other => rsx! {
+                        p { class: "account", "data-testid": "sync-status",
+                            match other {
+                                crate::state::SyncStatus::Idle => "Sync is on.".to_string(),
+                                crate::state::SyncStatus::Busy => "Syncing…".to_string(),
+                                crate::state::SyncStatus::Done(what) => what.clone(),
+                                crate::state::SyncStatus::Failed(why) => {
+                                    format!("The sync did not go through. {why}")
+                                }
+                                crate::state::SyncStatus::Off => String::new(),
+                            }
+                        }
+                        div { class: "settings-row",
+                            button {
+                                class: "action",
+                                "data-testid": "sync-now",
+                                disabled: *other == crate::state::SyncStatus::Busy,
+                                onclick: move |_| async move { state.sync_now().await },
+                                "Sync now"
+                            }
+                            button {
+                                class: "action quiet",
+                                "data-testid": "sync-disable",
+                                onclick: move |_| state.disable_sync(),
+                                "Turn sync off"
+                            }
+                        }
+                        SyncFootnote {}
+                    },
+                }
+            }
+        }
+    }
+}
+
+/// What syncs and what never does, in one small paragraph.
+#[component]
+fn SyncFootnote() -> Element {
+    rsx! {
+        p { class: "hint",
+            "Settings, recent repositories, and custom forge hosts are synced. Tokens never are — sign-in stays in each machine's own credential store. Changes push a moment after you make them, and the app pulls when it starts."
         }
     }
 }
@@ -855,6 +936,16 @@ const INDEX: &[(Section, &str, &str)] = &[
         Section::Terminal,
         "Terminal app",
         "shell iterm warp ghostty command line",
+    ),
+    (
+        Section::Sync,
+        "Sync now",
+        "account github private repository machines",
+    ),
+    (
+        Section::Sync,
+        "Turn sync on",
+        "account github private repository machines",
     ),
     (
         Section::Updates,

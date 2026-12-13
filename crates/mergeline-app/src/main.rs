@@ -21,6 +21,7 @@ mod review_state;
 mod selfupdate;
 mod settings;
 mod state;
+mod sync_state;
 mod toolbar;
 mod welcome;
 
@@ -229,12 +230,16 @@ fn App() -> Element {
         if *state.check_updates.peek() {
             spawn(state.check_for_update());
         }
+        if crate::sync_state::load_bookkeeping().enabled {
+            spawn(async move { state.sync_now().await });
+        }
         if std::env::var_os("MERGELINE_E2E").is_some() {
             e2e::run(state).await;
         }
         match std::env::var("MERGELINE_PROBE").as_deref() {
             Ok("reviews") => e2e::probe_reviews().await,
             Ok("accounts") => e2e::probe_accounts().await,
+            Ok("sync") => e2e::probe_sync().await,
             _ => {}
         }
     });

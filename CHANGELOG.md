@@ -4,6 +4,15 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.15.0
+
+- Settings can sync across your Macs. Turn it on in Settings under Sync and
+  the app keeps them in a private repository on your own GitHub — only you
+  can see it. Changes push themselves a moment after you make them and the
+  app pulls when it starts; the newer change wins. Tokens never sync:
+  sign-in stays in each machine's own credential store. The account menu's
+  sync entry now leads here too.
+
 ## 0.14.0
 
 - Updates install themselves. When a newer version is out, "Update to

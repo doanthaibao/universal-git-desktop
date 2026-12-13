@@ -94,6 +94,9 @@ cargo run --release -p mergeline-app -- ~/code/project
 - Checks for a newer version when it starts, shows what changed, and
   updates itself: one click downloads, installs and offers a restart.
   Can be turned off.
+- Settings sync across your Macs through a private repository on your own
+  GitHub: turn it on once per machine and changes follow you. Tokens never
+  sync — sign-in stays in each machine's credential store.
 - A user guide in the app (Help, or ⌘/) and in
   [docs/GUIDE.md](docs/GUIDE.md).
 
@@ -164,7 +167,6 @@ under Settings > Accounts, then press "Sign in…" on its row.
   GitHub allows only with write access to the repository.
 - Notifications arrive only while the app is running, and macOS lists them
   under Script Editor rather than the app's name.
-- The account button's "sync settings" row is a promise, not yet a feature.
 - The inbox reads up to 100 requests per GitHub search and 1,000 per GitLab
   list. On Bitbucket, reviewer requests are found by scanning each
   repository in your workspaces, which is slower the more you have.
@@ -184,7 +186,7 @@ cargo test -p mergeline-forge --test live -- --ignored --nocapture
 
 ## Where it is going
 
-- A signed and notarised build, and updates that install themselves.
+- A signed and notarised build.
 - Native notifications under the app's own name.
 - Windows, then Linux.
 

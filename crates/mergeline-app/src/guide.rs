@@ -226,6 +226,23 @@ pub const GUIDE: &[Section] = &[
         ],
     },
     Section {
+        title: "Syncing settings",
+        parts: &[
+            Part::Text(
+                "Sync keeps this app's settings the same on every Mac you use. They live in a private repository on your own GitHub — only you can see it — and the app reads and writes one file there.",
+            ),
+            Part::Steps(&[
+                "Open Settings (⌘,) and look at Sync, then press \"Turn sync on\". The repository is created for you when it is not there yet.",
+                "That is all. A change pushes itself a moment after you make it, and the app pulls when it starts; \"Sync now\" does the round trip at once.",
+            ]),
+            Part::Points(&[
+                "Settings, recent repositories and company forge servers are synced. Tokens and passwords never are — sign-in stays in each machine's own credential store, and you sign in on each Mac once.",
+                "When two machines disagree, the newer change wins.",
+                "Sync uses the GitHub sign-in you already have. \"Turn sync off\" stops it on that Mac; nothing is removed anywhere.",
+            ]),
+        ],
+    },
+    Section {
         title: "Updating the app",
         parts: &[
             Part::Text(

@@ -36,7 +36,7 @@ pub async fn pick_folder_for(title: &str) -> Option<PathBuf> {
 
 /// Where the app keeps its own files. `MERGELINE_CONFIG_DIR` overrides the
 /// system location, so tests never touch the user's real list.
-fn config_dir() -> Option<PathBuf> {
+pub(crate) fn config_dir() -> Option<PathBuf> {
     match std::env::var_os("MERGELINE_CONFIG_DIR") {
         Some(dir) => Some(PathBuf::from(dir)),
         None => {

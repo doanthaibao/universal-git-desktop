@@ -211,9 +211,18 @@ fn AccountMenu() -> Element {
                     Icon { glyph: Glyph::Cloud }
                     div {
                         p { "Sync settings across your devices" }
-                        p { class: "hint", "Not available yet." }
+                        p { class: "hint", "Kept in a private repository on your GitHub." }
                     }
-                    button { class: "action", "data-testid": "sync-settings", disabled: true, "Turn on" }
+                    button {
+                        class: "action",
+                        "data-testid": "sync-settings",
+                        onclick: move |_| {
+                            state.account_menu.set(false);
+                            state.guide_open.set(false);
+                            state.open_settings(Section::Sync);
+                        },
+                        "Settings…"
+                    }
                 }
             }
         }

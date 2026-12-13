@@ -6,6 +6,7 @@ mod github;
 mod gitlab;
 mod http;
 pub mod setup;
+pub mod sync;
 pub mod token;
 pub mod updates;
 

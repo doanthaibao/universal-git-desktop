@@ -140,6 +140,17 @@ Settings (⌘,) is a page with its sections listed on the left. Every setting ta
 - Git edits your name, email and a few defaults in Git's own configuration, so Git on the command line sees the same values.
 - External editor and Terminal choose the apps behind Editor (⇧⌘E) and Terminal (⇧⌘T) in the toolbar. "Open in editor" above a file's diff opens that file.
 
+## Syncing settings
+
+Sync keeps this app's settings the same on every Mac you use. They live in a private repository on your own GitHub — only you can see it — and the app reads and writes one file there.
+
+1. Open Settings (⌘,) and look at Sync, then press "Turn sync on". The repository is created for you when it is not there yet.
+2. That is all. A change pushes itself a moment after you make it, and the app pulls when it starts; "Sync now" does the round trip at once.
+
+- Settings, recent repositories and company forge servers are synced. Tokens and passwords never are — sign-in stays in each machine's own credential store, and you sign in on each Mac once.
+- When two machines disagree, the newer change wins.
+- Sync uses the GitHub sign-in you already have. "Turn sync off" stops it on that Mac; nothing is removed anywhere.
+
 ## Updating the app
 
 When the app starts it asks GitHub whether a newer version has been released. If one has, an Update mark appears on the Settings button.

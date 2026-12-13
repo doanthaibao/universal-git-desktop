@@ -92,6 +92,21 @@ pub enum UpdateStep {
     Failed(String),
 }
 
+/// Where settings sync stands.
+#[derive(Debug, Clone, PartialEq)]
+pub enum SyncStatus {
+    /// Not turned on for this machine.
+    Off,
+    /// On, with nothing happening yet.
+    Idle,
+    /// A round trip is in progress.
+    Busy,
+    /// The last sync finished at this time, with what it did.
+    Done(String),
+    /// The last attempt failed, in plain words.
+    Failed(String),
+}
+
 /// What a hunk button does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HunkOp {
@@ -178,6 +193,8 @@ pub struct AppState {
     pub update: Signal<UpdateStatus>,
     /// Progress of an update being installed; `None` when nothing is happening.
     pub update_step: Signal<Option<UpdateStep>>,
+    /// Where settings sync stands, for the Sync section.
+    pub sync: Signal<SyncStatus>,
     pub branches: Signal<Vec<Branch>>,
     pub commits: Signal<Vec<Commit>>,
     /// Every commit has been loaded; there is no further page.
@@ -219,6 +236,11 @@ impl AppState {
             check_updates: Signal::new(platform::load_settings().check_updates),
             update: Signal::new(UpdateStatus::NotChecked),
             update_step: Signal::new(None),
+            sync: Signal::new(if crate::sync_state::load_bookkeeping().enabled {
+                SyncStatus::Idle
+            } else {
+                SyncStatus::Off
+            }),
             branches: Signal::new(Vec::new()),
             commits: Signal::new(Vec::new()),
             commits_complete: Signal::new(false),
@@ -254,6 +276,114 @@ impl AppState {
             launch: *self.launch.peek(),
             prefs: *self.prefs.peek(),
         });
+        self.schedule_sync();
+    }
+
+    /// Pushes the change a moment from now when sync is on, so a run of
+    /// clicks becomes one push. Does nothing while a sync is applying —
+    /// otherwise the applied settings would echo straight back.
+    fn schedule_sync(self) {
+        use std::sync::atomic::Ordering;
+        if *self.sync.peek() == SyncStatus::Off || crate::sync_state::IN_SYNC.load(Ordering::SeqCst)
+        {
+            return;
+        }
+        spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_millis(
+                crate::sync_state::PUSH_DELAY_MS,
+            ))
+            .await;
+            if crate::sync_state::IN_SYNC.load(Ordering::SeqCst) {
+                return;
+            }
+            self.sync_now().await;
+        });
+    }
+
+    /// One round trip: pull when the remote is newer, push when local is.
+    /// Applies a pull to the live signals as well as the disk.
+    pub async fn sync_now(mut self) {
+        if *self.sync.peek() == SyncStatus::Off || *self.sync.peek() == SyncStatus::Busy {
+            return;
+        }
+        self.sync.set(SyncStatus::Busy);
+        let book = crate::sync_state::load_bookkeeping();
+        if !book.enabled {
+            self.sync.set(SyncStatus::Off);
+            return;
+        }
+        let outcome = blocking(move || crate::sync_state::sync_once(&book)).await;
+        match outcome {
+            Ok((crate::sync_state::Direction::Pulled(payload), owner)) => {
+                crate::sync_state::apply_payload(&payload);
+                self.apply_synced_files();
+                crate::sync_state::finish_apply();
+                crate::sync_state::save_bookkeeping(&crate::sync_state::Bookkeeping {
+                    enabled: true,
+                    synced: payload.updated,
+                });
+                self.sync.set(SyncStatus::Done(format!(
+                    "Pulled from {owner}, written by {}.",
+                    payload.machine
+                )));
+            }
+            Ok((crate::sync_state::Direction::Pushed(stamp), owner)) => {
+                crate::sync_state::save_bookkeeping(&crate::sync_state::Bookkeeping {
+                    enabled: true,
+                    synced: stamp,
+                });
+                self.sync.set(SyncStatus::Done(format!(
+                    "Pushed to {owner}'s sync repository."
+                )));
+            }
+            Ok((crate::sync_state::Direction::Even, owner)) => {
+                self.sync.set(SyncStatus::Done(format!(
+                    "Already in step with {owner}'s sync repository."
+                )));
+            }
+            Err(why) => self.sync.set(SyncStatus::Failed(why)),
+        }
+    }
+
+    /// Reads the just-synced files back into the signals, so a pull takes
+    /// effect without a restart. Hosts alone wait for the next start.
+    fn apply_synced_files(mut self) {
+        let loaded = platform::load_settings();
+        if loaded.theme != *self.theme.peek() {
+            self.set_theme(loaded.theme);
+        }
+        if loaded.check_updates != *self.check_updates.peek() {
+            self.check_updates.set(loaded.check_updates);
+        }
+        if loaded.launch != *self.launch.peek() {
+            self.launch.set(loaded.launch);
+        }
+        if loaded.prefs != *self.prefs.peek() {
+            self.set_prefs(loaded.prefs);
+        }
+        let recent = platform::load_recent();
+        if recent != *self.recent.peek() {
+            self.recent.set(recent);
+        }
+    }
+
+    /// Turns sync on for this machine and runs the first round trip.
+    pub async fn enable_sync(mut self) {
+        crate::sync_state::save_bookkeeping(&crate::sync_state::Bookkeeping {
+            enabled: true,
+            synced: 0,
+        });
+        self.sync.set(SyncStatus::Idle);
+        self.sync_now().await;
+    }
+
+    /// Turns sync off here. Nothing is removed anywhere.
+    pub fn disable_sync(mut self) {
+        crate::sync_state::save_bookkeeping(&crate::sync_state::Bookkeeping {
+            enabled: false,
+            synced: 0,
+        });
+        self.sync.set(SyncStatus::Off);
     }
 
     /// Changes how text and code are shown, now and at the next launch.

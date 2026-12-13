@@ -42,6 +42,10 @@ CLONE_SOURCE = os.environ.get("MOCK_CLONE_SOURCE", "https://example.test/no-sour
 
 state = {
     "gh_reviews": [],
+    "sync_created": False,
+    "sync_content": None,   # decoded text of the settings file
+    "sync_sha": "sha-0",
+    "sync_pushes": 0,
     "gh_issue_comments": [
         {"id": 1, "user": {"login": "ada"}, "body": "Ready for review.", "created_at": NOW}
     ],
@@ -199,7 +203,7 @@ def github(method, path, query, body, accept):
     pull = "/repos/acme/app/pulls/7"
     if path == "/user":
         return {"login": "me"}
-    if path == "/user/repos":
+    if path == "/user/repos" and method == "GET":
         return [
             {"full_name": "me/app", "description": "The app.", "clone_url": CLONE_SOURCE,
              "html_url": "https://example.test/me/app", "updated_at": NOW, "private": True},
@@ -217,6 +221,27 @@ def github(method, path, query, body, accept):
                 asked.append(gh_item(11, "cy", "Needs your eyes"))
             return {"items": asked}
         return {"items": [gh_item(7, "ada", "Add search"), gh_item(8, "me", "My draft", True)]}
+    repo = "/repos/me/universal-git-desktop-settings"
+    if path == repo and method == "GET":
+        if state["sync_created"]:
+            return {"full_name": "me/universal-git-desktop-settings", "private": True}
+        return None
+    if path == "/user/repos" and method == "POST":
+        state["sync_created"] = True
+        return (201, {"full_name": "me/universal-git-desktop-settings", "private": True})
+    if path == repo + "/contents/settings.json":
+        if method == "GET":
+            if state["sync_content"] is None:
+                return None
+            import base64 as b64
+            return {"content": b64.b64encode(state["sync_content"].encode()).decode(),
+                    "sha": state["sync_sha"]}
+        if method == "PUT":
+            import base64 as b64
+            state["sync_content"] = b64.b64decode(body["content"]).decode()
+            state["sync_pushes"] += 1
+            state["sync_sha"] = "sha-" + str(state["sync_pushes"])
+            return (201, {"content": {"sha": state["sync_sha"]}})
     if path == pull and method == "GET":
         if "diff" in accept:
             return GH_DIFF
@@ -382,6 +407,21 @@ class Handler(BaseHTTPRequestHandler):
                            {"name": "Universal-Git-Desktop-99.0.0-universal.dmg",
                             "browser_download_url": f"http://127.0.0.1:{self.server.server_port}/update.dmg"}],
             }, 200
+        elif parsed.path == "/backdoor/sync":
+            # The test harness: read what the app pushed, or seed the remote
+            # as though another machine wrote it.
+            if self.command == "GET":
+                result = {"created": state["sync_created"],
+                          "content": state["sync_content"],
+                          "pushes": state["sync_pushes"]}
+                status = 200
+            else:
+                state["sync_created"] = True
+                seed = body
+                state["sync_content"] = seed.get("content", "")
+                state["sync_sha"] = "sha-seed"
+                result = {"ok": True}
+                status = 200
         elif self.headers.get("Authorization") not in (
             "Bearer mock-token",
             "Basic bWU6bW9jay10b2tlbg==",  # me:mock-token
