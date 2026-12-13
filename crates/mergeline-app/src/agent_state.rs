@@ -40,6 +40,9 @@ pub struct AgentState {
     pub session: Signal<Option<ChatSession>>,
     /// A prompt's answer is still streaming in.
     pub streaming: Signal<bool>,
+    /// The repository the conversation works in, chosen in the panel.
+    /// `None` follows the open repository.
+    pub chat_repo: Signal<Option<std::path::PathBuf>>,
 }
 
 /// One entry in the chat panel.
@@ -75,7 +78,22 @@ impl AgentState {
             items: Signal::new(Vec::new()),
             session: Signal::new(None),
             streaming: Signal::new(false),
+            chat_repo: Signal::new(None),
         }
+    }
+
+    /// Where the conversation works: the chosen repository, the open one,
+    /// or the home folder when there is neither.
+    pub fn chat_dir(self, state: AppState) -> Option<std::path::PathBuf> {
+        if let Some(chosen) = self.chat_repo.peek().clone() {
+            return Some(chosen);
+        }
+        state
+            .repo
+            .peek()
+            .as_ref()
+            .map(|repo| repo.root().to_path_buf())
+            .or_else(dirs::home_dir)
     }
 
     /// The session, creating it on first use: the agent starts with the
@@ -86,12 +104,7 @@ impl AgentState {
             return Some(session.clone());
         }
         let command = self.command(state, state.prefs.peek().agent)?;
-        let cwd = state
-            .repo
-            .peek()
-            .as_ref()
-            .map(|repo| repo.root().to_path_buf())
-            .or_else(dirs::home_dir)?;
+        let cwd = self.chat_dir(state)?;
         let (session, events) = ChatSession::start(&command, &cwd);
         self.session.set(Some(session.clone()));
         self.listen(events);
@@ -199,6 +212,13 @@ impl AgentState {
         self.session.set(None);
         self.items.set(Vec::new());
         self.streaming.set(false);
+    }
+
+    /// Moves the conversation to another repository. The session cannot
+    /// follow — its memory is of the old place — so this starts over.
+    pub fn move_to_repo(mut self, path: std::path::PathBuf) {
+        self.chat_repo.set(Some(path));
+        self.new_conversation();
     }
 
     /// Finds the agents on the machine again.

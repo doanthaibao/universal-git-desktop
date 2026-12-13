@@ -4,6 +4,13 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.10.0
+
+- The chat says which repository the agent works in, in its header — and a
+  combobox there moves the conversation to any of your recent repositories.
+  Moving starts the conversation over, because the agent's memory is of the
+  place it was made in.
+
 ## 0.9.0
 
 - The agent becomes a conversation: the sparkle icon in the left rail opens

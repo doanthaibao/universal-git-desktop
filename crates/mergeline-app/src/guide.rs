@@ -101,6 +101,7 @@ pub const GUIDE: &[Section] = &[
                 "With changes staged, \"Write with AI\" in the commit box writes the message for them; you read it and press Commit yourself.",
                 "\"Explain\" above a file's diff or next to a commit in History answers what the change does, in a sentence or two.",
                 "The sparkle icon in the left rail opens the chat: ask anything about the repository, and the answer streams in. When the agent wants to run a command or change a file, it asks right there in the conversation and you allow or refuse.",
+                "The header shows which repository the agent works in; the combobox there moves the chat to another of your recent repositories, starting over since the agent's memory cannot move.",
                 "\"New conversation\" ends the chat and the agent; nothing carries over.",
             ]),
             Part::Text(

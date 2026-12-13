@@ -29,6 +29,7 @@ pub fn AgentScreen() -> Element {
             header { class: "agent-head",
                 h1 { "Agent" }
                 span { class: "agent-with", "with {agent_name}" }
+                RepoPicker {}
                 div { class: "spacer" }
                 button {
                     class: "mini",
@@ -192,5 +193,56 @@ fn ChatRow(item: ChatItem) -> Element {
         ChatItem::Error(text) => rsx! {
             div { class: "chat-row error", "data-testid": "chat-error", "{text}" }
         },
+    }
+}
+
+/// Where the conversation works: the open repository and the recent ones,
+/// as a combobox. Changing it starts the conversation over in the new
+/// place — the agent's memory cannot move with it.
+#[component]
+fn RepoPicker() -> Element {
+    let state = use_context::<AppState>();
+    let agents = use_context::<AgentState>();
+    // The open repository first, then the recents it is not among.
+    let mut repos: Vec<std::path::PathBuf> = Vec::new();
+    if let Some(repo) = state.repo.read().as_ref() {
+        repos.push(repo.root().to_path_buf());
+    }
+    for recent in state.recent.read().iter() {
+        if !repos.contains(recent) {
+            repos.push(recent.clone());
+        }
+    }
+    if repos.is_empty() {
+        return rsx! {};
+    }
+    let current = agents.chat_dir(state).unwrap_or_else(|| repos[0].clone());
+    let label_of = |path: &std::path::PathBuf| {
+        path.file_name()
+            .map(|name| name.to_string_lossy().to_string())
+            .unwrap_or_else(|| path.display().to_string())
+    };
+    rsx! {
+        label { class: "agent-repo",
+            "in"
+            select {
+                "data-testid": "agent-repo",
+                title: "The repository the agent works in. Changing it starts the conversation over.",
+                onchange: move |e| {
+                    let path = std::path::PathBuf::from(e.value());
+                    if path != current {
+                        agents.move_to_repo(path);
+                    }
+                },
+                for path in repos {
+                    option {
+                        value: "{path.display()}",
+                        selected: path == current,
+                        title: "{path.display()}",
+                        "{label_of(&path)}"
+                    }
+                }
+            }
+        }
     }
 }

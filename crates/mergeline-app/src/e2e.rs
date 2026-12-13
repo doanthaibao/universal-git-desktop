@@ -510,6 +510,20 @@ async fn chat_steps(report: &mut impl FnMut(&str)) -> Step {
     click("[data-testid=open-agent]").await?;
     wait_for("the chat screen", &exists("[data-testid=agent-screen]")).await?;
     wait_for("the seed prompts", &exists("[data-testid=agent-seed]")).await?;
+    // The header says which repository the agent works in: the clone that
+    // is open, among both repositories the picker offers.
+    wait_for("the repository picker", &exists("[data-testid=agent-repo]")).await?;
+    wait_for(
+        "the open clone chosen in it",
+        "document.querySelector('[data-testid=agent-repo]').selectedOptions[0]?.textContent === 'app'",
+    )
+    .await?;
+    wait_for(
+        "both repositories offered",
+        "document.querySelectorAll('[data-testid=agent-repo] option').length === 2",
+    )
+    .await?;
+    report("the chat says which repository it works in and offers the recents");
 
     // A seed is a real prompt, sent as-is; the answer streams in.
     click("[data-testid=agent-seed]").await?;
@@ -594,6 +608,37 @@ async fn chat_steps(report: &mut impl FnMut(&str)) -> Step {
     )
     .await?;
     report("a new conversation starts clean");
+
+    // Switching the repository starts the conversation over there.
+    fill("[data-testid=agent-input]", "before the move").await?;
+    click("[data-testid=agent-send]").await?;
+    wait_for(
+        "an answer before the move",
+        &exists("[data-testid=chat-agent]"),
+    )
+    .await?;
+    let picked =
+        js("return document.querySelectorAll('[data-testid=agent-repo] option')[1]?.value;")
+            .await?;
+    let other = picked.as_str().unwrap_or_default().to_string();
+    if other.is_empty() {
+        return Err("the picker has a second repository".to_string());
+    }
+    choose("[data-testid=agent-repo]", &other).await?;
+    wait_for(
+        "the conversation cleared for the move",
+        &exists("[data-testid=agent-seed]"),
+    )
+    .await?;
+    wait_for(
+        "the other repository now chosen",
+        &format!(
+            "document.querySelector('[data-testid=agent-repo]').value === {:?}",
+            other
+        ),
+    )
+    .await?;
+    report("switching repository moves the conversation there and starts over");
 
     // Escape leaves the chat.
     js("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return true;")
