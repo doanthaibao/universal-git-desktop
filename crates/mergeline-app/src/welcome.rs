@@ -2,9 +2,7 @@
 
 use dioxus::prelude::*;
 
-use crate::clone_state::{CloneState, Hit, host_label};
 use crate::icons::{Glyph, Icon};
-use crate::review_state::ReviewState;
 use crate::state::AppState;
 use crate::toolbar::NoticeBar;
 
@@ -34,7 +32,7 @@ pub fn Welcome() -> Element {
                 "Open a repository…"
             }
             NoticeBar {}
-            CloneSection {}
+            CloneEntry {}
             section { class: "recent", aria_label: "Recent repositories",
                 h2 { "Recent" }
                 if recent.is_empty() {
@@ -68,90 +66,20 @@ pub fn Welcome() -> Element {
     }
 }
 
-/// The clone-from-a-server panel: search the signed-in forges for a
-/// repository, pick one, clone it here and open it.
+/// The row that takes you to the Clone screen.
 #[component]
-fn CloneSection() -> Element {
-    let state = use_context::<AppState>();
-    let reviews = use_context::<ReviewState>();
-    let mut clone = use_context::<CloneState>();
-    let hits = clone.hits.read().clone();
-    let searching = *clone.searching.read();
-    let progress = clone.progress.read().clone();
-    let busy = progress.is_some();
+fn CloneEntry() -> Element {
+    let mut state = use_context::<AppState>();
     rsx! {
-        section { class: "clone", aria_label: "Clone from a server",
-            h2 { "Clone from a server" }
-            form {
-                class: "clone-search",
-                onsubmit: move |event| {
-                    event.prevent_default();
-                    dioxus::core::spawn_forever(clone.search(state, reviews));
-                },
-                input {
-                    r#type: "text",
-                    "data-testid": "clone-search-input",
-                    placeholder: "Search your repositories on GitHub, GitLab, Bitbucket…",
-                    aria_label: "Search your repositories",
-                    disabled: busy,
-                    value: "{clone.query}",
-                    oninput: move |event| clone.query.set(event.value()),
-                }
-                button {
-                    r#type: "submit",
-                    class: "action",
-                    "data-testid": "clone-search-submit",
-                    disabled: searching || busy,
-                    if searching { "Searching…" } else { "Search" }
-                }
-            }
-            if let Some(line) = progress {
-                p { class: "hint", "data-testid": "clone-progress", "{line}" }
-            }
-            for hit in hits {
-                CloneHitRow { key: "{hit.account.host}/{hit.repo.full_name}", hit, busy }
-            }
-        }
-    }
-}
-
-#[component]
-fn CloneHitRow(hit: Hit, busy: bool) -> Element {
-    let state = use_context::<AppState>();
-    let clone = use_context::<CloneState>();
-    let hit_label = host_label(hit.account.kind, &hit.account.host);
-    rsx! {
-        div { class: "clone-hit", "data-testid": "clone-hit",
+        button {
+            class: "home-open clone-entry",
+            "data-testid": "open-clone",
+            title: "Clone a repository from GitHub, GitLab or Bitbucket",
+            onclick: move |_| {
+                state.clone_open.set(true);
+            },
             Icon { glyph: Glyph::Cloud }
-            span { class: "recent-text",
-                span { class: "recent-name",
-                    "{hit.repo.full_name}"
-                    if hit.repo.private {
-                        span { class: "tag quiet", "Private" }
-                    }
-                    span { class: "tag quiet", "{hit_label}" }
-                }
-                if !hit.repo.description.is_empty() {
-                    span { class: "recent-path", "{hit.repo.description}" }
-                }
-            }
-            button {
-                class: "action clone-hit-button",
-                "data-testid": "clone-button",
-                disabled: busy,
-                onclick: {
-                    let hit = hit.clone();
-                    move |_| {
-                        let hit = hit.clone();
-                        dioxus::core::spawn_forever(async move {
-                            if let Some(parent) = crate::platform::pick_folder_for("Choose where to clone").await {
-                                clone.clone(state, hit, parent).await;
-                            }
-                        });
-                    }
-                },
-                "Clone"
-            }
+            "Clone from a server…"
         }
     }
 }

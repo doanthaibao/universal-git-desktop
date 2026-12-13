@@ -4,6 +4,14 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.7.0
+
+- Cloning becomes a screen of its own, reached from Home. It lists your
+  repositories as soon as it opens, narrows them as you type — no button —
+  and a combobox filters by forge, offering exactly the accounts you are
+  signed into. The arrow keys or the mouse pick a repository, and the bar
+  at the bottom says what will be cloned before anything happens.
+
 ## 0.6.0
 
 - Home can clone: search the repositories you own or belong to on GitHub,

@@ -3,6 +3,7 @@
 mod bench;
 mod branches;
 mod changes;
+mod clone_screen;
 mod clone_state;
 mod dialog;
 mod diff_view;
@@ -27,6 +28,7 @@ use dioxus::prelude::*;
 
 use crate::branches::BranchMenu;
 use crate::changes::ChangesTab;
+use crate::clone_screen::CloneScreen;
 use crate::clone_state::CloneState;
 use crate::dialog::ConfirmDialog;
 use crate::guide::GuideScreen;
@@ -123,11 +125,13 @@ async fn handle_window_event(mut state: AppState, reviews: ReviewState, event: &
         "escape" if *state.account_menu.peek() => state.account_menu.set(false),
         "," => {
             state.guide_open.set(false);
+            state.clone_open.set(false);
             state.settings_open.set(true);
         }
         "shortcuts" => state.open_settings(Section::Keyboard),
         "guide" | "/" => {
             state.settings_open.set(false);
+            state.clone_open.set(false);
             state.guide_open.set(true);
         }
         "update" => {
@@ -137,8 +141,12 @@ async fn handle_window_event(mut state: AppState, reviews: ReviewState, event: &
         "project" => platform::open_url(menu::PROJECT_URL),
         "issue" => platform::open_url(&format!("{}/issues/new", menu::PROJECT_URL)),
         "escape" if *state.guide_open.peek() => state.guide_open.set(false),
+        "escape" if *state.clone_open.peek() => state.clone_open.set(false),
         "escape" if *state.settings_open.peek() => state.settings_open.set(false),
-        "3" => reviews.show(),
+        "3" => {
+            state.clone_open.set(false);
+            reviews.show();
+        }
         "r" if reviewing => reviews.refresh().await,
         "escape" if reviewing => reviews.hide(),
         "focus" if reviewing => {}
@@ -248,6 +256,8 @@ fn App() -> Element {
             div { class: "stage",
                 if *state.guide_open.read() {
                     GuideScreen {}
+                } else if *state.clone_open.read() {
+                    CloneScreen {}
                 } else if *state.settings_open.read() {
                     SettingsScreen {}
                 } else if *reviews.open.read() {

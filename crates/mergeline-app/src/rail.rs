@@ -34,6 +34,7 @@ fn current(state: &AppState, reviews: &ReviewState) -> Place {
 
 fn go(mut state: AppState, reviews: ReviewState, place: Place) {
     state.account_menu.set(false);
+    state.clone_open.set(false);
     state.guide_open.set(place == Place::Help);
     state.settings_open.set(place == Place::Settings);
     match place {

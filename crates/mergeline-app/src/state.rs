@@ -152,6 +152,7 @@ pub struct AppState {
     pub guide_open: Signal<bool>,
     /// Home is showing although a repository is open.
     pub home_open: Signal<bool>,
+    pub clone_open: Signal<bool>,
     /// The account menu, opened from the avatar, is showing.
     pub account_menu: Signal<bool>,
     /// The guide section that is showing, by position.
@@ -192,6 +193,7 @@ impl AppState {
             prefs: Signal::new(platform::load_settings().prefs),
             guide_open: Signal::new(false),
             home_open: Signal::new(false),
+            clone_open: Signal::new(false),
             account_menu: Signal::new(false),
             guide_section: Signal::new(0),
             theme: Signal::new(platform::load_settings().theme),
@@ -371,6 +373,7 @@ impl AppState {
     }
 
     fn reset_repo_state(&mut self) {
+        self.clone_open.set(false);
         self.status.set(Status::default());
         self.tab.set(Tab::Changes);
         self.selected.set(None);

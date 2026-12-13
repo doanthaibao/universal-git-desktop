@@ -501,32 +501,72 @@ async fn steps(repo: PathBuf, report: &mut impl FnMut(&str)) -> Step {
     clone_steps(report).await
 }
 
-/// Home's clone panel: search the forges, clone one, land in the copy.
+/// The Clone screen: search as you type, filter by forge, pick one, clone it.
 async fn clone_steps(report: &mut impl FnMut(&str)) -> Step {
     click("[data-testid=rail-home]").await?;
     wait_for("Home", &exists("[data-testid=welcome]")).await?;
-    fill("[data-testid=clone-search-input]", "app").await?;
-    click("[data-testid=clone-search-submit]").await?;
+    click("[data-testid=open-clone]").await?;
+    wait_for("the clone screen", &exists("[data-testid=clone-screen]")).await?;
+    // Opening the screen already searched with an empty box: everything.
     if let Err(why) = wait_for(
         "repositories from all three forges",
-        &count("[data-testid=clone-hit]", 3),
+        &count("[data-testid=clone-row]", 4),
     )
     .await
     {
-        let seen = js("return (document.querySelector('.clone') || { innerText: '<no clone section>' }).innerText;").await?;
-        return Err(format!("{why}; the clone panel shows: {seen}"));
+        let seen = js("return (document.querySelector('.clone-screen') || { innerText: '<no clone screen>' }).innerText;").await?;
+        return Err(format!("{why}; the clone screen shows: {seen}"));
     }
+    let names = "[...document.querySelectorAll('[data-testid=clone-row]')].map((el) => el.textContent).join(' ')";
+    for name in ["me/app", "me/blog", "group/app", "team/mobile"] {
+        wait_for(
+            "the repository named in the list",
+            &format!("{names}.includes('{name}')"),
+        )
+        .await?;
+    }
+    report("the Clone screen opens on the repositories of every signed-in forge");
+
+    choose("[data-testid=clone-filter]", "github.com").await?;
     wait_for(
-        "me/blog filtered out for not matching the search",
-        "![...document.querySelectorAll('[data-testid=clone-hit]')].map((el) => el.textContent).join(' ').includes('me/blog')",
+        "only GitHub's two repositories once filtered",
+        &count("[data-testid=clone-row]", 2),
+    )
+    .await?;
+    choose("[data-testid=clone-filter]", "").await?;
+    wait_for(
+        "and all four again with the filter back at every forge",
+        &count("[data-testid=clone-row]", 4),
+    )
+    .await?;
+    report("the forge combobox narrows the list and widens it again");
+
+    fill("[data-testid=clone-search-input]", "app").await?;
+    wait_for(
+        "typing to search after a pause",
+        &count("[data-testid=clone-row]", 3),
     )
     .await?;
     wait_for(
-        "GitHub, GitLab and Bitbucket names in the list",
-        "[...document.querySelectorAll('[data-testid=clone-hit]')].map((el) => el.textContent).join(' ').includes('me/app')          && [...document.querySelectorAll('[data-testid=clone-hit]')].map((el) => el.textContent).join(' ').includes('group/app')          && [...document.querySelectorAll('[data-testid=clone-hit]')].map((el) => el.textContent).join(' ').includes('team/mobile')",
+        "me/blog filtered out for not matching",
+        &format!("!{names}.includes('me/blog')"),
     )
     .await?;
-    report("the clone search finds repositories on every signed-in forge");
+    report("searching as you type narrows the list without a button");
+
+    // The first row is picked with the keyboard, then the footer offers the clone.
+    press("[data-testid=clone-search-input]", "ArrowDown").await?;
+    wait_for(
+        "the arrow key to select a row",
+        "document.querySelector('[data-testid=clone-row]').getAttribute('aria-current') === 'true'",
+    )
+    .await?;
+    wait_for(
+        "the clone bar naming the selection",
+        &text_has("[data-testid=clone-action]", "me/app"),
+    )
+    .await?;
+    report("arrow keys pick a repository and the clone bar says what will happen");
 
     click("[data-testid=clone-button]").await?;
     wait_for(
@@ -553,7 +593,6 @@ async fn clone_steps(report: &mut impl FnMut(&str)) -> Step {
     Ok(())
 }
 
-/// The notifications the app has sent, one per line, as the test hook records them.
 fn notified() -> String {
     std::env::var_os("MERGELINE_NOTIFY_LOG")
         .and_then(|path| std::fs::read_to_string(path).ok())

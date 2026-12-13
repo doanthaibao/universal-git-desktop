@@ -454,3 +454,22 @@ kbd { padding: 1px 6px; border: 1px solid var(--rule); border-radius: 5px; backg
 .clone-hit:hover { background: var(--hover); }
 .clone-hit .recent-text { flex: 1; min-width: 0; }
 .clone-hit-button { flex-shrink: 0; }
+
+/* The Clone screen */
+.clone-screen { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 12px; background: var(--paper-raised); }
+.clone-controls { display: flex; gap: 8px; width: 640px; max-width: 100%; }
+.clone-field { position: relative; flex: 1; }
+.clone-field input[type="text"] { width: 100%; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--pop); color: var(--ink); box-sizing: border-box; }
+.clone-spinner { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--ink-faint); pointer-events: none; }
+.clone-filter { padding: 6px 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--pop); color: var(--ink); }
+.clone-screen .clone-results, .clone-screen .clone-controls, .clone-screen .hint, .clone-screen .clone-more, .clone-screen .notice-bar { width: 640px; max-width: 100%; }
+.clone-results { list-style: none; margin: 0; padding: 0; }
+.clone-row { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: none; text-align: left; }
+.clone-row:hover { background: var(--hover); }
+.clone-row.selected { background: var(--select); }
+.clone-row-name { font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.clone-row-desc { color: var(--ink-faint); font-size: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clone-more { align-self: flex-start; margin-left: 10px; padding: 4px 0; border: 0; background: none; color: var(--accent); }
+.clone-action { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 640px; max-width: 100%; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--pop); position: sticky; bottom: 8px; }
+.clone-action .action { display: inline-flex; align-items: center; gap: 6px; }
+.clone-action-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

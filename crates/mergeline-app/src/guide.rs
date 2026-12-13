@@ -42,11 +42,11 @@ pub const GUIDE: &[Section] = &[
                 "At the bottom: Help, Settings (a dot means an update is available), and your accounts.",
             ]),
             Part::Text(
-                "Home can also bring a repository to your Mac in the first place. Once you are signed in to a forge, the clone panel searches the repositories you own or belong to:",
+                "Home can also bring a repository to your Mac in the first place. Once you are signed in to a forge, \"Clone from a server…\" opens a screen that knows the repositories you own or belong to:",
             ),
             Part::Steps(&[
-                "On Home, type part of the repository's name in the clone panel and press Search. GitHub, GitLab and Bitbucket answer together.",
-                "Press Clone beside the repository and choose where it should live. It is copied into a folder with the repository's name inside the one you choose.",
+                "The screen lists your repositories as soon as it opens. Type part of a name and the list narrows as you type; the combobox beside the box narrows it to one forge.",
+                "Move through the list with the arrow keys or the mouse. The bar at the bottom says what will be cloned; press Enter or Clone and choose where it should live. It is copied into a folder with the repository's name inside the one you choose.",
                 "The app opens the clone when it finishes. Your sign-in travels with the copy only for the cloning itself; nothing of it is written into the repository.",
             ]),
         ],
