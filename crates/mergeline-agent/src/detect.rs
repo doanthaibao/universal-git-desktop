@@ -12,6 +12,8 @@ pub enum AgentKind {
     Codex,
     Gemini,
     OpenCode,
+    Cursor,
+    Grok,
 }
 
 impl AgentKind {
@@ -21,6 +23,8 @@ impl AgentKind {
             AgentKind::Codex => "Codex",
             AgentKind::Gemini => "Gemini CLI",
             AgentKind::OpenCode => "opencode",
+            AgentKind::Cursor => "Cursor",
+            AgentKind::Grok => "Grok",
         }
     }
 
@@ -32,17 +36,21 @@ impl AgentKind {
             AgentKind::Codex => "codex",
             AgentKind::Gemini => "gemini",
             AgentKind::OpenCode => "opencode",
+            AgentKind::Cursor => "cursor-agent",
+            AgentKind::Grok => "grok",
         }
     }
 
     /// The program that speaks ACP. Claude and Codex need a separate adapter;
-    /// Gemini and opencode speak it themselves.
+    /// the others speak it themselves.
     pub fn adapter(self) -> (&'static str, &'static [&'static str]) {
         match self {
             AgentKind::Claude => ("claude-agent-acp", &[]),
             AgentKind::Codex => ("codex-acp", &[]),
             AgentKind::Gemini => ("gemini", &["--acp"]),
             AgentKind::OpenCode => ("opencode", &["acp"]),
+            AgentKind::Cursor => ("cursor-agent", &["acp"]),
+            AgentKind::Grok => ("grok", &["agent", "stdio"]),
         }
     }
 }
@@ -89,7 +97,8 @@ fn command_for(kind: AgentKind) -> Option<AgentCommand> {
     let package = match kind {
         AgentKind::Claude => Some("@agentclientprotocol/claude-agent-acp"),
         AgentKind::Codex => Some("@agentclientprotocol/codex-acp"),
-        AgentKind::Gemini | AgentKind::OpenCode => None,
+        AgentKind::Grok => Some("@xai-official/grok"),
+        AgentKind::Gemini | AgentKind::OpenCode | AgentKind::Cursor => None,
     };
     if let Some(package) = package
         && let Some(npx) = on_path("npx")
@@ -104,11 +113,14 @@ fn command_for(kind: AgentKind) -> Option<AgentCommand> {
 
 /// The agents worth offering, in the order they are shown.
 pub fn all_kinds() -> Vec<AgentKind> {
+    // New kinds go at the end: the choice in Settings is stored as an index.
     vec![
         AgentKind::Claude,
         AgentKind::Codex,
         AgentKind::Gemini,
         AgentKind::OpenCode,
+        AgentKind::Cursor,
+        AgentKind::Grok,
     ]
 }
 

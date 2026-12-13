@@ -4,6 +4,14 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.13.0
+
+- Cursor and Grok join the agents the app can drive — both speak the Agent
+  Client Protocol themselves (`cursor-agent acp`, `grok agent stdio`), so
+  there is nothing extra to install when their command-line tools are
+  present. Choose either in Settings under AI agents; sign-in stays in
+  each tool, as with the others.
+
 ## 0.12.1
 
 - The Commit button's label is centered in the button.

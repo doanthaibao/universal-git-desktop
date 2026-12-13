@@ -59,7 +59,7 @@ cargo run --release -p mergeline-app -- ~/code/project
   editor panel — multi-turn, streaming, and the agent asks permission in
   the conversation before running commands or changing files. The app
   speaks the Agent Client Protocol — Claude Code, Codex, Gemini CLI and
-  opencode all work — and sign-in stays in each agent's own command-line
+  opencode, Cursor and Grok all work — and sign-in stays in each agent's own command-line
   tool. The app never holds a token.
 - Fetch, pull and push, with Git's progress and its own words when it fails.
 - Open the repository in your editor or terminal app, chosen in Settings.

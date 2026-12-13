@@ -52,7 +52,7 @@ Single blocks can be staged only in files that were modified. A new, deleted or 
 
 ## AI agents
 
-The app can ask an AI agent to write commit messages and to explain changes. It speaks the Agent Client Protocol, the open standard editors such as Zed and IntelliJ use, so it works with Claude Code, Codex, Gemini CLI and opencode.
+The app can ask an AI agent to write commit messages and to explain changes. It speaks the Agent Client Protocol, the open standard editors such as Zed and IntelliJ use, so it works with Claude Code, Codex, Gemini CLI, opencode, Cursor and Grok.
 
 - Each agent signs in with its own command-line tool. The app never sees a password or token: if the tool is signed in, the agent answers.
 - Claude Code and Codex run through a small adapter. When Node.js is installed the app runs it for you; nothing needs to be installed by hand.

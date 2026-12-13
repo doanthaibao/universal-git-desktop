@@ -92,7 +92,7 @@ pub const GUIDE: &[Section] = &[
         title: "AI agents",
         parts: &[
             Part::Text(
-                "The app can ask an AI agent to write commit messages and to explain changes. It speaks the Agent Client Protocol, the open standard editors such as Zed and IntelliJ use, so it works with Claude Code, Codex, Gemini CLI and opencode.",
+                "The app can ask an AI agent to write commit messages and to explain changes. It speaks the Agent Client Protocol, the open standard editors such as Zed and IntelliJ use, so it works with Claude Code, Codex, Gemini CLI, opencode, Cursor and Grok.",
             ),
             Part::Points(&[
                 "Each agent signs in with its own command-line tool. The app never sees a password or token: if the tool is signed in, the agent answers.",
