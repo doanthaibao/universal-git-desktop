@@ -4,6 +4,10 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.12.1
+
+- The Commit button's label is centered in the button.
+
 ## 0.12.0
 
 - The agent joins code review. On an open pull or merge request, "Summarize"

@@ -227,7 +227,7 @@ h1, h2, p { margin: 0; }
 .dialog.wide { width: 560px; }
 .explanation-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .commit-actions { display: flex; gap: 8px; }
-.commit-actions .primary { flex: 1; }
+.commit-actions .primary { flex: 1; justify-content: center; }
 .agent-status { align-items: baseline; }
 .agent-name { font-weight: 500; min-width: 100px; }
 .agent-state { color: var(--ink-soft); font-size: 12px; }
