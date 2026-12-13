@@ -207,6 +207,11 @@ fn App() -> Element {
         {
             state.open_settings(section);
         }
+        // Same idea as the settings hook: open the Clone screen directly.
+        if std::env::var_os("MERGELINE_OPEN_CLONE").is_some() {
+            let mut state = state;
+            state.clone_open.set(true);
+        }
         if *state.check_updates.peek() {
             spawn(state.check_for_update());
         }
