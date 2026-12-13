@@ -8,7 +8,7 @@ and Linux follow.
 
 ![Staging changes in the dark theme](docs/screenshots/changes.png)
 
-Status: version 0.4, macOS. See [docs/PLAN.md](docs/PLAN.md) for what comes
+Status: version 0.15, macOS. See [docs/PLAN.md](docs/PLAN.md) for what comes
 next. Licensed under the [MIT License](LICENSE).
 
 ## Get the app
@@ -58,9 +58,9 @@ cargo run --release -p mergeline-app -- ~/code/project
   changes or a commit do. The chat docks beside your changes like an
   editor panel — multi-turn, streaming, and the agent asks permission in
   the conversation before running commands or changing files. The app
-  speaks the Agent Client Protocol — Claude Code, Codex, Gemini CLI and
-  opencode and Grok all work — and sign-in stays in each agent's own command-line
-  tool. The app never holds a token.
+  speaks the Agent Client Protocol — Claude Code, Codex, Gemini CLI,
+  opencode and Grok all work — and sign-in stays in each agent's own
+  command-line tool. The app never holds a token.
 - Fetch, pull and push, with Git's progress and its own words when it fails.
 - Open the repository in your editor or terminal app, chosen in Settings.
 

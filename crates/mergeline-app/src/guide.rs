@@ -80,7 +80,7 @@ pub const GUIDE: &[Section] = &[
             Part::Points(&[
                 "Stage or unstage a file with its button, or select it and press Enter. \"Stage all\" and \"Unstage all\" do the whole list.",
                 "Stage part of a file with \"Stage hunk\" above a block of changes, or put the cursor in the block and press s.",
-                "Write a message and press \"Commit\" (⌘↩ in the message box). Tick \"Amend the last commit\" to change the previous commit instead.",
+                "Write a message and press \"Commit\" (⌘↩ in the message box). Tick \"Amend the last commit\" to change the previous commit instead. \"Write with AI\" has the agent draft the message from the staged changes — the AI agents chapter.",
                 "\"Discard\" throws a file's or a block's changes away. This cannot be undone, so the app always asks first.",
             ]),
             Part::Text(
@@ -163,12 +163,13 @@ pub const GUIDE: &[Section] = &[
             ),
             Part::Points(&[
                 "Conversation shows the description, commits, checks and comments, with a box to add a comment.",
+                "\"Summarize\" has the agent read the request and say what it does and what deserves the closest look, in the chat panel beside the review. \"Draft\" beside the comment box writes a review comment into it for you to edit — it never posts itself. Both are in the AI agents chapter.",
                 "Files shows the diff. Click a line or move to it with the arrow keys; the panel below shows that line's comments and a box to add one. Press c to jump to the box.",
                 "\"Approve\" approves the request; the button then reads \"Revoke my approval\". GitHub does not let you approve your own pull request.",
                 "On GitHub, \"Request changes\" beside Send turns what you typed into a review that asks for changes. It is not offered on your own pull request, or on GitLab.",
                 "\"Resolve thread\" on a line comment marks it settled; \"Reopen thread\" undoes that.",
                 "Descriptions and comments are shown formatted. Links open in your browser. Images are not loaded; each appears as a link to the image.",
-                "\"Open on GitHub\" or \"Open on GitLab\" shows the request in your browser for anything the app does not do, such as merging.",
+                "\"Open on GitHub\" — or GitLab, or Bitbucket — shows the request in your browser for anything the app does not do, such as merging.",
             ]),
             Part::Text(
                 "Approvals and comments are sent to the forge straight away and are visible to everyone who can see the request.",
@@ -179,7 +180,7 @@ pub const GUIDE: &[Section] = &[
         title: "Comparing with an earlier version",
         parts: &[
             Part::Text(
-                "After a request is updated, you usually want to see only what is new. In Files, the Showing menu narrows the diff to what changed since an earlier point: a stored version on GitLab (one per push), or an earlier commit on GitHub.",
+                "After a request is updated, you usually want to see only what is new. In Files, the Showing menu narrows the diff to what changed since an earlier point: a stored version on GitLab (one per push), or an earlier commit on GitHub and Bitbucket.",
             ),
             Part::Text(
                 "While comparing, comments and viewed marks are hidden, because they belong to the whole diff. Choose \"All changes\" to get them back.",
@@ -221,6 +222,7 @@ pub const GUIDE: &[Section] = &[
                 "Type in the search box above the list to find a setting by name, then click a result to go to its section. Enter goes to the first result.",
                 "Appearance holds the theme, text sizes and compact rows. Syntax holds colouring, tab width and hiding whitespace-only changes.",
                 "Git edits your name, email and a few defaults in Git's own configuration, so Git on the command line sees the same values.",
+                "Accounts holds the sign-ins, and Sync keeps the settings themselves the same across your Macs — the next chapter.",
                 "External editor and Terminal choose the apps behind Editor (⇧⌘E) and Terminal (⇧⌘T) in the toolbar. \"Open in editor\" above a file's diff opens that file.",
             ]),
         ],
