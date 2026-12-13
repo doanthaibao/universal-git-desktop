@@ -172,6 +172,17 @@ it on a version tag.
   repository and clones it. The sign-in travels in Git's environment as a
   one-off setting, so it never lands in the clone's configuration — which
   is also what the end-to-end check asserts.
+- AI agents answer from inside the app (0.8.0), through the Agent Client
+  Protocol — the open standard Zed created and IntelliJ adopted — in a new
+  `mergeline-agent` crate. The app is a client: it spawns the agent's
+  adapter, opens a session in the repository and streams the answer.
+  Sign-in stays in each agent's own command-line tool; nothing is stored.
+  Phase one is deliberately small: "Write with AI" drafts the commit
+  message from the staged diff, and "Explain" answers for a file's changes
+  or a commit. Claude Code and Codex run through their adapters via `npx`
+  when the bare binary is absent, so there is nothing to install. Later
+  phases (a chat panel with permission mediation, review assistance) are
+  intentionally not built yet.
 
 ### Still to come: the roadmap
 

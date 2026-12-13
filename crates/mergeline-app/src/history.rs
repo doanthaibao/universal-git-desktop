@@ -11,6 +11,7 @@ use crate::state::AppState;
 #[component]
 pub fn HistoryTab() -> Element {
     let state = use_context::<AppState>();
+    let agents = use_context::<crate::agent_state::AgentState>();
     let commits = state.commits.read().clone();
     let selected = state.selected_commit.read().clone();
     let complete = *state.commits_complete.read();
@@ -99,6 +100,25 @@ pub fn HistoryTab() -> Element {
                 if let Some(commit) = current {
                     header { class: "commit-head",
                         h2 { "{subject}" }
+                        if agents.any_ready() {
+                            button {
+                                class: "mini",
+                                "data-testid": "explain-commit",
+                                title: "Explain this commit with an AI agent",
+                                onclick: {
+                                    let oid = commit.oid.clone();
+                                    let subject = subject.clone();
+                                    move |_| {
+                                        let oid = oid.clone();
+                                        let subject = subject.clone();
+                                        async move {
+                                            explain_commit(agents, state, oid, subject).await;
+                                        }
+                                    }
+                                },
+                                "Explain"
+                            }
+                        }
                         if !body.is_empty() {
                             pre { class: "commit-body", "{body}" }
                         }
@@ -126,5 +146,23 @@ pub fn HistoryTab() -> Element {
                 }
             }
         }
+    }
+}
+
+/// Explains one commit: its patch is gathered in the background, then the
+/// agent's answer streams into the explanation dialog.
+async fn explain_commit(
+    agents: crate::agent_state::AgentState,
+    mut state: AppState,
+    oid: String,
+    subject: String,
+) {
+    let Some(repo) = state.repo.peek().clone() else {
+        return;
+    };
+    let title = format!("What does the commit '{subject}' do?");
+    match crate::state::blocking(move || repo.commit_patch(&oid)).await {
+        Ok(patch) => agents.explain(state, title, patch),
+        Err(err) => state.fail(err),
     }
 }

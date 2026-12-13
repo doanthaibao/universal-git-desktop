@@ -1,5 +1,6 @@
 //! Mergeline's desktop application.
 
+mod agent_state;
 mod bench;
 mod branches;
 mod changes;
@@ -193,8 +194,11 @@ fn App() -> Element {
     use_context_provider(|| reviews);
     let clone = use_hook(CloneState::new);
     use_context_provider(|| clone);
+    let agents = use_hook(crate::agent_state::AgentState::new);
+    use_context_provider(|| agents);
 
     use_future(move || async move {
+        agents.refresh();
         if let Some(path) = startup_repo(&state) {
             state.open(path).await;
         }
@@ -281,6 +285,7 @@ fn App() -> Element {
                 }
             }
             ConfirmDialog {}
+            crate::dialog::ExplanationDialog {}
         }
     }
 }

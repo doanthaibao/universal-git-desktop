@@ -4,6 +4,20 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.8.0
+
+- AI agents answer from inside the app. With changes staged, "Write with AI"
+  in the commit box writes the message for them — you read it and press
+  Commit yourself. "Explain" above a file's diff or beside a commit in
+  History says what the change does in a sentence or two.
+- The app speaks the Agent Client Protocol, the open standard that Zed and
+  IntelliJ use, so it works with Claude Code, Codex, Gemini CLI and opencode
+  rather than any one vendor. Each agent signs in with its own command-line
+  tool; the app never sees a password or token.
+- Settings gains an "AI agents" section: which agents are installed, which
+  one to ask. Claude Code and Codex run through a small adapter that the
+  app runs through Node.js when it is present — nothing to install by hand.
+
 ## 0.7.0
 
 - Cloning becomes a screen of its own, reached from Home. It lists your

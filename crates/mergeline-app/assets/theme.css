@@ -224,6 +224,13 @@ h1, h2, p { margin: 0; }
 .dialog h2 { font: 600 15px/1.3 var(--font-ui); overflow-wrap: anywhere; }
 .dialog p { margin: 10px 0 18px; color: var(--ink-soft); }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.dialog.wide { width: 560px; }
+.explanation-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.commit-actions { display: flex; gap: 8px; }
+.commit-actions .primary { flex: 1; }
+.agent-status { align-items: baseline; }
+.agent-name { font-weight: 500; min-width: 100px; }
+.agent-state { color: var(--ink-soft); font-size: 12px; }
 
 /* Welcome */
 .welcome { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 12px; background: var(--paper-raised); }

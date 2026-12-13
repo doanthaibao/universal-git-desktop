@@ -12,6 +12,7 @@ name = "mergeline"
 path = "src/main.rs"
 
 [dependencies]
+mergeline-agent.workspace = true
 mergeline-core.workspace = true
 mergeline-forge.workspace = true
 mergeline-git.workspace = true

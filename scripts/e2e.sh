@@ -58,6 +58,7 @@ MERGELINE_E2E=1 MERGELINE_CONFIG_DIR="$work/config" MERGELINE_NO_KEYRING=1 \
   MERGELINE_E2E_TRIGGER="$work/trigger" \
   MERGELINE_BITBUCKET_API="http://127.0.0.1:$port/bb" \
   MERGELINE_PICK_FOLDER="$work/clone-parent" \
+  MERGELINE_AGENT_COMMAND="python3 $PWD/crates/mergeline-agent/tests/fake_agent.py" \
   MERGELINE_GITLAB_API="http://127.0.0.1:$port/gl" GITLAB_TOKEN=mock-token \
   "$MERGELINE_BIN" "$repo"
 

@@ -50,6 +50,18 @@ The left side lists Staged files (what the next commit will contain) and Changes
 
 Single blocks can be staged only in files that were modified. A new, deleted or binary file is staged as a whole.
 
+## AI agents
+
+The app can ask an AI agent to write commit messages and to explain changes. It speaks the Agent Client Protocol, the open standard editors such as Zed and IntelliJ use, so it works with Claude Code, Codex, Gemini CLI and opencode.
+
+- Each agent signs in with its own command-line tool. The app never sees a password or token: if the tool is signed in, the agent answers.
+- Claude Code and Codex run through a small adapter. When Node.js is installed the app runs it for you; nothing needs to be installed by hand.
+- Choose the agent in Settings under "AI agents", which also shows what is installed.
+- With changes staged, "Write with AI" in the commit box writes the message for them; you read it and press Commit yourself.
+- "Explain" above a file's diff or next to a commit in History answers what the change does, in a sentence or two.
+
+What you send — the diff — goes to the model the agent is signed into. Nothing is committed, pushed or posted on its own: the app asks, you decide.
+
 ## Branches
 
 Press the branch name in the toolbar (⌘B) to open the branch menu.

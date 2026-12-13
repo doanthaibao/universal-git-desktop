@@ -44,3 +44,41 @@ pub fn ConfirmDialog() -> Element {
         }
     }
 }
+
+#[component]
+pub fn ExplanationDialog() -> Element {
+    let agents = use_context::<crate::agent_state::AgentState>();
+    let Some((title, text)) = agents.explanation.read().clone() else {
+        return rsx! {};
+    };
+    let busy = agents.busy.read().is_some();
+    rsx! {
+        div { class: "backdrop", onclick: move |_| agents.close_explanation(),
+            div {
+                class: "dialog wide",
+                role: "dialog",
+                aria_modal: "true",
+                aria_labelledby: "explanation-title",
+                "data-testid": "explanation",
+                onclick: move |e| e.stop_propagation(),
+                h2 { id: "explanation-title", "{title}" }
+                if text.is_empty() && busy {
+                    p { class: "hint", "Thinking…" }
+                } else {
+                    p { class: "explanation-text", "data-testid": "explanation-text", "{text}" }
+                }
+                div { class: "dialog-actions",
+                    button {
+                        class: "action",
+                        "data-testid": "explanation-close",
+                        onmounted: move |e| async move {
+                            let _ = e.set_focus(true).await;
+                        },
+                        onclick: move |_| agents.close_explanation(),
+                        "Close"
+                    }
+                }
+            }
+        }
+    }
+}

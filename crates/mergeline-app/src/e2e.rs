@@ -498,7 +498,107 @@ async fn steps(repo: PathBuf, report: &mut impl FnMut(&str)) -> Step {
     report("the repository button shows Home; a recent entry reopens it");
     settings_steps(report).await?;
     review_steps(report).await?;
-    clone_steps(report).await
+    clone_steps(report).await?;
+    agent_steps(report).await
+}
+
+/// The AI agent steps run against a pretend agent speaking the real
+/// protocol, pointed at by MERGELINE_AGENT_COMMAND: the commit message it
+/// streams lands in the box, the commit is really made with it, and the
+/// explain dialog streams too.
+async fn agent_steps(report: &mut impl FnMut(&str)) -> Step {
+    if std::env::var_os("MERGELINE_AGENT_COMMAND").is_none() {
+        return Err(
+            "MERGELINE_AGENT_COMMAND is not set; the agent steps need the pretend agent"
+                .to_string(),
+        );
+    }
+    // The clone of me/app is open from the clone steps. A change on disk,
+    // then re-read, gives the agent something to write about.
+    let parent =
+        std::env::var("MERGELINE_PICK_FOLDER").map_err(|_| "no clone parent".to_string())?;
+    let clone = Path::new(&parent).join("app");
+    std::fs::write(
+        clone.join("notes.txt"),
+        "notes
+and a new line
+",
+    )
+    .map_err(|e| e.to_string())?;
+    click("[data-testid=refresh]").await?;
+    wait_for("the change listed", &exists(&row("notes.txt", "unstaged"))).await?;
+    click("[data-testid=stage-all]").await?;
+    wait_for("the change staged", &exists(&row("notes.txt", "staged"))).await?;
+
+    click("[data-testid=write-with-ai]").await?;
+    wait_for(
+        "the streamed message in the box",
+        "document.querySelector('[data-testid=commit-message]').value === 'Fake answer part two part three'",
+    )
+    .await?;
+    report("Write with AI streams the agent's commit message into the box");
+
+    click("[data-testid=commit]").await?;
+    wait_until("the commit really made with the agent's message", || {
+        git(&clone, &["log", "-1", "--format=%s"]) == "Fake answer part two part three"
+    })
+    .await?;
+    report("the commit is made with the message the agent wrote");
+
+    // Explaining that commit in History streams into the dialog.
+    click("[data-testid=tab-history]").await?;
+    wait_for("the commit in history", &exists("[data-testid=commit-row]")).await?;
+    click("[data-testid=commit-row]:nth-child(1)").await?;
+    click("[data-testid=explain-commit]").await?;
+    wait_for(
+        "the explanation streaming in",
+        &text_has("[data-testid=explanation-text]", "Fake answer"),
+    )
+    .await?;
+    click("[data-testid=explanation-close]").await?;
+    report("Explain streams the agent's answer about a commit");
+
+    // And the changes-side explain on a fresh edit.
+    std::fs::write(
+        clone.join("notes.txt"),
+        "notes
+and a new line
+plus more
+",
+    )
+    .map_err(|e| e.to_string())?;
+    click("[data-testid=tab-changes]").await?;
+    click("[data-testid=refresh]").await?;
+    wait_for(
+        "the new change listed",
+        &exists(&row("notes.txt", "unstaged")),
+    )
+    .await?;
+    click(&row("notes.txt", "unstaged")).await?;
+    click("[data-testid=explain-file]").await?;
+    wait_for(
+        "the file explanation streaming in",
+        &text_has("[data-testid=explanation-text]", "Fake answer"),
+    )
+    .await?;
+    click("[data-testid=explanation-close]").await?;
+    // Leave the repository as it was: unstage nothing, the change is unstaged.
+    report("Explain answers for a changed file too");
+
+    // Settings lists the agents the machine offers.
+    js("window.dispatchEvent(new KeyboardEvent('keydown', { key: ',', metaKey: true })); return true;").await?;
+    wait_for("Settings open", &exists("[data-testid=settings]")).await?;
+    click("[data-testid=settings-nav-agents]").await?;
+    wait_for("the agents section", &exists("[data-testid=agent-claude]")).await?;
+    wait_for(
+        "Claude ready through the override",
+        &text_has("[data-testid=agent-claude]", "Ready"),
+    )
+    .await?;
+    report("Settings shows the agents and which are ready");
+    js("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return true;")
+        .await?;
+    Ok(())
 }
 
 /// The Clone screen: search as you type, filter by forge, pick one, clone it.
@@ -783,8 +883,8 @@ async fn settings_steps(report: &mut impl FnMut(&str)) -> Step {
 
     click("[data-testid=open-settings]").await?;
     wait_for(
-        "all eleven sections in the left panel",
-        &count("[role=tab][data-testid^=settings-nav-]", 11),
+        "all twelve sections in the left panel",
+        &count("[role=tab][data-testid^=settings-nav-]", 12),
     )
     .await?;
     press("[data-testid=settings-nav-updates]", "ArrowDown").await?;
@@ -910,7 +1010,7 @@ async fn settings_steps(report: &mut impl FnMut(&str)) -> Step {
     )
     .await?;
     report(
-        "Settings is a page with a left panel of eleven sections, moved through by click or arrow keys",
+        "Settings is a page with a left panel of twelve sections, moved through by click or arrow keys",
     );
 
     let opened = || {
@@ -1030,7 +1130,7 @@ async fn settings_steps(report: &mut impl FnMut(&str)) -> Step {
     .await?;
     wait_for(
         "the search cleared and all sections back",
-        &count("[role=tab][data-testid^=settings-nav-]", 11),
+        &count("[role=tab][data-testid^=settings-nav-]", 12),
     )
     .await?;
     fill("[data-testid=settings-search]", "dark").await?;

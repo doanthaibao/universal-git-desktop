@@ -86,6 +86,47 @@ impl Repo {
         Ok(status::parse(&output.stdout))
     }
 
+    /// Everything staged, as one patch: what an agent is shown when it is
+    /// asked to write the commit message.
+    pub fn staged_patch(&self) -> GitResult<String> {
+        let output = self.git(&["diff", "--no-color", "--no-ext-diff", "-M", "--cached"])?;
+        Ok(output.stdout)
+    }
+
+    /// The patch of one commit, for "explain this commit" and the like.
+    pub fn commit_patch(&self, oid: &str) -> GitResult<String> {
+        let output = self.git(&[
+            "show",
+            "--no-color",
+            "--no-ext-diff",
+            "-M",
+            "--format=%h %s%n%an, %ad",
+            oid,
+        ])?;
+        Ok(output.stdout)
+    }
+
+    /// The diff of one status entry as raw patch text, for showing an agent.
+    pub fn entry_patch(&self, entry: &StatusEntry, side: DiffSide) -> GitResult<String> {
+        let mut base = vec!["diff", "--no-color", "--no-ext-diff", "-M"];
+        let output = match side {
+            DiffSide::Staged => {
+                base.extend(["--cached", "--", &entry.path]);
+                base.extend(entry.orig_path.as_deref());
+                self.git(&base)?
+            }
+            DiffSide::Unstaged if entry.untracked => {
+                base.extend(["--no-index", "--", "/dev/null", &entry.path]);
+                run(&self.root, &base, None, &[1])?
+            }
+            DiffSide::Unstaged => {
+                base.extend(["--", &entry.path]);
+                self.git(&base)?
+            }
+        };
+        Ok(output.stdout)
+    }
+
     /// The diff of one status entry on the given side.
     pub fn diff_entry(&self, entry: &StatusEntry, side: DiffSide) -> GitResult<Vec<DiffFile>> {
         self.diff_entry_with(entry, side, false)

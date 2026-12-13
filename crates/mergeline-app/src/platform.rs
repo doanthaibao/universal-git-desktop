@@ -243,6 +243,8 @@ pub struct Prefs {
     pub notify_review: bool,
     /// How often to look for such requests, in minutes.
     pub notify_minutes: u8,
+    /// The AI agent to ask, as a position in `mergeline-agent`'s list.
+    pub agent: u8,
 }
 
 impl Default for Prefs {
@@ -258,6 +260,7 @@ impl Default for Prefs {
             terminal: 0,
             notify_review: true,
             notify_minutes: 5,
+            agent: 0,
         }
     }
 }

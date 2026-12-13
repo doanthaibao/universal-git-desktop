@@ -219,6 +219,8 @@ fn FileRow(entry: StatusEntry, side: DiffSide, is_selected: bool) -> Element {
 #[component]
 fn CommitBox() -> Element {
     let mut state = use_context::<AppState>();
+    let agents = use_context::<crate::agent_state::AgentState>();
+    let writing = agents.busy.read().is_some();
     let message = state.message.read().clone();
     let amend = *state.amend.read();
     let staged = state.status.read().staged().count();
@@ -263,13 +265,28 @@ fn CommitBox() -> Element {
                     "Amend the last commit"
                 }
             }
-            button {
-                class: "action primary",
-                r#type: "submit",
-                "data-testid": "commit",
-                disabled: !ready,
-                title: "Commit (⌘↩)",
-                "{label}"
+            div { class: "commit-actions",
+                button {
+                    class: "action primary",
+                    r#type: "submit",
+                    "data-testid": "commit",
+                    disabled: !ready,
+                    title: "Commit (⌘↩)",
+                    "{label}"
+                }
+                if agents.any_ready() {
+                    button {
+                        class: "action",
+                        r#type: "button",
+                        "data-testid": "write-with-ai",
+                        disabled: staged == 0 || writing,
+                        title: "Write the message from the staged changes with an AI agent",
+                        onclick: move |_| async move {
+                            agents.write_commit_message(state).await;
+                        },
+                        if writing { "Writing…" } else { "Write with AI" }
+                    }
+                }
             }
             if !ready && staged == 0 && !amend {
                 p { class: "hint", "Stage a change to commit it." }
@@ -281,6 +298,7 @@ fn CommitBox() -> Element {
 #[component]
 fn DiffPane() -> Element {
     let state = use_context::<AppState>();
+    let agents = use_context::<crate::agent_state::AgentState>();
     let selected = state.selected.read().clone();
     let diff = state.diff.read().clone();
     let clean = state.status.read().entries.is_empty();
@@ -325,6 +343,24 @@ fn DiffPane() -> Element {
                         move |_| state.open_in_editor(Some(path.clone()))
                     },
                     "Open in editor"
+                }
+                if agents.any_ready() {
+                    button {
+                        class: "mini",
+                        "data-testid": "explain-file",
+                        title: "Explain this change with an AI agent",
+                        onclick: {
+                            let path = selected.path.clone();
+                            let side = selected.side;
+                            move |_| {
+                                let path = path.clone();
+                                async move {
+                                    explain_entry(agents, state, path, side).await;
+                                }
+                            }
+                        },
+                        "Explain"
+                    }
                 }
                 span { class: "tag", "{side_label}" }
                 if let Some(diff) = &diff {
@@ -406,5 +442,32 @@ mod tests {
         );
         assert_eq!(neighbour(&items, &at("a", DiffSide::Staged), -1), None);
         assert_eq!(neighbour(&items, &at("b", DiffSide::Unstaged), 1), None);
+    }
+}
+
+/// Explains one file's changes: the patch is gathered in the background,
+/// then the agent's answer streams into the explanation dialog.
+async fn explain_entry(
+    agents: crate::agent_state::AgentState,
+    mut state: AppState,
+    path: String,
+    side: DiffSide,
+) {
+    let Some(repo) = state.repo.peek().clone() else {
+        return;
+    };
+    let entry = state
+        .status
+        .peek()
+        .entries
+        .iter()
+        .find(|entry| entry.path == path)
+        .cloned();
+    let Some(entry) = entry else { return };
+    let title = format!("What changed in {}", path);
+    match crate::state::blocking(move || repo.entry_patch(&entry, side)).await {
+        Ok(patch) if patch.trim().is_empty() => state.fail("There is no change to explain."),
+        Ok(patch) => agents.explain(state, title, patch),
+        Err(err) => state.fail(err),
     }
 }

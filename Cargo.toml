@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.7.0"
+version = "0.8.0"
 edition = "2024"
 rust-version = "1.90"
 publish = false
@@ -15,6 +15,7 @@ mergeline-core = { path = "crates/mergeline-core" }
 mergeline-forge = { path = "crates/mergeline-forge" }
 mergeline-git = { path = "crates/mergeline-git" }
 mergeline-view = { path = "crates/mergeline-view" }
+mergeline-agent = { path = "crates/mergeline-agent" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

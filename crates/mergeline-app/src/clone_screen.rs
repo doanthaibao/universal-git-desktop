@@ -31,7 +31,7 @@ pub fn CloneScreen() -> Element {
     let selected = *clone.selected.read();
     let filter = clone.filter.read().clone();
     let accounts = clone.signed_in_accounts(reviews);
-    let visible: Vec<(usize, Hit)> = hits.iter().cloned().take(shown).enumerate().collect();
+    let visible: Vec<(usize, Hit)> = hits.iter().take(shown).cloned().enumerate().collect();
     let more = hits.len() > shown;
     let chosen = selected.and_then(|index| hits.get(index).cloned());
 

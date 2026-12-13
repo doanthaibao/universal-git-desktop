@@ -72,6 +72,7 @@ pub enum Section {
     Notifications,
     Keyboard,
     Accounts,
+    Agents,
     Git,
     Syntax,
     Editor,
@@ -81,12 +82,13 @@ pub enum Section {
 }
 
 impl Section {
-    pub const ALL: [Section; 11] = [
+    pub const ALL: [Section; 12] = [
         Section::General,
         Section::Appearance,
         Section::Notifications,
         Section::Keyboard,
         Section::Accounts,
+        Section::Agents,
         Section::Git,
         Section::Syntax,
         Section::Editor,
@@ -102,6 +104,7 @@ impl Section {
             Section::Notifications => "Notifications",
             Section::Keyboard => "Keyboard",
             Section::Accounts => "Accounts",
+            Section::Agents => "AI agents",
             Section::Git => "Git",
             Section::Syntax => "Syntax",
             Section::Editor => "External editor",
@@ -126,6 +129,7 @@ impl Section {
                 "Notifications" => "notifications",
                 "Keyboard" => "keyboard",
                 "Accounts" => "accounts",
+                "AI agents" => "agents",
                 "Git" => "git",
                 "Syntax" => "syntax",
                 "Terminal" => "terminal",
@@ -451,6 +455,9 @@ pub fn SettingsScreen() -> Element {
                         if checking { "Checking…" } else { "Check accounts" }
                     }
                     },
+                    Section::Agents => rsx! {
+                        AgentsSection {}
+                    },
                     Section::Updates => rsx! {
                         div { "data-testid": "updates",
                     p { class: "account", "data-testid": "update-status",
@@ -586,6 +593,59 @@ pub fn SettingsScreen() -> Element {
     }
 }
 
+/// The AI agents section: what is on the machine, and which one the app
+/// asks. Agents sign in through their own command-line tools; the app never
+/// holds a token.
+#[component]
+fn AgentsSection() -> Element {
+    let state = use_context::<AppState>();
+    let agents = use_context::<crate::agent_state::AgentState>();
+    let prefs = *state.prefs.read();
+    rsx! {
+        p { class: "hint",
+            "AI agents can write commit messages and explain changes. Each agent signs in with its own command-line tool — nothing is stored in the app."
+        }
+        label { class: "settings-row",
+            "Ask"
+            select {
+                "data-testid": "agent-choice",
+                onchange: move |e| {
+                    state.set_prefs(Prefs { agent: e.value().parse().unwrap_or(0), ..prefs });
+                },
+                for (index, setup) in agents.setups.read().iter().enumerate() {
+                    option {
+                        value: "{index}",
+                        selected: prefs.agent as usize == index,
+                        disabled: setup.command.is_none(),
+                        if setup.command.is_some() {
+                            "{setup.kind.name()}"
+                        } else {
+                            "{setup.kind.name()} (not installed)"
+                        }
+                    }
+                }
+            }
+        }
+        for setup in agents.setups.read().iter() {
+            div { class: "settings-row agent-status", "data-testid": "agent-{setup.kind.cli()}",
+                span { class: "agent-name", "{setup.kind.name()}" }
+                span { class: "agent-state",
+                    if setup.command.is_some() {
+                        "Ready"
+                    } else if setup.cli_present {
+                        "{setup.kind.cli()} is installed; its agent adapter is not"
+                    } else {
+                        "Not installed"
+                    }
+                }
+            }
+        }
+        p { class: "hint",
+            "To use Claude Code, install claude-agent-acp. Codex uses codex-acp. Gemini CLI and opencode speak the agent protocol themselves."
+        }
+    }
+}
+
 /// A menu of apps: "the first one installed", then each app, with those
 /// that are not installed greyed out.
 #[component]
@@ -628,6 +688,11 @@ const INDEX: &[(Section, &str, &str)] = &[
         Section::General,
         "What the app shows when it starts",
         "launch startup open last repository welcome",
+    ),
+    (
+        Section::Agents,
+        "Which AI agent to ask",
+        "claude codex gemini opencode commit message explain artificial intelligence",
     ),
     (
         Section::General,

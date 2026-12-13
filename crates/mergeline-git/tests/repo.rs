@@ -590,3 +590,29 @@ fn clone_reports_failure_in_plain_words() {
     .unwrap_err();
     assert!(err.to_string().contains("does not exist"));
 }
+
+#[test]
+fn staged_patch_holds_the_staged_change() {
+    let dir = TempDir::new().unwrap();
+    git(dir.path(), &["init", "-q"]);
+    git(dir.path(), &["config", "user.name", "T"]);
+    git(dir.path(), &["config", "user.email", "t@t"]);
+    fs::write(dir.path().join("a.txt"), "one\n").unwrap();
+    git(dir.path(), &["add", "a.txt"]);
+    git(dir.path(), &["commit", "-q", "-m", "first"]);
+    fs::write(dir.path().join("a.txt"), "one\ntwo\n").unwrap();
+    git(dir.path(), &["add", "a.txt"]);
+    fs::write(dir.path().join("a.txt"), "one\ntwo\nthree\n").unwrap();
+
+    let repo = Repo::open(dir.path()).unwrap();
+    let patch = repo.staged_patch().unwrap();
+    assert!(patch.contains("+two"), "the staged line is in: {patch}");
+    assert!(
+        !patch.contains("+three"),
+        "the unstaged line is not: {patch}"
+    );
+
+    let shown = repo.commit_patch("HEAD").unwrap();
+    assert!(shown.contains("first"), "the subject is in: {shown}");
+    assert!(shown.contains("+one"), "the added line is in: {shown}");
+}
