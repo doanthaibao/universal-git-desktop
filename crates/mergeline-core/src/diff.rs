@@ -79,3 +79,55 @@ impl DiffFile {
         (added, removed)
     }
 }
+
+/// The files written back as unified-diff text: what a review fetched from a
+/// forge looks like as a patch, for showing to people or to AI agents. Not a
+/// byte-exact reconstruction — context markers and headers are canonical —
+/// but readable and accurate about what changed.
+pub fn patch_text(files: &[DiffFile]) -> String {
+    let mut out = String::new();
+    for file in files {
+        out.push_str(&format!(
+            "diff --git a/{} b/{}\n",
+            file.old_path, file.new_path
+        ));
+        match file.status {
+            FileStatus::Added => out.push_str("new file\n"),
+            FileStatus::Deleted => out.push_str("deleted file\n"),
+            FileStatus::Renamed => {
+                out.push_str(&format!("rename from {}\n", file.old_path));
+                out.push_str(&format!("rename to {}\n", file.new_path));
+            }
+            FileStatus::Modified => {}
+        }
+        if file.binary {
+            out.push_str("Binary files differ\n\n");
+            continue;
+        }
+        out.push_str(&format!(
+            "--- a/{}\n+++ b/{}\n",
+            file.old_path, file.new_path
+        ));
+        for hunk in &file.hunks {
+            out.push_str(&format!(
+                "@@ -{},{} +{},{} @@ {}\n",
+                hunk.old_start, hunk.old_len, hunk.new_start, hunk.new_len, hunk.section
+            ));
+            for line in &hunk.lines {
+                let marker = match line.kind {
+                    LineKind::Added => '+',
+                    LineKind::Removed => '-',
+                    LineKind::Context => ' ',
+                };
+                out.push(marker);
+                out.push_str(&line.text);
+                out.push('\n');
+                if line.no_newline {
+                    out.push_str("\\ No newline at end of file\n");
+                }
+            }
+        }
+        out.push('\n');
+    }
+    out
+}

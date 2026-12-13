@@ -19,7 +19,7 @@ use crate::state::{AppState, blocking};
 const PATCH_CAP: usize = 50_000;
 
 /// One piece of a prompt's answer crossing from the agent's thread.
-enum PromptEvent {
+pub enum PromptEvent {
     Chunk(String),
     Done(Result<(), String>),
 }
@@ -174,18 +174,24 @@ impl AgentState {
     }
 
     /// Sends a prompt to the conversation. Answers stream into the items.
-    pub fn ask(mut self, mut state: AppState, text: String) {
-        let text = text.trim().to_string();
-        if text.is_empty() {
+    pub fn ask(self, state: AppState, text: String) {
+        let shown = text.trim().to_string();
+        self.ask_shown(state, shown.clone(), shown);
+    }
+
+    /// Sends `prompt` while the conversation shows `shown` as what was asked —
+    /// a review's prompt carries the whole diff, which no one wants to scroll.
+    pub fn ask_shown(mut self, mut state: AppState, shown: String, prompt: String) {
+        if prompt.trim().is_empty() {
             return;
         }
         let Some(session) = self.ensure_session(state) else {
             state.fail("No AI agent is set up. See Settings, under AI agents.");
             return;
         };
-        self.items.write().push(ChatItem::User(text.clone()));
+        self.items.write().push(ChatItem::User(shown));
         self.streaming.set(true);
-        session.prompt(text);
+        session.prompt(prompt);
     }
 
     /// Answers a permission request showing in the conversation.
@@ -337,6 +343,19 @@ impl AgentState {
     pub fn close_explanation(mut self) {
         self.explanation.set(None);
     }
+
+    /// Starts a one-shot prompt whose answer streams back on the returned
+    /// channel — the review screen's drafts land in a text box, not the chat.
+    /// `None` when no agent can run; the caller is told through the notice bar.
+    pub fn stream_prompt(
+        self,
+        state: AppState,
+        cwd: PathBuf,
+        prompt: String,
+    ) -> Option<tokio::sync::mpsc::UnboundedReceiver<PromptEvent>> {
+        let command = self.command(state, state.prefs.peek().agent)?;
+        Some(run_prompt(command, cwd, prompt).0)
+    }
 }
 
 /// Runs the prompt on its own thread with its own runtime — proven ground,
@@ -371,7 +390,7 @@ fn run_prompt(
 }
 
 /// The patch, shortened when it is too big to be worth sending.
-fn cap(patch: &str) -> String {
+pub(crate) fn cap(patch: &str) -> String {
     if patch.len() <= PATCH_CAP {
         return patch.to_string();
     }

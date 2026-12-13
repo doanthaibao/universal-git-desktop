@@ -103,6 +103,8 @@ pub const GUIDE: &[Section] = &[
                 "The \"Agent\" button in the toolbar opens the chat beside your changes, the way editors do it: ask anything about the repository while the diff stays in view, and the answer streams in. When the agent wants to run a command or change a file, it asks right there in the conversation and you allow or refuse.",
                 "The header shows which repository the agent works in; the combobox there moves the chat to another of your recent repositories, starting over since the agent's memory cannot move.",
                 "\"New conversation\" ends the chat and the agent; nothing carries over.",
+                "In Reviews, \"Summarize\" on an open request asks the agent to read it — title, description, commits and diff — and say what it does, what is risky and what deserves the closest look. The panel opens beside the review so the diff stays in view.",
+                "\"Draft\" beside a request's comment box writes a review comment into the box. Read it, change it, and press Send or Request changes yourself: a draft never posts itself.",
             ]),
             Part::Text(
                 "What you send — the diff — goes to the model the agent is signed into. Nothing is committed, pushed or posted on its own: the app asks, you decide.",

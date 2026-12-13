@@ -68,6 +68,9 @@ cargo run --release -p mergeline-app -- ~/code/project
 
 - Reviews: one list of the open pull and merge requests that involve you on
   GitHub, GitLab and Bitbucket, filtered by review state and by author.
+  "Summarize" has the agent read the request and say what matters before
+  you start, and "Draft" writes a review comment into the box for you to
+  edit and send — it never posts anything itself.
 - A notification when a new request names you as reviewer; the count shows
   on the rail until you look.
 - Open a request to read its description, commits, checks and conversation —

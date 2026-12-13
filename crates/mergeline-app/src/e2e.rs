@@ -1505,6 +1505,65 @@ async fn review_steps(report: &mut impl FnMut(&str)) -> Step {
     .await?;
     report("a review asking for changes is sent from the comment box on GitHub");
 
+    // Phase 3: the agent beside the review. Summarize opens the chat panel
+    // and streams there; Draft streams into the comment box but never sends
+    // itself — the thread count must not move until the user presses Send.
+    click("[data-testid=summarize-ai]").await?;
+    wait_for(
+        "the chat open beside the review",
+        "document.querySelector('[data-testid=agent-screen]') !== null && document.querySelector('.reviews') !== null",
+    )
+    .await?;
+    wait_for(
+        "the short question in the conversation",
+        &text_has(
+            "[data-testid=chat-user]",
+            "Summarize acme/app#7: Add search",
+        ),
+    )
+    .await?;
+    wait_for(
+        "the summary streaming in",
+        &text_has("[data-testid=chat-agent]", "Fake answer"),
+    )
+    .await?;
+    report("Summarize opens the chat beside the review and streams the request's summary");
+
+    let threads_before = js(
+        "return document.querySelectorAll('[data-testid=conversation] [data-testid=thread]').length;",
+    )
+    .await?;
+    click("[data-testid=draft-ai]").await?;
+    wait_for(
+        "the draft streaming into the comment box",
+        "document.querySelector('[data-testid=comment-box]').value.includes('Fake answer')",
+    )
+    .await?;
+    wait_for(
+        "the drafting to finish",
+        &text_is("[data-testid=draft-ai]", "Draft"),
+    )
+    .await?;
+    let threads_after = js(
+        "return document.querySelectorAll('[data-testid=conversation] [data-testid=thread]').length;",
+    )
+    .await?;
+    if threads_before != threads_after {
+        return Err("the draft posted itself: the thread count moved without Send".to_string());
+    }
+    report("Draft streams a review comment into the box and never posts it itself");
+
+    // Leave nothing behind: the box emptied, the conversation reset so the
+    // agent steps still count from the first turn, the panel closed.
+    fill("[data-testid=comment-box]", "").await?;
+    click("[data-testid=new-conversation]").await?;
+    click("[data-testid=toggle-agent]").await?;
+    wait_for(
+        "the chat closed",
+        &format!("!{}", exists("[data-testid=agent-screen]")),
+    )
+    .await?;
+
     click("[data-testid=pane-files]").await?;
     wait_for("the request's diff", &exists(".diff-window .row.added")).await?;
     wait_for(

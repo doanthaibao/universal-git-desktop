@@ -279,7 +279,14 @@ fn App() -> Element {
                 } else if *state.settings_open.read() {
                     SettingsScreen {}
                 } else if *reviews.open.read() {
-                    ReviewScreen {}
+                    div { class: "repo-body",
+                        div { class: "review-wrap",
+                            ReviewScreen {}
+                        }
+                        if *state.agent_open.read() {
+                            agent_screen::AgentScreen {}
+                        }
+                    }
                 } else if open {
                     Toolbar {}
                     div { class: "repo-body",

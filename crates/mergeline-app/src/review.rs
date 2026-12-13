@@ -9,12 +9,88 @@ use dioxus::prelude::*;
 use mergeline_core::review::{Checks, Request, RequestDetail, Side, Thread};
 use mergeline_view::time::ago;
 
+use crate::agent_state::{AgentState, PromptEvent, cap};
 use crate::diff_view::{DiffView, ROW_HEIGHT, scroll_to};
 use crate::platform;
 use crate::review_state::{
     AuthorFilter, Pane, ReviewFilter, ReviewState, file_at, filtered, line_target, reviewed_word,
     thread_rows,
 };
+
+/// Everything the agent needs to know about the open request, as prompt
+/// text: what it is, who wrote it, its commits, and the whole diff.
+fn request_material(
+    detail: &RequestDetail,
+    files: Option<&[mergeline_core::diff::DiffFile]>,
+) -> String {
+    let mut text = format!(
+        "Review request: {}\nBy: {}\nMerges {} into {}\n\nDescription:\n{}\n\nCommits:\n",
+        detail.request.title,
+        detail.request.author,
+        detail.source_branch,
+        detail.target_branch,
+        if detail.body.trim().is_empty() {
+            "(none)"
+        } else {
+            detail.body.trim()
+        }
+    );
+    for commit in &detail.commits {
+        let short: String = commit.sha.chars().take(7).collect();
+        text.push_str(&format!("- {short} {}\n", commit.title));
+    }
+    match files {
+        Some(files) if !files.is_empty() => {
+            text.push_str("\nDiff:\n");
+            text.push_str(&mergeline_core::diff::patch_text(files));
+        }
+        _ => text.push_str("\nThe diff has not loaded or is empty.\n"),
+    }
+    text
+}
+
+/// Starts the agent drafting into `text`: the request and its diff go in
+/// the prompt, the answer streams into the box, and sending stays the
+/// user's own button press — a draft never posts itself.
+fn start_draft(
+    state: ReviewState,
+    mut app: crate::state::AppState,
+    agents: AgentState,
+    mut text: Signal<String>,
+    mut drafting: Signal<bool>,
+) {
+    let Some(detail) = state.detail.peek().clone() else {
+        return;
+    };
+    let material = {
+        let diff = state.diff.peek();
+        let files = diff.as_ref().map(|diff| diff.files.as_slice());
+        cap(&request_material(&detail, files))
+    };
+    let prompt =
+        mergeline_agent::build_prompt(mergeline_agent::REVIEW_DRAFT_INSTRUCTION, &material);
+    let Some(cwd) = agents.chat_dir(app) else {
+        return;
+    };
+    let Some(mut events) = agents.stream_prompt(app, cwd, prompt) else {
+        app.fail("No AI agent is set up. See Settings, under AI agents.");
+        return;
+    };
+    drafting.set(true);
+    spawn(async move {
+        while let Some(event) = events.recv().await {
+            match event {
+                PromptEvent::Chunk(chunk) => text.write().push_str(&chunk),
+                PromptEvent::Done(result) => {
+                    drafting.set(false);
+                    if let Err(err) = result {
+                        app.fail(err);
+                    }
+                }
+            }
+        }
+    });
+}
 
 fn now() -> i64 {
     SystemTime::now()
@@ -58,6 +134,7 @@ pub fn ReviewScreen() -> Element {
                 crate::icons::Icon { glyph: crate::icons::Glyph::Refresh }
                 if loading { "Loading…" } else { "Refresh" }
             }
+            AgentToggle {}
         }
         ReviewNotice {}
         div { class: "reviews",
@@ -69,6 +146,26 @@ pub fn ReviewScreen() -> Element {
                     p { class: "empty", "Select a request to review it." }
                 }
             }
+        }
+    }
+}
+
+/// The same panel toggle the repository toolbar carries, so the chat can
+/// open beside a review the way it opens beside a diff.
+#[component]
+fn AgentToggle() -> Element {
+    let mut app = use_context::<crate::state::AppState>();
+    let panel_open = *app.agent_open.read();
+    rsx! {
+        button {
+            class: if panel_open { "action quiet active" } else { "action quiet" },
+            "data-testid": "toggle-agent",
+            title: "Chat with the AI agent",
+            aria_label: "AI agent chat",
+            aria_pressed: "{panel_open}",
+            onclick: move |_| app.agent_open.set(!panel_open),
+            crate::icons::Icon { glyph: crate::icons::Glyph::Sparkle }
+            "Agent"
         }
     }
 }
@@ -316,6 +413,7 @@ fn RequestView() -> Element {
                     onclick: move |_| async move { state.toggle_approval().await },
                     if detail.approved_by_me { "Revoke my approval" } else { "Approve" }
                 }
+                SummarizeButton {}
                 button {
                     class: "action",
                     "data-testid": "open-browser",
@@ -353,6 +451,40 @@ fn RequestView() -> Element {
         match pane {
             Pane::Conversation => rsx! { Conversation { detail: detail.clone() } },
             Pane::Files => rsx! { Files {} },
+        }
+    }
+}
+
+/// Asks the agent to summarize the open request, in the chat panel that
+/// opens beside the review. The prompt carries the request and its diff;
+/// the conversation shows only the short question.
+#[component]
+fn SummarizeButton() -> Element {
+    let mut app = use_context::<crate::state::AppState>();
+    let state = use_context::<ReviewState>();
+    let agents = use_context::<AgentState>();
+    rsx! {
+        button {
+            class: "action quiet",
+            "data-testid": "summarize-ai",
+            title: "Ask the agent to summarize this request in the chat panel",
+            onclick: move |_| {
+                let Some(detail) = state.detail.peek().clone() else { return };
+                let material = {
+                    let diff = state.diff.peek();
+                    let files = diff.as_ref().map(|diff| diff.files.as_slice());
+                    cap(&request_material(&detail, files))
+                };
+                let prompt = mergeline_agent::build_prompt(
+                    mergeline_agent::REVIEW_SUMMARY_INSTRUCTION,
+                    &material,
+                );
+                let shown = format!("Summarize {}: {}", detail.request.id.label(), detail.request.title);
+                app.agent_open.set(true);
+                agents.ask_shown(app, shown, prompt);
+            },
+            crate::icons::Icon { glyph: crate::icons::Glyph::Sparkle }
+            "Summarize"
         }
     }
 }
@@ -497,6 +629,10 @@ fn CommentForm(
     let sending = *state.sending.read();
     let empty = text.read().trim().is_empty();
     let to = use_signal(|| to.clone());
+    let drafting = use_signal(|| false);
+    let is_request = to.peek().clone() == SendTo::Request;
+    let app = use_context::<crate::state::AppState>();
+    let agents = use_context::<AgentState>();
     // Asking for changes is a review of the whole request, where the forge
     // takes one, and never on a request the user wrote.
     let can_ask = *to.read() == SendTo::Request
@@ -509,6 +645,7 @@ fn CommentForm(
             text.set(String::new());
         }
     };
+
     let submit = move || async move {
         let body = text.peek().trim().to_string();
         if body.is_empty() {
@@ -536,6 +673,7 @@ fn CommentForm(
                 aria_label: label,
                 placeholder: label,
                 rows: if compact { "2" } else { "3" },
+                disabled: *drafting.read(),
                 value: "{text}",
                 oninput: move |e| text.set(e.value()),
                 onkeydown: move |e| {
@@ -562,6 +700,18 @@ fn CommentForm(
                     title: "Send this text as a review that asks for changes",
                     onclick: move |_| async move { ask().await },
                     "Request changes"
+                }
+            }
+            if is_request {
+                button {
+                    class: "action quiet",
+                    r#type: "button",
+                    "data-testid": "draft-ai",
+                    disabled: !empty || sending || *drafting.read(),
+                    title: "Ask the agent to draft this review comment — you read and send it yourself",
+                    onclick: move |_| start_draft(state, app, agents, text, drafting),
+                    crate::icons::Icon { glyph: crate::icons::Glyph::Sparkle }
+                    if *drafting.read() { "Drafting…" } else { "Draft" }
                 }
             }
         }

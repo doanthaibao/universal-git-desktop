@@ -23,7 +23,10 @@ mod prompt_text;
 mod session;
 
 pub use detect::{AgentKind, AgentSetup, detect_agents};
-pub use prompt_text::{COMMIT_MESSAGE_INSTRUCTION, EXPLAIN_INSTRUCTION, build_prompt};
+pub use prompt_text::{
+    COMMIT_MESSAGE_INSTRUCTION, EXPLAIN_INSTRUCTION, REVIEW_DRAFT_INSTRUCTION,
+    REVIEW_SUMMARY_INSTRUCTION, build_prompt,
+};
 pub use session::{AgentEvent, ChatSession};
 
 /// Why the agent could not answer.

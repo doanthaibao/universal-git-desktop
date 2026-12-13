@@ -184,8 +184,12 @@ it on a version tag.
   chat panel followed in 0.9.0: one session per conversation over a
   persistent connection, tool calls as activity lines, and permission
   requests mediated in the conversation itself — allowed or refused, the
-  answer reaching the agent. Review assistance is intentionally not built
-  yet.
+  answer reaching the agent. In 0.11.0 the chat docked beside the
+  repository view the way editors do it, and 0.12.0 brought the review
+  assistance the phases aimed at: "Summarize" on a pull or merge request
+  opens the panel beside the review with the agent's reading of it, and
+  "Draft" streams a review comment into the box — edited and sent by the
+  user, never posted by the agent.
 
 ### Still to come: the roadmap
 

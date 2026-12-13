@@ -4,6 +4,18 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.12.0
+
+- The agent joins code review. On an open pull or merge request, "Summarize"
+  asks the agent what the change does, what is risky and what deserves the
+  closest look — the chat panel opens beside the review with the answer
+  streaming in, the diff still in view. "Draft" beside the comment box
+  streams a review comment into the box itself: you read it, change it, and
+  press Send or Request changes yourself. A draft never posts itself.
+- The chat panel can now open beside the reviews screen too, with the same
+  Agent button in the reviews header, so the conversation is there while
+  you read a diff on any forge.
+
 ## 0.11.0
 
 - The agent chat moves into the repository view, docked at the right edge
