@@ -394,6 +394,33 @@ fn DiffPane() -> Element {
     }
 }
 
+/// Explains one file's changes: the patch is gathered in the background,
+/// then the agent's answer streams into the explanation dialog.
+async fn explain_entry(
+    agents: crate::agent_state::AgentState,
+    mut state: AppState,
+    path: String,
+    side: DiffSide,
+) {
+    let Some(repo) = state.repo.peek().clone() else {
+        return;
+    };
+    let entry = state
+        .status
+        .peek()
+        .entries
+        .iter()
+        .find(|entry| entry.path == path)
+        .cloned();
+    let Some(entry) = entry else { return };
+    let title = format!("What changed in {}", path);
+    match crate::state::blocking(move || repo.entry_patch(&entry, side)).await {
+        Ok(patch) if patch.trim().is_empty() => state.fail("There is no change to explain."),
+        Ok(patch) => agents.explain(state, title, patch),
+        Err(err) => state.fail(err),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -442,32 +469,5 @@ mod tests {
         );
         assert_eq!(neighbour(&items, &at("a", DiffSide::Staged), -1), None);
         assert_eq!(neighbour(&items, &at("b", DiffSide::Unstaged), 1), None);
-    }
-}
-
-/// Explains one file's changes: the patch is gathered in the background,
-/// then the agent's answer streams into the explanation dialog.
-async fn explain_entry(
-    agents: crate::agent_state::AgentState,
-    mut state: AppState,
-    path: String,
-    side: DiffSide,
-) {
-    let Some(repo) = state.repo.peek().clone() else {
-        return;
-    };
-    let entry = state
-        .status
-        .peek()
-        .entries
-        .iter()
-        .find(|entry| entry.path == path)
-        .cloned();
-    let Some(entry) = entry else { return };
-    let title = format!("What changed in {}", path);
-    match crate::state::blocking(move || repo.entry_patch(&entry, side)).await {
-        Ok(patch) if patch.trim().is_empty() => state.fail("There is no change to explain."),
-        Ok(patch) => agents.explain(state, title, patch),
-        Err(err) => state.fail(err),
     }
 }
