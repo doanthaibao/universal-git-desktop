@@ -474,7 +474,10 @@ mod tests {
         if std::env::var_os("MERGELINE_WRITE_GUIDE").is_some() {
             std::fs::write(path, markdown()).unwrap();
         }
-        let on_disk = std::fs::read_to_string(path).unwrap_or_default();
+        // Git on Windows may check the file out with its own line endings.
+        let on_disk = std::fs::read_to_string(path)
+            .unwrap_or_default()
+            .replace("\r\n", "\n");
         assert!(
             on_disk == markdown(),
             "docs/GUIDE.md is out of date; run this test with MERGELINE_WRITE_GUIDE=1"
