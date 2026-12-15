@@ -4,6 +4,11 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.16.1
+
+- Installing an update waits and tries again when macOS's disk-image
+  service is briefly busy, instead of failing.
+
 ## 0.16.0
 
 - A guided tour. Help > Take the Tour (or the button at the top of Help)

@@ -87,18 +87,33 @@ impl Mount {
         let serial = SERIAL.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let point =
             std::env::temp_dir().join(format!("mergeline-update-{}-{serial}", std::process::id()));
-        run(
-            "hdiutil",
-            &[
-                "attach",
-                "-nobrowse",
-                "-readonly",
-                "-mountpoint",
-                &point.to_string_lossy(),
-                &dmg.to_string_lossy(),
-            ],
-        )?;
-        Ok(Mount(point))
+        let attach = || {
+            run(
+                "hdiutil",
+                &[
+                    "attach",
+                    "-nobrowse",
+                    "-readonly",
+                    "-mountpoint",
+                    &point.to_string_lossy(),
+                    &dmg.to_string_lossy(),
+                ],
+            )
+        };
+        // The disk-image service is busy at times — several images at once,
+        // or one just detached — and says so with EAGAIN. Waiting a moment
+        // and asking again is the cure; any other failure is final.
+        let mut tries = 0;
+        loop {
+            match attach() {
+                Ok(_) => return Ok(Mount(point)),
+                Err(why) if why.contains("Resource temporarily unavailable") && tries < 5 => {
+                    tries += 1;
+                    std::thread::sleep(std::time::Duration::from_millis(500 * tries));
+                }
+                Err(why) => return Err(why),
+            }
+        }
     }
 }
 
