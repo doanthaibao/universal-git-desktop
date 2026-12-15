@@ -1,0 +1,36 @@
+# Runs a job again when GitHub had no runner to give it.
+#
+# macOS runners are scarce at times: a job waits in the queue until GitHub
+# gives up ("The job was not acquired by Runner"), and the run is marked as
+# failed though none of its code ran. Such a job is cancelled without a
+# single step. This workflow re-runs those, up to three attempts in all; a
+# run in which something really failed is left alone.
+name: retry
+
+on:
+  workflow_run:
+    workflows: [ci, release]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  rerun:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Re-run jobs that never got a runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          jobs="repos/$GITHUB_REPOSITORY/actions/runs/$RUN/attempts/$ATTEMPT/jobs"
+          never_ran="$(gh api "$jobs" -q '[.jobs[] | select(.conclusion == "cancelled" and (.steps | length) == 0)] | length')"
+          really_failed="$(gh api "$jobs" -q '[.jobs[] | select(.conclusion == "failure")] | length')"
+          echo "attempt $ATTEMPT: $never_ran job(s) never got a runner, $really_failed really failed"
+          if [ "$never_ran" -gt 0 ] && [ "$really_failed" -eq 0 ]; then
+            gh run rerun "$RUN" --failed --repo "$GITHUB_REPOSITORY"
+          fi
