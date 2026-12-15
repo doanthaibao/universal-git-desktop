@@ -4,6 +4,16 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.16.2
+
+- Releases are signed with the project's own certificate, so the app keeps
+  the same identity from one version to the next. macOS asks once more for
+  the keychain after this update — choose Always Allow — and then stops
+  asking after updates.
+- The first-launch steps are right for current macOS: open the app once,
+  then press Open Anyway in System Settings > Privacy & Security. Right-click
+  and Open no longer does it on macOS 15 and later.
+
 ## 0.16.1
 
 - Installing an update waits and tries again when macOS's disk-image

@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 # Builds "Universal Git Desktop.app" and a .dmg holding it, in target/bundle/.
 #
-# The app is ad-hoc signed: it runs on this Mac, and on another Mac after the
-# user allows it once (right-click, Open). It is not notarised.
+# Signing: releases are signed with the project's self-signed certificate,
+# named by MERGELINE_SIGN_IDENTITY (its SHA-1) and found in
+# MERGELINE_SIGN_KEYCHAIN. A fixed certificate keeps the app's identity the
+# same from one version to the next, so the keychain keeps trusting it after
+# an update. Without those, the app is ad-hoc signed, for local builds.
+# Either way it is not notarised: macOS asks the user to allow it once.
 #
 #   scripts/bundle.sh              build for this Mac's processor
 #   scripts/bundle.sh --universal  build for Apple silicon and Intel
@@ -65,8 +69,14 @@ cat > "$app/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-codesign --force --deep --sign - "$app"
+identity="${MERGELINE_SIGN_IDENTITY:--}"
+sign=(codesign --force --deep --sign "$identity")
+if [[ -n "${MERGELINE_SIGN_KEYCHAIN:-}" ]]; then
+  sign+=(--keychain "$MERGELINE_SIGN_KEYCHAIN")
+fi
+"${sign[@]}" "$app"
 codesign --verify --deep --strict "$app"
+codesign --display --requirements - "$app" 2>&1 | grep designated
 
 dmg="$out/Universal-Git-Desktop-$version-$suffix.dmg"
 staging="$out/dmg"

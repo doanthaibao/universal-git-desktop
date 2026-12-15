@@ -23,8 +23,33 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Test
         run: cargo test --workspace
+      - name: Load the signing certificate
+        # The project's self-signed certificate, from the repository's
+        # secrets, into a keychain that lives only as long as this job. It
+        # keeps the app's identity fixed across versions; see bundle.sh.
+        env:
+          CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        run: |
+          test -n "$CERT_P12" || { echo "MACOS_CERT_P12 is not set" >&2; exit 1; }
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password="$(openssl rand -hex 24)"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          echo "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/signing.p12"
+          security import "$RUNNER_TEMP/signing.p12" -k "$keychain" -P "$CERT_PASSWORD" -T /usr/bin/codesign > /dev/null
+          rm "$RUNNER_TEMP/signing.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
+          identity="$(security find-identity -p codesigning "$keychain" | awk '/Universal Git Desktop/ { print $2; exit }')"
+          test -n "$identity" || { echo "no signing identity in the certificate" >&2; exit 1; }
+          echo "MERGELINE_SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
+          echo "MERGELINE_SIGN_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
       - name: Build the app and disk image
         run: scripts/bundle.sh --universal
+      - name: Remove the signing keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         with:
           name: Universal-Git-Mergeline-dmg

@@ -19,9 +19,17 @@ next. Licensed under the [MIT License](LICENSE).
 
 Download the `.dmg` from the
 [latest release](https://github.com/doanthaibao/universal-git-desktop/releases/latest),
-open it, and drag the app to Applications. The app is ad-hoc signed and not
-notarised, so the first time you start it, right-click the app and choose
-Open.
+open it, and drag the app to Applications. The app is not notarised by Apple
+yet, so macOS stops it the first time:
+
+1. Open the app. macOS says it cannot verify it; press Done.
+2. Open System Settings > Privacy & Security, scroll to Security, and press
+   **Open Anyway** next to Universal Git Desktop. Confirm with your password.
+
+That is needed once. On macOS 14 and earlier, right-clicking the app and
+choosing Open does the same. Updates install themselves afterwards and are
+not stopped again. Or, in Terminal:
+`xattr -dr com.apple.quarantine "/Applications/Universal Git Desktop.app"`.
 
 Or build it yourself:
 

@@ -260,4 +260,10 @@ would change that).
 - [x] CI builds the macOS app on every push.
 - [ ] Check the name against trademarks; register a domain if wanted.
 - [x] README screenshots, taken from this app (`docs/screenshots/`).
-- [ ] A signed and notarised macOS build (needs an Apple Developer account).
+- [x] A fixed signing identity (0.16.2): releases are signed with a
+  self-signed certificate kept in the repository secrets MACOS_CERT_P12 and
+  MACOS_CERT_PASSWORD, so the keychain keeps trusting the app across
+  updates. Losing that certificate means one more keychain prompt for every
+  user, so it has a backup outside the repository.
+- [ ] A notarised macOS build (needs an Apple Developer account): the
+  Gatekeeper warning on first launch goes away only with that.

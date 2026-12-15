@@ -74,6 +74,8 @@
         "acceptedAnswer": { "@type": "Answer", "text": "No. GitHub and GitLab sign in through their own command-line tools, gh and glab. Bitbucket's API token is kept in the Mac's keychain. AI agents sign in with their own tools too." } },
       { "@type": "Question", "name": "Which AI agents work with it?",
         "acceptedAnswer": { "@type": "Answer", "text": "Any agent that speaks the Agent Client Protocol: Claude Code, Codex, Gemini CLI, opencode and Grok. The app never commits, pushes or posts on its own." } },
+      { "@type": "Question", "name": "macOS says it cannot open the app. What do I do?",
+        "acceptedAnswer": { "@type": "Answer", "text": "The app is not notarised by Apple yet. Open it once, then go to System Settings, Privacy & Security, press Open Anyway next to Universal Git Desktop and confirm with your password. This is needed only once; updates install themselves afterwards." } },
       { "@type": "Question", "name": "How is it different from GitHub Desktop?",
         "acceptedAnswer": { "@type": "Answer", "text": "It works with GitHub, GitLab and Bitbucket, reviews pull and merge requests in the app without cloning, and lets the AI agent you already use write commit messages, explain changes and summarize reviews." } }
     ]
@@ -268,7 +270,7 @@
         <details><summary>Do I need to give the app my passwords or tokens?</summary><p>No. GitHub and GitLab sign in through their own command-line tools, <code>gh</code> and <code>glab</code>. Bitbucket's API token is kept in the Mac's keychain. AI agents sign in with their own tools too.</p></details>
         <details><summary>Which AI agents work with it?</summary><p>Any agent that speaks the Agent Client Protocol: Claude Code, Codex, Gemini CLI, opencode and Grok. The app never commits, pushes or posts on its own.</p></details>
         <details><summary>How is it different from GitHub Desktop?</summary><p>It works with GitHub, GitLab and Bitbucket, reviews pull and merge requests in the app without cloning, and lets the AI agent you already use write commit messages, explain changes and summarize reviews.</p></details>
-        <details><summary>macOS says it cannot open the app.</summary><p>The app is not notarised yet. The first time, right-click it in Applications, choose Open, then Open again. After that it opens normally.</p></details>
+        <details><summary>macOS says it cannot open the app.</summary><p>The app is not notarised by Apple yet, so macOS stops it the first time. Open it once, then go to <b>System Settings › Privacy &amp; Security</b>, scroll to Security and press <b>Open Anyway</b>, and confirm with your password. That is needed only once — updates install themselves afterwards and are not stopped again. On macOS 14 and earlier, right-click the app and choose Open instead.</p></details>
       </section>
 
       <section class="support" id="sponsor" aria-labelledby="sponsor-title">
@@ -282,7 +284,7 @@
       <section class="download" id="download" aria-labelledby="download-title">
         <img src="icon-180.png" width="88" height="88" alt="">
         <h2 id="download-title">Try it on your repositories.</h2>
-        <p>One universal disk image for Apple silicon and Intel. Drag it to Applications and open it.</p>
+        <p>One universal disk image for Apple silicon and Intel. Drag it to Applications and open it — the first time, macOS asks you to allow it under <a href="#faq">Privacy &amp; Security</a>.</p>
         <div class="cta">
           <a class="action primary" href="https://github.com/doanthaibao/universal-git-desktop/releases/latest" data-download>Download for macOS</a>
           <a class="action" href="guide.html">Read the guide</a>
