@@ -8,7 +8,9 @@ and Linux follow.
 
 ![Staging changes in the dark theme](docs/screenshots/changes.png)
 
-Status: version 0.15, macOS. See [docs/PLAN.md](docs/PLAN.md) for what comes
+Website: https://doanthaibao.github.io/universal-git-desktop/
+
+Status: version 0.16, macOS. See [docs/PLAN.md](docs/PLAN.md) for what comes
 next. Licensed under the [MIT License](LICENSE).
 
 ## Get the app
@@ -193,6 +195,8 @@ cargo test --workspace     # unit tests, and Git tests against temporary reposit
 scripts/check_contrast.py  # both themes' text colours meet WCAG AA on their backgrounds
 ./scripts/e2e.sh           # drives the real window against a throwaway repository
                            # and a stand-in forge; posts nothing real
+
+python3 scripts/build_site.py /tmp/site  # builds the website (site/ plus the guide) to preview
 
 # Read-only check against your real accounts:
 cargo test -p mergeline-forge --test live -- --ignored --nocapture

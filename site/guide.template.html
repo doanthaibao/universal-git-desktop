@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>User guide — Universal Git Desktop, a Git client for macOS</title>
+  <meta name="description" content="How to use Universal Git Desktop: open and clone repositories, stage hunks and commit, branches and history, review GitHub, GitLab and Bitbucket pull requests, AI agents, settings sync and updates.">
+  <link rel="canonical" href="{{BASE}}guide.html">
+  <meta name="theme-color" content="#f8f8f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="icon-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Universal Git Desktop">
+  <meta property="og:title" content="Universal Git Desktop user guide">
+  <meta property="og:description" content="Everything the app does, chapter by chapter.">
+  <meta property="og:url" content="{{BASE}}guide.html">
+  <meta property="og:image" content="{{BASE}}og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Universal Git Desktop user guide",
+    "about": { "@type": "SoftwareApplication", "name": "Universal Git Desktop", "operatingSystem": "macOS", "applicationCategory": "DeveloperApplication" },
+    "url": "{{BASE}}guide.html",
+    "dateModified": "{{DATE}}"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <nav class="rail" aria-label="Sections">
+    <a class="rail-logo" href="./" aria-label="Universal Git Desktop, top of page"><img src="icon-64.png" alt="" width="28" height="28"></a>
+    <a class="rail-item" href="./#changes" aria-label="Changes and history" data-tip="Changes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19h-6a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v4"/><path d="M20 21l2 -2l-2 -2"/><path d="M17 17l-2 2l2 2"/></svg>
+    </a>
+    <a class="rail-item" href="./#ai" aria-label="AI agents" data-tip="AI agents">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.6l5.6 1.8l-5.6 1.8l-1.8 5.6l-1.8 -5.6l-5.6 -1.8l5.6 -1.8z"/><path d="M19 15l.9 2.6l2.6 .9l-2.6 .9l-.9 2.6l-.9 -2.6l-2.6 -.9l2.6 -.9z"/></svg>
+    </a>
+    <a class="rail-item" href="./#reviews" aria-label="Reviews" data-tip="Reviews">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M6 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M18 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M6 8l0 8"/><path d="M11 6h5a2 2 0 0 1 2 2v8"/><path d="M14 9l-3 -3l3 -3"/></svg>
+    </a>
+    <a class="rail-item" href="./#settings" aria-label="Settings and sync" data-tip="Settings &amp; sync">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/></svg>
+    </a>
+    <span class="rail-spacer"></span>
+    <a class="rail-item" href="guide.html" aria-label="User guide" data-tip="User guide">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg>
+    </a>
+    <a class="rail-item" href="https://github.com/doanthaibao/universal-git-desktop" aria-label="Source code on GitHub" data-tip="Source on GitHub">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg>
+    </a>
+  </nav>
+
+  <div class="stage">
+    <header class="toolbar">
+      <a class="brand" href="./">Universal Git Desktop</a>
+      <nav class="toolbar-links" aria-label="Main">
+        <a href="./#changes">Features</a>
+        <a href="./#ai">AI</a>
+        <a href="./#reviews">Reviews</a>
+        <a href="guide.html" aria-current="page">Guide</a>
+        <a href="./#faq">FAQ</a>
+      </nav>
+      <a class="action primary small" href="https://github.com/doanthaibao/universal-git-desktop/releases/latest" data-download>Download</a>
+    </header>
+    <div class="guide">
+      <nav class="guide-nav" aria-label="Chapters">
+{{NAV}}
+      </nav>
+      <main id="main" class="guide-body">
+{{CONTENT}}
+      </main>
+    </div>
+    <footer class="footer">
+      <p>Universal Git Desktop · <a href="./">Home</a> · <a href="https://github.com/doanthaibao/universal-git-desktop">Source</a> · <a href="https://github.com/doanthaibao/universal-git-desktop/issues/new">Report a problem</a></p>
+      <p class="fineprint">This guide is the one the app shows under Help.</p>
+    </footer>
+  </div>
+  <script src="site.js" defer></script>
+</body>
+</html>

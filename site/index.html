@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Universal Git Desktop — a free native Git client for macOS with GitHub, GitLab &amp; Bitbucket reviews</title>
+  <meta name="description" content="Universal Git Desktop is a free, open-source Git client for macOS, written in Rust. Stage hunks, commit and browse history, review pull and merge requests from GitHub, GitLab and Bitbucket in one window, and ask the AI agent you already use — Claude Code, Codex, Gemini CLI, opencode or Grok.">
+  <meta name="keywords" content="git client, git gui, mac git client, macOS git app, github desktop alternative, gitlab client, bitbucket client, pull request review, merge request review, ai commit message, rust git client, open source git client">
+  <link rel="canonical" href="{{BASE}}">
+  <meta name="theme-color" content="#f8f8f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="icon-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="icon-180.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Universal Git Desktop">
+  <meta property="og:title" content="Universal Git Desktop — your Git work and your reviews, in one window">
+  <meta property="og:description" content="A free, native Git client for macOS. Local Git, plus pull and merge request review on GitHub, GitLab and Bitbucket, with the AI agent you already use.">
+  <meta property="og:url" content="{{BASE}}">
+  <meta property="og:image" content="{{BASE}}og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Universal Git Desktop showing a diff with the AI agent chat docked beside it">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Universal Git Desktop — your Git work and your reviews, in one window">
+  <meta name="twitter:description" content="A free, native Git client for macOS with GitHub, GitLab and Bitbucket reviews and the AI agent you already use.">
+  <meta name="twitter:image" content="{{BASE}}og.png">
+
+  <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Universal Git Desktop",
+    "description": "A free, open-source native Git client for macOS: local Git work and pull/merge request review on GitHub, GitLab and Bitbucket in one window, with AI agents through the Agent Client Protocol.",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS",
+    "softwareVersion": "{{VERSION}}",
+    "license": "https://opensource.org/licenses/MIT",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "downloadUrl": "https://github.com/doanthaibao/universal-git-desktop/releases/latest",
+    "url": "{{BASE}}",
+    "image": "{{BASE}}og.png",
+    "screenshot": [
+      "{{BASE}}screenshots/changes.png",
+      "{{BASE}}screenshots/agent.png",
+      "{{BASE}}screenshots/reviews.png"
+    ],
+    "codeRepository": "https://github.com/doanthaibao/universal-git-desktop",
+    "programmingLanguage": "Rust",
+    "featureList": [
+      "Stage, unstage and discard by file or by hunk",
+      "Commit, amend, branches, history, fetch, pull and push",
+      "Pull and merge request review for GitHub, GitLab and Bitbucket",
+      "AI commit messages, explanations and a docked agent chat",
+      "Settings sync through a private GitHub repository",
+      "Updates that install themselves",
+      "A guided tour"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "Is Universal Git Desktop free?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is free and open source under the MIT licence, with no account and no subscription." } },
+      { "@type": "Question", "name": "Which platforms does it run on?",
+        "acceptedAnswer": { "@type": "Answer", "text": "macOS, on Apple silicon and Intel, in one universal download. Windows and Linux are planned." } },
+      { "@type": "Question", "name": "Do I need to give the app my passwords or tokens?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. GitHub and GitLab sign in through their own command-line tools, gh and glab. Bitbucket's API token is kept in the Mac's keychain. AI agents sign in with their own tools too." } },
+      { "@type": "Question", "name": "Which AI agents work with it?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Any agent that speaks the Agent Client Protocol: Claude Code, Codex, Gemini CLI, opencode and Grok. The app never commits, pushes or posts on its own." } },
+      { "@type": "Question", "name": "How is it different from GitHub Desktop?",
+        "acceptedAnswer": { "@type": "Answer", "text": "It works with GitHub, GitLab and Bitbucket, reviews pull and merge requests in the app without cloning, and lets the AI agent you already use write commit messages, explain changes and summarize reviews." } }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <nav class="rail" aria-label="Sections">
+    <a class="rail-logo" href="#top" aria-label="Universal Git Desktop, top of page"><img src="icon-64.png" alt="" width="28" height="28"></a>
+    <a class="rail-item" href="#changes" aria-label="Changes and history" data-tip="Changes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19h-6a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v4"/><path d="M20 21l2 -2l-2 -2"/><path d="M17 17l-2 2l2 2"/></svg>
+    </a>
+    <a class="rail-item" href="#ai" aria-label="AI agents" data-tip="AI agents">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.6l5.6 1.8l-5.6 1.8l-1.8 5.6l-1.8 -5.6l-5.6 -1.8l5.6 -1.8z"/><path d="M19 15l.9 2.6l2.6 .9l-2.6 .9l-.9 2.6l-.9 -2.6l-2.6 -.9l2.6 -.9z"/></svg>
+    </a>
+    <a class="rail-item" href="#reviews" aria-label="Reviews" data-tip="Reviews">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M6 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M18 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M6 8l0 8"/><path d="M11 6h5a2 2 0 0 1 2 2v8"/><path d="M14 9l-3 -3l3 -3"/></svg>
+    </a>
+    <a class="rail-item" href="#settings" aria-label="Settings and sync" data-tip="Settings &amp; sync">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/></svg>
+    </a>
+    <span class="rail-spacer"></span>
+    <a class="rail-item" href="guide.html" aria-label="User guide" data-tip="User guide">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg>
+    </a>
+    <a class="rail-item" href="https://github.com/doanthaibao/universal-git-desktop" aria-label="Source code on GitHub" data-tip="Source on GitHub">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg>
+    </a>
+  </nav>
+
+  <div class="stage" id="top">
+    <header class="toolbar">
+      <a class="brand" href="#top">Universal Git Desktop</a>
+      <nav class="toolbar-links" aria-label="Main">
+        <a href="#changes">Features</a>
+        <a href="#ai">AI</a>
+        <a href="#reviews">Reviews</a>
+        <a href="guide.html">Guide</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="action primary small" href="https://github.com/doanthaibao/universal-git-desktop/releases/latest" data-download>Download</a>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow"><span class="tag">Free &amp; open source</span> macOS · Apple silicon &amp; Intel</p>
+        <h1 id="hero-title">Your Git work and your reviews,<br>in one window.</h1>
+        <p class="lede">A native Git client written in Rust. Stage exactly what you mean, review pull and merge requests from <strong>GitHub, GitLab and Bitbucket</strong> without cloning, and ask the AI agent you already use — while your diff stays in view.</p>
+        <div class="cta">
+          <a class="action primary" href="https://github.com/doanthaibao/universal-git-desktop/releases/latest" data-download>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/></svg>
+            Download for macOS
+          </a>
+          <a class="action" href="https://github.com/doanthaibao/universal-git-desktop">View the source</a>
+        </div>
+        <p class="fineprint"><span data-version>Version {{VERSION}}</span> · MIT licence · no account needed</p>
+
+        <figure class="showcase" data-tour aria-label="A short tour of the app">
+          <div class="window">
+            <img src="screenshots/agent.png" width="1280" height="852" alt="Universal Git Desktop: the Changes view with a syntax-highlighted diff, the commit box with Write with AI, and the agent chat docked on the right summarizing the changes" fetchpriority="high">
+            <div class="spot" aria-hidden="true"></div>
+          </div>
+          <figcaption class="callout" aria-live="polite">
+            <span class="callout-count">1 of 3</span>
+            <strong class="callout-title">Stage just part of a file</strong>
+            <span class="callout-body">Every block of changes has its own Stage hunk button.</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="strip" aria-label="Works with">
+        <span>Works with</span>
+        <b>GitHub</b><b>GitLab</b><b>Bitbucket</b>
+        <span class="strip-sep" aria-hidden="true"></span>
+        <b>Claude Code</b><b>Codex</b><b>Gemini CLI</b><b>opencode</b><b>Grok</b>
+      </section>
+
+      <section class="feature" id="changes" aria-labelledby="changes-title">
+        <div class="feature-text">
+          <p class="kicker">Changes &amp; history</p>
+          <h2 id="changes-title">Stage exactly what you mean.</h2>
+          <p>See staged and unstaged files side by side with a syntax-highlighted diff. Stage, unstage or discard a whole file or a single hunk — anything that cannot be undone asks first.</p>
+          <ul class="ticks">
+            <li>Commit or amend the last commit, <kbd>⌘</kbd><kbd>↩</kbd> from the message box</li>
+            <li>Switch, create and delete branches with <kbd>⌘</kbd><kbd>B</kbd></li>
+            <li>Browse history and see what each commit changed</li>
+            <li>Fetch, pull and push with Git's own progress — and Git's own words when it fails</li>
+            <li>Open the repository in your editor or terminal of choice</li>
+          </ul>
+        </div>
+        <div class="window"><img src="screenshots/changes.png" width="1280" height="852" loading="lazy" alt="The Changes view: one staged file, two changed files, and a diff of src/catalog.rs with Stage hunk and Discard hunk buttons on each block"></div>
+      </section>
+
+      <section class="feature flip" id="ai" aria-labelledby="ai-title">
+        <div class="feature-text">
+          <p class="kicker">AI agents</p>
+          <h2 id="ai-title">The agent you already use. Your hands on the keys.</h2>
+          <p>The app speaks the open <a href="https://agentclientprotocol.com/">Agent Client Protocol</a>, so it works with <strong>Claude Code, Codex, Gemini CLI, opencode and Grok</strong>. Sign-in stays in each agent's own command-line tool — the app never holds a token.</p>
+          <ul class="ticks">
+            <li><b>Write with AI</b> drafts the commit message from what is staged</li>
+            <li><b>Explain</b> says what a file's changes or a commit do</li>
+            <li>A chat docked beside your diff, like an editor's panel — multi-turn and streaming</li>
+            <li>Before the agent runs a command or changes a file, it asks you in the conversation</li>
+            <li>Nothing is committed, pushed or posted on its own: the app asks, you decide</li>
+          </ul>
+        </div>
+        <div class="window"><img src="screenshots/agents.png" width="1280" height="852" loading="lazy" alt="Settings, AI agents: Claude Code, Codex and Grok ready, Gemini CLI and opencode not installed"></div>
+      </section>
+
+      <section class="feature" id="reviews" aria-labelledby="reviews-title">
+        <div class="feature-text">
+          <p class="kicker">Reviews</p>
+          <h2 id="reviews-title">Every pull and merge request that involves you.</h2>
+          <p>One inbox for GitHub, GitLab and Bitbucket — including GitHub Enterprise and self-managed GitLab — filtered by review state and author. Open a request to read its description, commits, checks and conversation, formatted, with its diff. No clone needed.</p>
+          <ul class="ticks">
+            <li>Comment on the request or on a line, reply, resolve threads</li>
+            <li>Approve, take an approval back, and ask for changes</li>
+            <li>Narrow the diff to what changed since an earlier push or commit</li>
+            <li>Mark files as viewed; a file that changes again clears its mark</li>
+            <li><b>Summarize</b> and <b>Draft</b> let the agent read the request — a draft never posts itself</li>
+            <li>A notification when someone asks for your review</li>
+          </ul>
+        </div>
+        <div class="window"><img src="screenshots/reviews.png" width="1280" height="852" loading="lazy" alt="The review inbox listing pull requests from GitHub and merge requests from GitLab, with Draft, Mine and Approved tags"></div>
+      </section>
+
+      <section class="feature flip" id="home" aria-labelledby="home-title">
+        <div class="feature-text">
+          <p class="kicker">Home</p>
+          <h2 id="home-title">Clone from your forges, not from a URL.</h2>
+          <p>Home lists the repositories you opened recently. Once you are signed in, <b>Clone from a server</b> already knows the repositories you own or belong to on every forge — type to narrow, pick one, and it is copied to your Mac and opened. Your sign-in is never written into the clone.</p>
+        </div>
+        <div class="window"><img src="screenshots/home.png" width="1280" height="852" loading="lazy" alt="Home with Open a repository, Clone from a server, and three recent repositories"></div>
+      </section>
+
+      <section class="feature" id="settings" aria-labelledby="settings-title">
+        <div class="feature-text">
+          <p class="kicker">Settings, sync &amp; updates</p>
+          <h2 id="settings-title">The same app on every Mac.</h2>
+          <p>Settings take effect the moment you change them, and a search box finds any of them by name. Turn on <b>Sync</b> and they follow you through a private repository on your own GitHub — tokens never leave the Mac.</p>
+          <ul class="ticks">
+            <li>Light and dark themes, text sizes, compact rows, tab width</li>
+            <li>Your name, email and pull behaviour, written to Git's own config</li>
+            <li>Updates download and install themselves; the restart is always your click</li>
+          </ul>
+        </div>
+        <div class="window"><img src="screenshots/sync.png" width="1280" height="852" loading="lazy" alt="Settings, Sync: pushed to the private sync repository, with Sync now and Turn sync off"></div>
+      </section>
+
+      <section class="feature flip" id="tour" aria-labelledby="tour-title">
+        <div class="feature-text">
+          <p class="kicker">Guided tour</p>
+          <h2 id="tour-title">It shows you around.</h2>
+          <p>Help › Take the Tour walks the app through its own screens: a spotlight glides to each button and a card says what it is for. It runs in a demo repository made for the purpose, never presses anything, and ends exactly where you were.</p>
+        </div>
+        <div class="window"><img src="screenshots/tour.png" width="1280" height="852" loading="lazy" alt="The guided tour with its spotlight on the Write with AI button and a card explaining it"></div>
+      </section>
+
+      <section class="keys" id="keys" aria-labelledby="keys-title">
+        <h2 id="keys-title">Made for the keyboard.</h2>
+        <dl class="keys-grid">
+          <div><dt><kbd>⌘</kbd><kbd>1</kbd> <kbd>⌘</kbd><kbd>2</kbd></dt><dd>Changes / History</dd></div>
+          <div><dt><kbd>⌘</kbd><kbd>3</kbd></dt><dd>Reviews</dd></div>
+          <div><dt><kbd>⌘</kbd><kbd>B</kbd></dt><dd>Branch menu</dd></div>
+          <div><dt><kbd>s</kbd></dt><dd>Stage the hunk under the cursor</dd></div>
+          <div><dt><kbd>n</kbd> <kbd>p</kbd></dt><dd>Next / previous file</dd></div>
+          <div><dt><kbd>c</kbd></dt><dd>Comment on the line</dd></div>
+          <div><dt><kbd>v</kbd></dt><dd>Mark the file viewed</dd></div>
+          <div><dt><kbd>⌘</kbd><kbd>,</kbd></dt><dd>Settings</dd></div>
+        </dl>
+      </section>
+
+      <section class="trust" aria-labelledby="trust-title">
+        <h2 id="trust-title">Built to be trusted with your work.</h2>
+        <div class="trust-grid">
+          <article><h3>No tokens in the app</h3><p>GitHub and GitLab sign in through <code>gh</code> and <code>glab</code>. A pasted Bitbucket token lives in the macOS keychain, and the app never asks for it on its own.</p></article>
+          <article><h3>Nothing posts itself</h3><p>AI drafts land in boxes you edit. Commits, pushes, comments and approvals happen when you press the button.</p></article>
+          <article><h3>Nothing phones home</h3><p>The update check reads the public list of releases and sends nothing about you or your repositories.</p></article>
+        </div>
+      </section>
+
+      <section class="faq" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Questions</h2>
+        <details><summary>Is Universal Git Desktop free?</summary><p>Yes. It is free and open source under the MIT licence, with no account and no subscription.</p></details>
+        <details><summary>Which platforms does it run on?</summary><p>macOS, on Apple silicon and Intel, in one universal download. Windows and Linux are planned.</p></details>
+        <details><summary>Do I need to give the app my passwords or tokens?</summary><p>No. GitHub and GitLab sign in through their own command-line tools, <code>gh</code> and <code>glab</code>. Bitbucket's API token is kept in the Mac's keychain. AI agents sign in with their own tools too.</p></details>
+        <details><summary>Which AI agents work with it?</summary><p>Any agent that speaks the Agent Client Protocol: Claude Code, Codex, Gemini CLI, opencode and Grok. The app never commits, pushes or posts on its own.</p></details>
+        <details><summary>How is it different from GitHub Desktop?</summary><p>It works with GitHub, GitLab and Bitbucket, reviews pull and merge requests in the app without cloning, and lets the AI agent you already use write commit messages, explain changes and summarize reviews.</p></details>
+        <details><summary>macOS says it cannot open the app.</summary><p>The app is not notarised yet. The first time, right-click it in Applications, choose Open, then Open again. After that it opens normally.</p></details>
+      </section>
+
+      <section class="download" id="download" aria-labelledby="download-title">
+        <img src="icon-180.png" width="88" height="88" alt="">
+        <h2 id="download-title">Try it on your repositories.</h2>
+        <p>One universal disk image for Apple silicon and Intel. Drag it to Applications and open it.</p>
+        <div class="cta">
+          <a class="action primary" href="https://github.com/doanthaibao/universal-git-desktop/releases/latest" data-download>Download for macOS</a>
+          <a class="action" href="guide.html">Read the guide</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Universal Git Desktop · <a href="https://github.com/doanthaibao/universal-git-desktop">Source</a> · <a href="https://github.com/doanthaibao/universal-git-desktop/releases">Releases</a> · <a href="guide.html">User guide</a> · <a href="https://github.com/doanthaibao/universal-git-desktop/issues/new">Report a problem</a></p>
+      <p class="fineprint">MIT licence. Icons from Tabler Icons. Not affiliated with GitHub, GitLab or Atlassian.</p>
+    </footer>
+  </div>
+  <script src="site.js" defer></script>
+</body>
+</html>
