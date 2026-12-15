@@ -4,6 +4,14 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.17.0
+
+- A new app icon: the merge as one solid black mark on a white tile —
+  three commits and the lines between them, flowing into each other.
+- Tooltips beside the rail's icons and below the toolbar's buttons appear a
+  moment after the pointer settles, in the app's own style instead of the
+  slow system ones, and name each button's shortcut.
+
 ## 0.16.3
 
 - Releases are signed with the project's own certificate, so the app keeps

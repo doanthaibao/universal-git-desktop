@@ -32,7 +32,7 @@ pub fn Toolbar() -> Element {
             button {
                 class: "tool",
                 "data-testid": "repo-button",
-                title: "Switch to another repository",
+                "data-tip": "Switch to another repository",
                 onclick: move |_| state.home_open.set(true),
                 Icon { glyph: Glyph::Repository }
                 span { class: "tool-label", "Repository" }
@@ -43,7 +43,7 @@ pub fn Toolbar() -> Element {
                 "data-testid": "branch-button",
                 aria_haspopup: "dialog",
                 aria_expanded: "{menu_open}",
-                title: "Switch, create or delete branches (⌘B)",
+                "data-tip": "Switch, create or delete branches  ⌘B",
                 onclick: move |_| async move { state.open_branch_menu().await },
                 Icon { glyph: Glyph::Branch }
                 span { class: "tool-label", "Branch" }
@@ -55,7 +55,7 @@ pub fn Toolbar() -> Element {
                     role: "tab",
                     "data-testid": "tab-changes",
                     aria_selected: "{tab == Tab::Changes}",
-                    title: "Changes (⌘1)",
+                    "data-tip": "Changes  ⌘1",
                     onclick: move |_| async move { state.show_tab(Tab::Changes).await },
                     "Changes"
                     if changes > 0 {
@@ -67,7 +67,7 @@ pub fn Toolbar() -> Element {
                     role: "tab",
                     "data-testid": "tab-history",
                     aria_selected: "{tab == Tab::History}",
-                    title: "History (⌘2)",
+                    "data-tip": "History  ⌘2",
                     onclick: move |_| async move { state.show_tab(Tab::History).await },
                     "History"
                 }
@@ -75,7 +75,7 @@ pub fn Toolbar() -> Element {
             button {
                 class: "action quiet",
                 "data-testid": "open-editor",
-                title: "Open this repository in your editor (⇧⌘E)",
+                "data-tip": "Open in your editor  ⇧⌘E",
                 onclick: move |_| state.open_in_editor(None),
                 Icon { glyph: Glyph::Code }
                 "Editor"
@@ -83,7 +83,7 @@ pub fn Toolbar() -> Element {
             button {
                 class: "action quiet",
                 "data-testid": "open-terminal",
-                title: "Open this repository in your terminal app (⇧⌘T)",
+                "data-tip": "Open in your terminal  ⇧⌘T",
                 onclick: move |_| state.open_in_terminal(),
                 Icon { glyph: Glyph::Terminal }
                 "Terminal"
@@ -93,6 +93,7 @@ pub fn Toolbar() -> Element {
                 button {
                     class: "action",
                     "data-testid": "fetch",
+                    "data-tip": "Get the remote's new commits, changing nothing here",
                     disabled: busy,
                     onclick: move |_| async move { state.remote(RemoteOp::Fetch).await },
                     Icon { glyph: Glyph::Fetch }
@@ -102,7 +103,7 @@ pub fn Toolbar() -> Element {
                     class: "action",
                     "data-testid": "pull",
                     disabled: busy,
-                    title: "Pull {head.behind} commits",
+                    "data-tip": if head.behind > 0 { "Pull {head.behind} commits into this branch" } else { "Pull: nothing new on the remote" },
                     onclick: move |_| async move { state.remote(RemoteOp::Pull).await },
                     Icon { glyph: Glyph::ArrowDown }
                     "Pull"
@@ -114,7 +115,7 @@ pub fn Toolbar() -> Element {
                     class: "action",
                     "data-testid": "push",
                     disabled: busy,
-                    title: if head.upstream.is_some() { "Push {head.ahead} commits" } else { "Publish this branch" },
+                    "data-tip": if head.upstream.is_none() { "Publish this branch to the remote".to_string() } else if head.ahead > 0 { format!("Push {} commits", head.ahead) } else { "Push: nothing to send".to_string() },
                     onclick: move |_| async move { state.remote(RemoteOp::Push).await },
                     Icon { glyph: Glyph::ArrowUp }
                     if head.upstream.is_some() { "Push" } else { "Publish" }
@@ -125,7 +126,8 @@ pub fn Toolbar() -> Element {
                 button {
                     class: "action quiet",
                     "data-testid": "refresh",
-                    title: "Re-read the repository (⌘R)",
+                    "data-tip": "Re-read the repository  ⌘R",
+                    "data-tip-align": "end",
                     aria_label: "Refresh",
                     onclick: move |_| async move { state.refresh().await },
                     Icon { glyph: Glyph::Refresh }
@@ -134,7 +136,8 @@ pub fn Toolbar() -> Element {
             button {
                 class: if panel_open { "action quiet active" } else { "action quiet" },
                 "data-testid": "toggle-agent",
-                title: "Chat with the AI agent in this repository",
+                "data-tip": "Chat with the AI agent in this repository",
+                "data-tip-align": "end",
                 aria_label: "AI agent chat",
                 aria_pressed: "{panel_open}",
                 onclick: move |_| state.agent_open.set(!panel_open),

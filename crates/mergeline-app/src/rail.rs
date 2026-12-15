@@ -99,7 +99,7 @@ pub fn Rail() -> Element {
             button {
                 class: "rail-avatar",
                 "data-testid": "open-account",
-                title: "Account",
+                "data-tip": "Account and sync",
                 aria_label: "Account",
                 aria_haspopup: "dialog",
                 aria_expanded: "{menu_open}",
@@ -148,7 +148,7 @@ fn RailItem(
         button {
             class: "rail-item",
             "data-testid": testid,
-            title: "{label}",
+            "data-tip": "{label}",
             aria_label: "{label}",
             aria_current: if place == here { "page" } else { "false" },
             disabled,

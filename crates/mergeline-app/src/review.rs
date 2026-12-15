@@ -129,6 +129,8 @@ pub fn ReviewScreen() -> Element {
             button {
                 class: "action quiet",
                 "data-testid": "review-refresh",
+                "data-tip": "Ask every forge for its open requests  ⌘R",
+                "data-tip-align": "end",
                 disabled: loading,
                 onclick: move |_| async move { state.refresh().await },
                 crate::icons::Icon { glyph: crate::icons::Glyph::Refresh }
@@ -160,7 +162,8 @@ fn AgentToggle() -> Element {
         button {
             class: if panel_open { "action quiet active" } else { "action quiet" },
             "data-testid": "toggle-agent",
-            title: "Chat with the AI agent",
+            "data-tip": "Chat with the AI agent beside the review",
+            "data-tip-align": "end",
             aria_label: "AI agent chat",
             aria_pressed: "{panel_open}",
             onclick: move |_| app.agent_open.set(!panel_open),
