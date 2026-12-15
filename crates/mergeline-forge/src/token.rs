@@ -32,18 +32,100 @@ fn keychain(account: &Account) -> Option<Secret> {
 }
 
 fn read_store(account: &Account) -> Option<String> {
-    let key = format!("{}:{}", kind_key(account.kind), account.host);
-    if std::env::var_os("MERGELINE_NO_KEYRING").is_some() {
-        let dir = std::env::var_os("MERGELINE_CONFIG_DIR")?;
-        let path = std::path::Path::new(&dir).join("secrets").join(&key);
-        return std::fs::read_to_string(path).ok();
+    match read_quietly(account) {
+        Stored::Here(text) => Some(text),
+        Stored::Nothing | Stored::Locked => None,
     }
-    let entry = keyring::Entry::new("universal-git-desktop", &key).ok()?;
-    entry.get_password().ok()
+}
+
+/// What the credential store holds for one account, found without asking.
+enum Stored {
+    Here(String),
+    Nothing,
+    /// A token is saved, but macOS wants the user's permission before
+    /// handing it over — after the app was rebuilt, for instance.
+    Locked,
+}
+
+/// Tokens the user unlocked this session, so one permission covers the
+/// whole run rather than every refresh.
+static UNLOCKED: std::sync::Mutex<Vec<(String, String)>> = std::sync::Mutex::new(Vec::new());
+
+/// Keychain reads one at a time: the quiet ones switch macOS's prompts off
+/// for the whole process while they run.
+static KEYCHAIN: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn store_key(account: &Account) -> String {
+    format!("{}:{}", kind_key(account.kind), account.host)
+}
+
+/// Reads the store without ever showing a password prompt. Background work
+/// — the inbox, notifications, account checks — only ever comes here.
+fn read_quietly(account: &Account) -> Stored {
+    let key = store_key(account);
+    if std::env::var_os("MERGELINE_NO_KEYRING").is_some() {
+        let Some(dir) = std::env::var_os("MERGELINE_CONFIG_DIR") else {
+            return Stored::Nothing;
+        };
+        let path = std::path::Path::new(&dir).join("secrets").join(&key);
+        return std::fs::read_to_string(path).map_or(Stored::Nothing, Stored::Here);
+    }
+    if let Some((_, text)) = UNLOCKED
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .iter()
+        .find(|(k, _)| *k == key)
+    {
+        return Stored::Here(text.clone());
+    }
+    let Ok(entry) = keyring::Entry::new("universal-git-desktop", &key) else {
+        return Stored::Nothing;
+    };
+    let _one = KEYCHAIN.lock().unwrap_or_else(|e| e.into_inner());
+    #[cfg(target_os = "macos")]
+    let _quiet = security_framework::os::macos::keychain::SecKeychain::disable_user_interaction();
+    match entry.get_password() {
+        Ok(text) => Stored::Here(text),
+        Err(keyring::Error::NoEntry) => Stored::Nothing,
+        Err(_) => Stored::Locked,
+    }
+}
+
+/// Whether a token is saved for `account` that macOS will hand over only
+/// with the user's permission. Settings offers to unlock it.
+pub fn locked(account: &Account) -> bool {
+    matches!(read_quietly(account), Stored::Locked)
+}
+
+/// Reads a locked token, letting macOS ask for permission — only ever from
+/// the user's own click. The token is kept in memory for the rest of the
+/// run, so the question is asked once.
+pub fn unlock(account: &Account) -> Result<(), String> {
+    let key = store_key(account);
+    let entry = keyring::Entry::new("universal-git-desktop", &key)
+        .map_err(|err| format!("The credential store is not available: {err}"))?;
+    let text = {
+        let _one = KEYCHAIN.lock().unwrap_or_else(|e| e.into_inner());
+        entry
+            .get_password()
+            .map_err(|err| format!("The saved token could not be read: {err}"))?
+    };
+    let mut unlocked = UNLOCKED.lock().unwrap_or_else(|e| e.into_inner());
+    unlocked.retain(|(k, _)| *k != key);
+    unlocked.push((key, text));
+    Ok(())
+}
+
+fn forget_unlocked(account: &Account) {
+    let key = store_key(account);
+    UNLOCKED
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .retain(|(k, _)| *k != key);
 }
 
 fn write_store(account: &Account, value: &str) -> Result<(), String> {
-    let key = format!("{}:{}", kind_key(account.kind), account.host);
+    let key = store_key(account);
     if std::env::var_os("MERGELINE_NO_KEYRING").is_some() {
         let Some(dir) = std::env::var_os("MERGELINE_CONFIG_DIR") else {
             return Err("The credential store is not available.".to_string());
@@ -60,7 +142,7 @@ fn write_store(account: &Account, value: &str) -> Result<(), String> {
 }
 
 fn clear_store(account: &Account) -> Result<(), String> {
-    let key = format!("{}:{}", kind_key(account.kind), account.host);
+    let key = store_key(account);
     if std::env::var_os("MERGELINE_NO_KEYRING").is_some() {
         if let Some(dir) = std::env::var_os("MERGELINE_CONFIG_DIR") {
             let path = std::path::Path::new(&dir).join("secrets").join(&key);
@@ -81,6 +163,7 @@ fn clear_store(account: &Account) -> Result<(), String> {
 /// Saves `token` (and `user`, for forges that need one) in the system's
 /// credential store.
 pub fn store(account: &Account, user: Option<&str>, token: &str) -> Result<(), String> {
+    forget_unlocked(account);
     let mut value = serde_json::json!({ "token": token });
     if let Some(user) = user {
         value["user"] = serde_json::json!(user);
@@ -90,6 +173,7 @@ pub fn store(account: &Account, user: Option<&str>, token: &str) -> Result<(), S
 
 /// Removes a token saved with [`store`]. Absence is not an error.
 pub fn remove(account: &Account) -> Result<(), String> {
+    forget_unlocked(account);
     clear_store(account)
 }
 

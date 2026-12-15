@@ -4,6 +4,15 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.15.1
+
+- The app no longer asks for your keychain password on its own. When a
+  saved token (Bitbucket's, usually) cannot be read without macOS asking —
+  as happens after an update — the forge simply stays out of the inbox, and
+  Settings under Accounts offers "Use the saved token", the one place the
+  question is asked, and only when you press it. A forge you never set up
+  is never asked about.
+
 ## 0.15.0
 
 - Settings can sync across your Macs. Turn it on in Settings under Sync and

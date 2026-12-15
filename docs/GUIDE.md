@@ -172,3 +172,4 @@ If the automatic way cannot go through, the manual links underneath still offer 
 - A message starting with "Problem:" quotes the reason the forge or Git gave. The same action in a browser or Terminal usually fails the same way.
 - The app looks at your repository again when its window comes to the front. Press ⌘R to make it look now.
 - On first launch, macOS may refuse to open the app. Right-click it, choose Open, then Open again.
+- Bitbucket missing after an update: macOS asks permission before a rebuilt app reads a saved token, and the app never asks on its own. Open Settings > Accounts and press "Use the saved token" on the Bitbucket row; choose Always Allow to be asked no more.

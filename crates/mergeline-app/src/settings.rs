@@ -1323,6 +1323,12 @@ fn AccountRow(tool: ToolStatus, host: String, on_changed: EventHandler<()>) -> E
         kind,
         host: host.clone(),
     };
+    // A token saved in the keychain that macOS will not hand over without
+    // asking. Read quietly, once: the question is asked only on a click.
+    let mut locked = use_signal({
+        let account = account.clone();
+        move || mergeline_forge::token::locked(&account)
+    });
     // The public hosts are always listed; one the user added can go.
     let added = !matches!(host.as_str(), "github.com" | "gitlab.com" | "bitbucket.org");
     let outcome = reviews
@@ -1427,6 +1433,33 @@ fn AccountRow(tool: ToolStatus, host: String, on_changed: EventHandler<()>) -> E
                 },
                 Step::PasteToken(_) => rsx! {},
                 Step::Unknown | Step::SignedIn(_) => rsx! {},
+            }
+            if locked() && !matches!(step, Step::SignedIn(_)) {
+                p { class: "hint", "data-testid": "token-locked",
+                    "A token is saved in the keychain. macOS asks your permission before the app reads it, which it does only when you press the button."
+                }
+                button {
+                    class: "action",
+                    "data-testid": "token-unlock",
+                    onclick: {
+                        let account = account.clone();
+                        move |_| {
+                            let account = account.clone();
+                            async move {
+                                problem.set(None);
+                                match tokio::task::spawn_blocking(move || mergeline_forge::token::unlock(&account)).await {
+                                    Ok(Ok(())) => {
+                                        locked.set(false);
+                                        on_changed.call(());
+                                    }
+                                    Ok(Err(why)) => problem.set(Some(why)),
+                                    Err(_) => problem.set(Some("The saved token could not be read.".to_string())),
+                                }
+                            }
+                        }
+                    },
+                    "Use the saved token"
+                }
             }
             if !matches!(step, Step::SignedIn(_) | Step::Unknown) {
                 PasteToken {

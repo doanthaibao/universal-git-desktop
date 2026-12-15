@@ -20,3 +20,8 @@ base64 = "0.22"
 
 [lints]
 workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Already in the tree through keyring; used directly to read the keychain
+# without letting macOS show a password prompt.
+security-framework = "=3.7.0"

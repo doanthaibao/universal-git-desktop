@@ -84,7 +84,7 @@ printf '#!/bin/sh\nexit 0\n' > "$work/brew-only/brew"
 chmod +x "$work/brew-only/brew"
 check_setup() {
   local dirs="$1" expected="$2" shown
-  shown="$(env -u GITHUB_TOKEN -u GH_TOKEN -u GITLAB_TOKEN MERGELINE_PROBE=accounts \
+  shown="$(env -u GITHUB_TOKEN -u GH_TOKEN -u GITLAB_TOKEN MERGELINE_PROBE=accounts MERGELINE_NO_KEYRING=1 \
     MERGELINE_UPDATE_API="http://127.0.0.1:$port/gh" \
     MERGELINE_TOOL_DIRS="$dirs" MERGELINE_CONFIG_DIR="$work/config-setup" "$MERGELINE_BIN" "$repo")"
   if [[ "$shown" != "$expected" ]]; then
