@@ -147,6 +147,14 @@ jobs:
           $graphics.CopyFromScreen($screen.Left, $screen.Top, 0, 0, $picture.Size)
           $picture.Save("windows.png")
           Stop-Process -Id $app.Id -Force
+      # Not an installer and not a release: the bare program, to try on a
+      # Windows machine while the port is under way. It needs Git installed.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-preview
+          path: target/release/mergeline.exe
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         if: always()
         with:

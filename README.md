@@ -196,7 +196,9 @@ under Settings > Accounts, then press "Sign in…" on its row.
 - The inbox reads up to 100 requests per GitHub search and 1,000 per GitLab
   list. On Bitbucket, reviewer requests are found by scanning each
   repository in your workspaces, which is slower the more you have.
-- Built and run on macOS only so far.
+- Released for macOS only so far. The app also builds and opens on Windows
+  and Linux, where several parts are not written yet; see
+  [docs/PLAN.md](docs/PLAN.md).
 
 ## Checks
 
@@ -216,7 +218,8 @@ cargo test -p mergeline-forge --test live -- --ignored --nocapture
 
 - A signed and notarised build.
 - Native notifications under the app's own name.
-- Windows, then Linux.
+- Windows and Linux: the app builds and runs there now; integrations,
+  installers and updates follow.
 
 [docs/PLAN.md](docs/PLAN.md) has the reasoning and the detail.
 

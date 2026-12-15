@@ -219,12 +219,25 @@ files — moves behind one small API with a module per operating system.
 Notifications move to a native library on all three systems, which also
 fixes macOS showing them under Script Editor.
 
-**3. Linux, then 4. Windows.** Each is: a CI job that builds and tests,
-the platform module written, packaging (an archive with a `.desktop` file
-on Linux, a zip on Windows), and the update check choosing the download
-for its system. What CI can prove is that the code builds and its tests
-pass; windows and menus on real machines are verified separately, and the
-README says honestly which is which.
+**3. Windows and Linux**, together, in five steps. What differs between
+systems lives in `crates/mergeline-app/src/os/`, one module per system with
+the same functions; the rest of the app never asks which system it is on.
+
+- [x] *Build and run.* The split into `os/`; programs found the way each
+  system names them; each system's own credential store; CI that lints,
+  tests and builds the whole workspace on all three and runs the app on
+  Linux and Windows to see the window come up (`MERGELINE_PROBE=window`).
+- [ ] *Git and interface parity.* No console window flashing up for each
+  `git` on Windows; shortcut labels (Ctrl for ⌘); scrollbars and fonts;
+  the tab counts that wrap on WebKitGTK and WebView2; the window's icon.
+- [ ] *Integrations.* Signing in to `gh`/`glab` from the app; Windows
+  notifications; editor and terminal choices stored by name so that sync,
+  off outside macOS until then, can travel between systems.
+- [ ] *Shipping.* A per-user installer for Windows, an AppImage and a
+  `.deb` for Linux, self-update for each, a release workflow that builds
+  all three, and download buttons on the website that know the system.
+- [ ] *Docs and tests.* The guide and README per system; the end-to-end
+  check on all three.
 
 Deliberately not planned: self-hosted Bitbucket (Data Center), a conflict
 resolution view, installers that update themselves, and signed or notarised
