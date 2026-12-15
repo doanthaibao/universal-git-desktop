@@ -9,6 +9,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde::{Deserialize, Serialize};
 
+/// Sync is for macOS only until the settings that differ between systems —
+/// the editor and terminal, kept by their place in a per-system list — are
+/// stored in a way that travels.
+pub const SUPPORTED: bool = cfg!(target_os = "macos");
+
 /// While a sync is applying or pushing, the save hooks must not schedule
 /// another one.
 pub static IN_SYNC: AtomicBool = AtomicBool::new(false);

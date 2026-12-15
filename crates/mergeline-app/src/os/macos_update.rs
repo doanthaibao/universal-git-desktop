@@ -32,7 +32,7 @@ fn run(program: &str, args: &[&str]) -> Result<(), String> {
 }
 
 /// The bundle the app is running from — the `.app` above the executable.
-pub fn current_bundle() -> Option<PathBuf> {
+fn current_bundle() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     exe.ancestors()
         .find(|path| path.extension().is_some_and(|ext| ext == "app"))
@@ -42,7 +42,7 @@ pub fn current_bundle() -> Option<PathBuf> {
 /// Where the update goes: the running bundle when its folder can be written,
 /// `/Applications` when the app was launched from somewhere that cannot
 /// (a mounted disk image, say). `MERGELINE_UPDATE_TARGET` overrides, for tests.
-pub fn target_bundle() -> Result<PathBuf, String> {
+pub fn target() -> Result<PathBuf, String> {
     if let Some(target) = std::env::var_os("MERGELINE_UPDATE_TARGET") {
         return Ok(PathBuf::from(target));
     }
@@ -128,7 +128,7 @@ impl Drop for Mount {
 /// Installs the bundle inside `dmg` over `target`. The copy is complete
 /// before anything is moved: a failure early leaves the old app exactly as
 /// it was, and the swap itself is two renames on one volume.
-pub fn install_dmg(dmg: &Path, target: &Path) -> Result<(), String> {
+pub fn install(dmg: &Path, target: &Path) -> Result<(), String> {
     let mount = Mount::attach(dmg)?;
     let new_app = std::fs::read_dir(&mount.0)
         .map_err(|err| format!("The mounted image could not be read: {err}"))?
@@ -246,7 +246,7 @@ mod tests {
         make_dmg(&source, &dmg);
 
         let target = make_app(&root, "Test App.app", "the old version");
-        install_dmg(&dmg, &target).expect("the install succeeds");
+        install(&dmg, &target).expect("the install succeeds");
 
         let written = std::fs::read_to_string(target.join("Contents/MacOS/test-app")).unwrap();
         assert_eq!(written, "the new version");
@@ -266,7 +266,7 @@ mod tests {
         make_dmg(&source, &dmg);
 
         let target = make_app(&root, "Test App.app", "the old version");
-        let outcome = install_dmg(&dmg, &target);
+        let outcome = install(&dmg, &target);
         assert!(outcome.is_err(), "an image with no app is refused");
         let untouched = std::fs::read_to_string(target.join("Contents/MacOS/test-app")).unwrap();
         assert_eq!(untouched, "the old version");
@@ -282,7 +282,7 @@ mod tests {
         make_dmg(&source, &dmg);
 
         let target = root.join("Test App.app");
-        install_dmg(&dmg, &target).expect("a fresh install succeeds");
+        install(&dmg, &target).expect("a fresh install succeeds");
         assert!(target.join("Contents/Info.plist").is_file());
     }
 }

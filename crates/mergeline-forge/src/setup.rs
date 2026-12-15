@@ -6,9 +6,16 @@ use std::process::{Command, Stdio};
 
 use mergeline_core::review::ForgeKind;
 
-/// Folders checked for tools besides `PATH`: an app started from the Finder
-/// gets a short `PATH` without Homebrew's folders.
+/// Folders checked for tools besides `PATH`. On macOS an app started from
+/// the Finder gets a short `PATH` without Homebrew's folders; on Linux a
+/// desktop launcher may leave out Homebrew's too. Windows gives every app
+/// the full `PATH`, so it needs none.
+#[cfg(target_os = "macos")]
 const EXTRA_FOLDERS: &[&str] = &["/opt/homebrew/bin", "/usr/local/bin"];
+#[cfg(all(unix, not(target_os = "macos")))]
+const EXTRA_FOLDERS: &[&str] = &["/usr/local/bin", "/home/linuxbrew/.linuxbrew/bin"];
+#[cfg(windows)]
+const EXTRA_FOLDERS: &[&str] = &[];
 
 /// The command-line tool each forge publishes.
 pub fn tool_name(kind: ForgeKind) -> Option<&'static str> {
@@ -29,8 +36,8 @@ pub fn install_page(kind: ForgeKind) -> &'static str {
     }
 }
 
-/// The folders searched for tools. `MERGELINE_TOOL_DIRS` (colon-separated)
-/// replaces them all, so a test can present a machine with nothing installed.
+/// The folders searched for tools. `MERGELINE_TOOL_DIRS` (separated as the
+/// system separates `PATH`) replaces them all, so a test can present a machine with nothing installed.
 fn search_folders() -> Vec<PathBuf> {
     if let Some(only) = std::env::var_os("MERGELINE_TOOL_DIRS") {
         return std::env::split_paths(&only).collect();
@@ -44,10 +51,7 @@ fn search_folders() -> Vec<PathBuf> {
 
 /// The full path of `tool`, if it is installed.
 pub fn find_tool(tool: &str) -> Option<PathBuf> {
-    search_folders()
-        .into_iter()
-        .map(|folder| folder.join(tool))
-        .find(|path| path.is_file())
+    mergeline_core::programs::candidates(search_folders(), tool).find(|path| path.is_file())
 }
 
 /// What stands between the user and a working sign-in for one forge.
@@ -139,7 +143,7 @@ mod tests {
     #[test]
     fn a_tool_is_found_only_where_it_exists() {
         // `sh` is on every machine these tests run on; the other name is not.
-        assert!(find_tool("sh").is_some());
+        assert!(find_tool(if cfg!(windows) { "cmd" } else { "sh" }).is_some());
         assert!(find_tool("no-such-tool-zz").is_none());
     }
 }

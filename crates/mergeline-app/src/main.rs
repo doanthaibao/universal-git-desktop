@@ -1,5 +1,8 @@
 //! Mergeline's desktop application.
 
+// A released Windows build is a window, not a console program with one.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod agent_screen;
 mod agent_state;
 mod bench;
@@ -14,11 +17,11 @@ mod guide;
 mod history;
 mod icons;
 mod menu;
+mod os;
 mod platform;
 mod rail;
 mod review;
 mod review_state;
-mod selfupdate;
 mod settings;
 mod state;
 mod sync_state;
@@ -70,7 +73,7 @@ fn main() {
     let dark = settings.theme == platform::Theme::Dark;
     let window = WindowBuilder::new()
         .with_title(platform::APP_NAME)
-        // The title bar is drawn by macOS; it follows the app's theme.
+        // The title bar is drawn by the system; it follows the app's theme.
         .with_theme(settings.theme.window())
         .with_inner_size(LogicalSize::new(1280.0, 820.0))
         .with_min_inner_size(LogicalSize::new(820.0, 520.0));
@@ -268,6 +271,7 @@ fn App() -> Element {
         match std::env::var("MERGELINE_PROBE").as_deref() {
             Ok("reviews") => e2e::probe_reviews().await,
             Ok("accounts") => e2e::probe_accounts().await,
+            Ok("window") => e2e::probe_window().await,
             Ok("sync") => e2e::probe_sync().await,
             _ => {}
         }

@@ -449,7 +449,9 @@ impl ReviewState {
             return;
         }
         for request in &new {
-            platform::notify(
+            // The request is also counted on the Reviews button, so a
+            // notification that cannot be shown costs nothing else.
+            let _ = platform::notify(
                 "Review requested",
                 &format!("{} · {}", request.id.label(), request.author),
                 &request.title,

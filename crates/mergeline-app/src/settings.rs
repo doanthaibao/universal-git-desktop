@@ -149,6 +149,7 @@ pub fn SettingsScreen() -> Element {
     let mut state = use_context::<AppState>();
     let reviews = use_context::<ReviewState>();
     let mut tools = use_signal(find_tools);
+    let mut notify_problem = use_signal(|| None::<String>);
     let open = *state.settings_open.read();
     // Each time the dialog opens: the user may have installed a tool or
     // signed in since it was last shown.
@@ -561,9 +562,16 @@ pub fn SettingsScreen() -> Element {
                             button {
                                 class: "action",
                                 "data-testid": "notify-test",
-                                onclick: move |_| platform::notify(platform::APP_NAME, "Test", "Notifications are working."),
+                                onclick: move |_| {
+                                    notify_problem.set(
+                                        platform::notify(platform::APP_NAME, "Test", "Notifications are working.").err(),
+                                    );
+                                },
                                 "Send a test notification"
                             }
+                        }
+                        if let Some(why) = notify_problem.read().as_ref() {
+                            p { class: "account error", "data-testid": "notify-problem", "{why}" }
                         }
                         p { class: "hint",
                             "The app looks only while it is running, on GitHub and GitLab. The first look takes note of the requests already waiting for you and announces none of them. A new one also puts a count on the Reviews button."
@@ -655,7 +663,11 @@ fn SyncSection() -> Element {
     let signed = crate::sync_state::signed_in();
     rsx! {
         div { "data-testid": "sync",
-            if !signed {
+            if !crate::sync_state::SUPPORTED {
+                p { class: "account", "data-testid": "sync-status",
+                    "Sync is not available on this system yet. The editor and terminal you choose are kept by their place in a list that differs between systems, and syncing them as they are would change the choice on your other machines."
+                }
+            } else if !signed {
                 p { class: "account", "data-testid": "sync-status",
                     "Sync uses your GitHub sign-in, and there is none yet. Sign in with gh auth login in a terminal, then come back."
                 }

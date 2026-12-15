@@ -6,6 +6,16 @@ use std::time::Duration;
 
 use serde::Deserialize;
 
+/// How this system's download ends, among the files of a release: the disk
+/// image on macOS, the installer on Windows, the AppImage on Linux. A release
+/// without one offers its page instead.
+#[cfg(target_os = "macos")]
+const INSTALLER_SUFFIX: &str = ".dmg";
+#[cfg(windows)]
+const INSTALLER_SUFFIX: &str = "-setup.exe";
+#[cfg(all(unix, not(target_os = "macos")))]
+const INSTALLER_SUFFIX: &str = ".AppImage";
+
 /// The repository whose releases are the app's updates.
 pub const RELEASE_REPO: &str = "doanthaibao/universal-git-desktop";
 
@@ -97,7 +107,7 @@ pub fn latest_release() -> Result<Release, String> {
         download: release
             .assets
             .into_iter()
-            .find(|asset| asset.name.ends_with(".dmg"))
+            .find(|asset| asset.name.ends_with(INSTALLER_SUFFIX))
             .map(|asset| asset.browser_download_url),
     })
 }

@@ -1,5 +1,5 @@
-//! Services the operating system provides: the folder picker and the place
-//! where the list of recent repositories is kept.
+//! What the app keeps and asks of the system: settings, the lists it
+//! remembers, the folder picker. What differs between systems is in `os`.
 
 use std::path::PathBuf;
 
@@ -84,34 +84,13 @@ pub fn open_url(url: &str) {
     if !(url.starts_with("https://") || url.starts_with("http://")) {
         return;
     }
-    let (program, arguments): (&str, &[&str]) = if cfg!(target_os = "macos") {
-        ("open", &[])
-    } else if cfg!(target_os = "windows") {
-        ("cmd", &["/C", "start", ""])
-    } else {
-        ("xdg-open", &[])
-    };
-    let _ = std::process::Command::new(program)
-        .args(arguments)
-        .arg(url)
-        .spawn();
+    crate::os::open_in_browser(url);
 }
 
-/// Runs a shell script in a new Terminal window, for steps that ask the user
-/// questions. A `.command` file opens in Terminal by itself, so the app needs
-/// no permission to control another program.
+/// Runs a script in a new terminal window, for steps that ask the user
+/// questions.
 pub fn run_in_terminal(name: &str, script: &str) -> std::io::Result<()> {
-    let path = std::env::temp_dir().join(format!("mergeline-{name}.command"));
-    std::fs::write(&path, script)?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755))?;
-    }
-    std::process::Command::new("open")
-        .arg(&path)
-        .spawn()
-        .map(drop)
+    crate::os::run_in_terminal(name, script)
 }
 
 /// Which colours the app uses.
@@ -154,32 +133,12 @@ impl Theme {
     }
 }
 
-/// Editors the app can open files in, by the name macOS knows them by.
-pub const EDITORS: &[&str] = &[
-    "Visual Studio Code",
-    "Cursor",
-    "Zed",
-    "Sublime Text",
-    "Xcode",
-];
-/// Terminal apps the app can open a repository in.
-pub const TERMINALS: &[&str] = &["Terminal", "iTerm", "Warp", "Ghostty"];
+pub use crate::os::{EDITORS, TERMINALS};
 
 /// Whether an app of this name is installed. With `MERGELINE_OPEN_LOG` set
 /// (tests), every app counts as installed.
 pub fn app_installed(name: &str) -> bool {
-    if std::env::var_os("MERGELINE_OPEN_LOG").is_some() {
-        return true;
-    }
-    let home = dirs::home_dir().unwrap_or_default();
-    [
-        PathBuf::from("/Applications"),
-        PathBuf::from("/System/Applications"),
-        PathBuf::from("/System/Applications/Utilities"),
-        home.join("Applications"),
-    ]
-    .iter()
-    .any(|folder| folder.join(format!("{name}.app")).exists())
+    std::env::var_os("MERGELINE_OPEN_LOG").is_some() || crate::os::app_installed(name)
 }
 
 /// The app to use from `apps`: the chosen one if it is installed, otherwise
@@ -205,17 +164,7 @@ pub fn open_in_app(app: &str, path: &std::path::Path) -> Result<(), String> {
             .map_err(|err| err.to_string())?;
         return writeln!(file, "{app}\t{}", path.display()).map_err(|err| err.to_string());
     }
-    let status = std::process::Command::new("open")
-        .arg("-a")
-        .arg(app)
-        .arg(path)
-        .status()
-        .map_err(|err| format!("{app} could not be started: {err}."))?;
-    if status.success() {
-        Ok(())
-    } else {
-        Err(format!("{app} did not open {}.", path.display()))
-    }
+    crate::os::launch_app(app, path)
 }
 
 /// How text and code are shown.
@@ -372,10 +321,10 @@ pub fn clear_recent() {
     }
 }
 
-/// Shows a folder in the Finder.
+/// Shows a folder in the system's file manager.
 pub fn reveal(path: &str) {
     if !path.is_empty() {
-        let _ = std::process::Command::new("open").arg(path).spawn();
+        crate::os::reveal(std::path::Path::new(path));
     }
 }
 
@@ -452,36 +401,20 @@ pub fn save_hosts(hosts: &[SavedHost]) {
     }
 }
 
-/// Shows a macOS notification. With `MERGELINE_NOTIFY_LOG` set (tests), it is
-/// written to that file and nothing is shown.
-pub fn notify(title: &str, subtitle: &str, body: &str) {
+/// Shows a notification, or says why it could not. With
+/// `MERGELINE_NOTIFY_LOG` set (tests), it is written to that file and
+/// nothing is shown.
+pub fn notify(title: &str, subtitle: &str, body: &str) -> Result<(), String> {
     if let Some(log) = std::env::var_os("MERGELINE_NOTIFY_LOG") {
         use std::io::Write;
-        if let Ok(mut file) = std::fs::OpenOptions::new()
+        let mut file = std::fs::OpenOptions::new()
             .create(true)
             .append(true)
             .open(log)
-        {
-            let _ = writeln!(file, "{title}\t{subtitle}\t{body}");
-        }
-        return;
+            .map_err(|err| err.to_string())?;
+        return writeln!(file, "{title}\t{subtitle}\t{body}").map_err(|err| err.to_string());
     }
-    // The texts are passed as arguments, never pasted into the script, so
-    // nothing in a request's title can run as AppleScript.
-    let _ = std::process::Command::new("osascript")
-        .args([
-            "-e",
-            "on run argv",
-            "-e",
-            "display notification (item 3 of argv) with title (item 1 of argv) subtitle (item 2 of argv)",
-            "-e",
-            "end run",
-            title,
-            subtitle,
-            body,
-        ])
-        .stdin(std::process::Stdio::null())
-        .spawn();
+    crate::os::show_notification(title, subtitle, body)
 }
 
 /// Which review requests the user has already been told about.

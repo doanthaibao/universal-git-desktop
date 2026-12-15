@@ -2421,3 +2421,29 @@ async fn tour_steps(repo: &Path, report: &mut impl FnMut(&str)) -> Step {
     report("Home offers the tour once, and remembers the answer");
     Ok(())
 }
+
+/// Says whether the window came up and drew the app: the rail is there, and
+/// either Home or the repository named on the command line. This is what
+/// continuous integration runs on each system, where no one is watching.
+pub async fn probe_window() {
+    let shown = async {
+        wait_for("the rail", &exists("[data-testid=rail]")).await?;
+        wait_for(
+            "Home or the repository",
+            "document.querySelector('[data-testid=welcome], [data-testid=branch-button]')",
+        )
+        .await?;
+        js("const branch = document.querySelector('[data-testid=branch-button] .tool-value');             return `${branch ? 'repository on ' + branch.textContent.trim() : 'home'} | ${navigator.userAgent}`;")
+        .await
+    }
+    .await;
+    match shown {
+        Ok(Value::String(what)) => println!("window ok: {what}"),
+        Ok(other) => println!("window ok: {other}"),
+        Err(why) => {
+            println!("window failed: {why}");
+            std::process::exit(1);
+        }
+    }
+    std::process::exit(0);
+}

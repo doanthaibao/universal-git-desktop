@@ -65,17 +65,9 @@ pub struct AgentSetup {
 fn on_path(program: &str) -> Option<PathBuf> {
     // MERGELINE_TOOL_DIRS replaces the search path in tests, as it does for
     // the forge tools.
-    let path = std::env::var("MERGELINE_TOOL_DIRS")
-        .ok()
-        .or_else(|| std::env::var("PATH").ok())
-        .unwrap_or_default();
-    for dir in path.split(if cfg!(windows) { ';' } else { ':' }) {
-        let candidate = PathBuf::from(dir).join(program);
-        if candidate.is_file() {
-            return Some(candidate);
-        }
-    }
-    None
+    let path = std::env::var_os("MERGELINE_TOOL_DIRS").or_else(|| std::env::var_os("PATH"))?;
+    mergeline_core::programs::candidates(std::env::split_paths(&path), program)
+        .find(|path| path.is_file())
 }
 
 /// How one agent is started. The adapter's own program comes first; when it

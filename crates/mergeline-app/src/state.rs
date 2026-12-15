@@ -513,7 +513,7 @@ impl AppState {
             return;
         }
         self.update_step.set(Some(UpdateStep::Installing));
-        let target = match crate::selfupdate::target_bundle() {
+        let target = match crate::os::update::target() {
             Ok(target) => target,
             Err(why) => {
                 self.update_step.set(Some(UpdateStep::Failed(why)));
@@ -521,7 +521,7 @@ impl AppState {
             }
         };
         let for_install = target.clone();
-        let installed = blocking(move || crate::selfupdate::install_dmg(&dmg, &for_install)).await;
+        let installed = blocking(move || crate::os::update::install(&dmg, &for_install)).await;
         let _ = std::fs::remove_file(
             std::env::temp_dir().join(format!("mergeline-update-{}.dmg", std::process::id())),
         );
@@ -535,7 +535,7 @@ impl AppState {
     /// been fully installed, so nothing can be half-done here.
     pub fn restart_for_update(self) {
         if let Some(UpdateStep::Ready(app)) = self.update_step.peek().clone() {
-            crate::selfupdate::relaunch(&app);
+            crate::os::update::relaunch(&app);
         }
     }
 

@@ -1,0 +1,163 @@
+//! Linux: apps are programs on the `PATH`, folders open with `xdg-open`,
+//! and notifications go through `notify-send`.
+//!
+//! Signing in through a terminal and installing updates are not written
+//! yet; each says so instead of pretending.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use super::on_path;
+
+/// Editors the app can open files in.
+pub const EDITORS: &[&str] = &["Visual Studio Code", "Cursor", "Zed", "Sublime Text"];
+/// Terminals the app can open a repository in.
+pub const TERMINALS: &[&str] = &[
+    "GNOME Terminal",
+    "Konsole",
+    "Xfce Terminal",
+    "kitty",
+    "Alacritty",
+    "Ghostty",
+    "WezTerm",
+];
+
+/// The commands an app may be installed as, in the order to look for them.
+fn commands(name: &str) -> &'static [&'static str] {
+    match name {
+        "Visual Studio Code" => &["code"],
+        "Cursor" => &["cursor"],
+        // Distributions rename Zed's launcher, since `zed` was taken.
+        "Zed" => &["zed", "zeditor"],
+        "Sublime Text" => &["subl"],
+        "GNOME Terminal" => &["gnome-terminal"],
+        "Konsole" => &["konsole"],
+        "Xfce Terminal" => &["xfce4-terminal"],
+        "kitty" => &["kitty"],
+        "Alacritty" => &["alacritty"],
+        "Ghostty" => &["ghostty"],
+        "WezTerm" => &["wezterm"],
+        _ => &[],
+    }
+}
+
+/// The program behind an app's name, if it is installed.
+fn program(name: &str) -> Option<PathBuf> {
+    commands(name).iter().find_map(|command| on_path(command))
+}
+
+/// Whether an app of this name is installed.
+pub fn app_installed(name: &str) -> bool {
+    program(name).is_some()
+}
+
+/// How each app is told where to open.
+fn arguments(app: &str, path: &Path) -> Vec<std::ffi::OsString> {
+    let folder = |flag: &str| {
+        let mut joined = std::ffi::OsString::from(flag);
+        joined.push(path);
+        joined
+    };
+    match app {
+        "GNOME Terminal" | "Xfce Terminal" | "Ghostty" => vec![folder("--working-directory=")],
+        "Konsole" => vec!["--workdir".into(), path.into()],
+        "kitty" => vec!["--directory".into(), path.into()],
+        "Alacritty" => vec!["--working-directory".into(), path.into()],
+        "WezTerm" => vec!["start".into(), "--cwd".into(), path.into()],
+        _ => vec![path.into()],
+    }
+}
+
+/// Opens `path` in the app called `app`.
+pub fn launch_app(app: &str, path: &Path) -> Result<(), String> {
+    let program = program(app).ok_or_else(|| format!("{app} is not installed."))?;
+    Command::new(program)
+        .args(arguments(app, path))
+        .spawn()
+        .map(drop)
+        .map_err(|err| format!("{app} could not be started: {err}."))
+}
+
+/// Opens a web address in the default browser.
+pub fn open_in_browser(url: &str) {
+    let _ = Command::new("xdg-open").arg(url).spawn();
+}
+
+/// Shows a folder in the file manager.
+pub fn reveal(path: &Path) {
+    let _ = Command::new("xdg-open").arg(path).spawn();
+}
+
+/// Not written yet: which terminal to open differs from desktop to desktop.
+pub fn run_in_terminal(_name: &str, _script: &str) -> std::io::Result<()> {
+    Err(std::io::Error::new(
+        std::io::ErrorKind::Unsupported,
+        "signing in from the app is not available on Linux yet; run the tool's own sign-in in a terminal, or paste a token",
+    ))
+}
+
+/// Shows a notification through `notify-send`, which desktops ship with
+/// their notification service. The texts are arguments, never a script.
+pub fn show_notification(title: &str, subtitle: &str, body: &str) -> Result<(), String> {
+    let send = on_path("notify-send")
+        .ok_or("Notifications need notify-send (the libnotify tools), which is not installed.")?;
+    Command::new(send)
+        .arg("--app-name")
+        .arg(crate::platform::APP_NAME)
+        .arg("--")
+        .arg(title)
+        .arg(format!("{subtitle}\n{body}"))
+        .stdin(std::process::Stdio::null())
+        .spawn()
+        .map(drop)
+        .map_err(|err| format!("The notification could not be shown: {err}."))
+}
+
+/// Installing an update from inside the app: not written yet, so the app
+/// offers the release's page instead.
+pub mod update {
+    use std::path::{Path, PathBuf};
+
+    const NOT_YET: &str = "Installing updates from inside the app is not available on Linux yet. Use the release page.";
+
+    pub fn target() -> Result<PathBuf, String> {
+        Err(NOT_YET.to_string())
+    }
+
+    pub fn install(_download: &Path, _target: &Path) -> Result<(), String> {
+        Err(NOT_YET.to_string())
+    }
+
+    pub fn relaunch(_target: &Path) -> ! {
+        std::process::exit(0)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn each_terminal_is_told_the_folder_its_own_way() {
+        let path = Path::new("/home/ada/code");
+        assert_eq!(
+            arguments("GNOME Terminal", path),
+            ["--working-directory=/home/ada/code"]
+        );
+        assert_eq!(arguments("Konsole", path), ["--workdir", "/home/ada/code"]);
+        assert_eq!(
+            arguments("WezTerm", path),
+            ["start", "--cwd", "/home/ada/code"]
+        );
+        assert_eq!(arguments("Visual Studio Code", path), ["/home/ada/code"]);
+    }
+
+    #[test]
+    fn every_listed_app_has_a_command_to_look_for() {
+        // Whether it is installed here does not matter; a name without a
+        // command would be a row in Settings that can never be chosen.
+        for name in EDITORS.iter().chain(TERMINALS) {
+            assert!(!commands(name).is_empty(), "{name} has no command");
+        }
+    }
+}

@@ -1,8 +1,9 @@
 name: ci
 
-# Every push and pull request: formatting and the theme contrast check on
-# Linux, then lint, tests and a release build of the whole workspace on macOS,
-# the platform the app ships for.
+# Every push and pull request: formatting and the theme contrast check, then
+# lint, tests and a release build of the whole workspace on macOS, Linux and
+# Windows. macOS also builds the disk image; Linux and Windows, which have no
+# installer yet, prove instead that the window comes up and draws the app.
 
 on:
   push:
@@ -28,17 +29,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          components: rustfmt, clippy
+          components: rustfmt
       - uses: Swatinem/rust-cache@v2
       - name: Format
         run: cargo fmt --all --check
       - name: Theme contrast
         run: python3 scripts/check_contrast.py
-      # The crates below need no window system, so they are also proven on Linux.
-      - name: Lint
-        run: cargo clippy --workspace --exclude mergeline-app --all-targets -- -D warnings
-      - name: Test
-        run: cargo test --workspace --exclude mergeline-app
 
   macos:
     # Pinned: macos-latest moved to the macOS 26 Arm64 pool, where jobs
@@ -62,4 +58,101 @@ jobs:
           name: Universal-Git-Mergeline-dmg
           path: target/bundle/*.dmg
           if-no-files-found: error
+          retention-days: 14
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install what the window is built on
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libxdo-dev \
+            libayatana-appindicator3-dev librsvg2-dev xvfb scrot
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Lint
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --workspace
+      - name: Build the app
+        run: cargo build --release -p mergeline-app
+      - name: The window comes up and shows this repository
+        env:
+          MERGELINE_PROBE: window
+          MERGELINE_NO_KEYRING: "1"
+          MERGELINE_CONFIG_DIR: ${{ runner.temp }}/config
+        run: |
+          timeout 120 xvfb-run -a -s "-screen 0 1440x900x24" target/release/mergeline "$PWD" | tee window.txt
+          grep -q "^window ok: repository on " window.txt
+      - name: Take a picture of it
+        continue-on-error: true
+        env:
+          MERGELINE_NO_KEYRING: "1"
+          MERGELINE_CONFIG_DIR: ${{ runner.temp }}/config
+        run: |
+          xvfb-run -a -s "-screen 0 1440x900x24" bash -c \
+            'target/release/mergeline "$PWD" & sleep 12; scrot linux.png; kill $!'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-window
+          path: |
+            linux.png
+            window.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Lint
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --workspace
+      - name: Build the app
+        run: cargo build --release -p mergeline-app
+      - name: The window comes up and shows this repository
+        shell: bash
+        env:
+          MERGELINE_PROBE: window
+          MERGELINE_NO_KEYRING: "1"
+          MERGELINE_CONFIG_DIR: ${{ runner.temp }}\config
+        run: |
+          timeout 120 target/release/mergeline.exe "$(pwd -W)" > window.txt || true
+          cat window.txt
+          grep -q "^window ok: repository on " window.txt
+      - name: Take a picture of it
+        continue-on-error: true
+        shell: pwsh
+        env:
+          MERGELINE_NO_KEYRING: "1"
+          MERGELINE_CONFIG_DIR: ${{ runner.temp }}\config
+        run: |
+          $app = Start-Process -FilePath target\release\mergeline.exe -ArgumentList "`"$PWD`"" -PassThru
+          Start-Sleep -Seconds 15
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $picture = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
+          $graphics = [System.Drawing.Graphics]::FromImage($picture)
+          $graphics.CopyFromScreen($screen.Left, $screen.Top, 0, 0, $picture.Size)
+          $picture.Save("windows.png")
+          Stop-Process -Id $app.Id -Force
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-window
+          path: |
+            windows.png
+            window.txt
+          if-no-files-found: warn
           retention-days: 14

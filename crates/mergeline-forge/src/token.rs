@@ -87,7 +87,11 @@ fn read_quietly(account: &Account) -> Stored {
     match entry.get_password() {
         Ok(text) => Stored::Here(text),
         Err(keyring::Error::NoEntry) => Stored::Nothing,
-        Err(_) => Stored::Locked,
+        // Only macOS guards an item behind a question it would have asked.
+        // Elsewhere a failed read means the store itself is not there — no
+        // secret service running, say — and there is nothing to unlock.
+        Err(_) if cfg!(target_os = "macos") => Stored::Locked,
+        Err(_) => Stored::Nothing,
     }
 }
 

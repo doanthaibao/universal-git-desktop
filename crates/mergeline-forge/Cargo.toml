@@ -12,7 +12,6 @@ mergeline-core.workspace = true
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ureq = { version = "=3.5.2", features = ["json"] }
-keyring = { version = "3", features = ["apple-native"] }
 base64 = "0.22"
 
 [dev-dependencies]
@@ -21,7 +20,17 @@ base64 = "0.22"
 [lints]
 workspace = true
 
+# The credential store of each system: the keychain, Credential Manager, and
+# the Secret Service that GNOME Keyring and KWallet provide. The Linux one is
+# pure Rust, so building needs no system library.
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "3", features = ["windows-native"] }
+
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+keyring = { version = "3", features = ["async-secret-service", "async-io", "crypto-rust"] }
+
 [target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", features = ["apple-native"] }
 # Already in the tree through keyring; used directly to read the keychain
 # without letting macOS show a password prompt.
 security-framework = "=3.7.0"

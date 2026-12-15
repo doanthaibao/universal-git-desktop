@@ -42,29 +42,35 @@ fn item(id: &str) -> MenuItem {
 }
 
 /// Builds the menu bar. Standard items (copy, paste, quit and the like) are
-/// the system's own, so they behave as in every other Mac app.
+/// the system's own, so they behave as in every other app there. macOS
+/// gives an app a menu under its own name, where Settings, updates and Quit
+/// live; Windows and Linux have none, so those go under File and Help.
 pub fn build() -> Menu {
     let menu = Menu::new();
     let separator = PredefinedMenuItem::separator;
-    let app = Submenu::with_items(
-        APP_NAME,
-        true,
-        &[
-            &PredefinedMenuItem::about(Some(&format!("About {APP_NAME}")), None),
-            &separator(),
-            &item("update"),
-            &separator(),
-            &item(","),
-            &separator(),
-            &PredefinedMenuItem::services(None),
-            &separator(),
-            &PredefinedMenuItem::hide(None),
-            &PredefinedMenuItem::hide_others(None),
-            &PredefinedMenuItem::show_all(None),
-            &separator(),
-            &PredefinedMenuItem::quit(None),
-        ],
-    );
+    let about = || PredefinedMenuItem::about(Some(&format!("About {APP_NAME}")), None);
+    let on_mac = cfg!(target_os = "macos");
+    let app = on_mac.then(|| {
+        Submenu::with_items(
+            APP_NAME,
+            true,
+            &[
+                &about(),
+                &separator(),
+                &item("update"),
+                &separator(),
+                &item(","),
+                &separator(),
+                &PredefinedMenuItem::services(None),
+                &separator(),
+                &PredefinedMenuItem::hide(None),
+                &PredefinedMenuItem::hide_others(None),
+                &PredefinedMenuItem::show_all(None),
+                &separator(),
+                &PredefinedMenuItem::quit(None),
+            ],
+        )
+    });
     let file = Submenu::with_items(
         "File",
         true,
@@ -137,8 +143,22 @@ pub fn build() -> Menu {
             &item("issue"),
         ],
     );
-    for submenu in [app, file, edit, view, repository, window, help]
+    if !on_mac {
+        if let Ok(file) = &file {
+            let _ = file.append_items(&[
+                &separator(),
+                &item(","),
+                &separator(),
+                &PredefinedMenuItem::quit(None),
+            ]);
+        }
+        if let Ok(help) = &help {
+            let _ = help.append_items(&[&separator(), &item("update"), &separator(), &about()]);
+        }
+    }
+    for submenu in app
         .into_iter()
+        .chain([file, edit, view, repository, window, help])
         .flatten()
     {
         let _ = menu.append(&submenu);

@@ -402,7 +402,11 @@ fn git(dir: &Path, arguments: &[&str]) -> Result<(), String> {
             "-c",
             "commit.gpgsign=false",
             "-c",
-            "core.hooksPath=/dev/null",
+            if cfg!(windows) {
+                "core.hooksPath=NUL"
+            } else {
+                "core.hooksPath=/dev/null"
+            },
             "-c",
             "init.defaultBranch=main",
         ])
