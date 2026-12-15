@@ -41,6 +41,9 @@ jobs:
           security import "$RUNNER_TEMP/signing.p12" -k "$keychain" -P "$CERT_PASSWORD" -T /usr/bin/codesign > /dev/null
           rm "$RUNNER_TEMP/signing.p12"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
+          # codesign looks for identities only in the search list; this runner
+          # is thrown away afterwards, so adding to it is harmless.
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
           identity="$(security find-identity -p codesigning "$keychain" | awk '/Universal Git Desktop/ { print $2; exit }')"
           test -n "$identity" || { echo "no signing identity in the certificate" >&2; exit 1; }
           echo "MERGELINE_SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
