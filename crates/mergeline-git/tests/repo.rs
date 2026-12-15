@@ -42,6 +42,12 @@ fn write(dir: &Path, name: &str, content: &str) {
     fs::write(path, content).unwrap();
 }
 
+/// What a file Git checked out says. Git for Windows writes its own line
+/// endings by default; these tests are about what Git did, not about that.
+fn checked_out(path: &Path) -> String {
+    fs::read_to_string(path).unwrap().replace("\r\n", "\n")
+}
+
 fn commit_all(dir: &Path, message: &str) {
     git(dir, &["add", "-A"]);
     git(dir, &["commit", "-q", "-m", message]);
@@ -163,7 +169,7 @@ fn stage_unstage_and_discard_whole_files() {
         repo.discard(&find(&repo, path).unwrap()).unwrap();
     }
     assert!(repo.status().unwrap().entries.is_empty());
-    assert_eq!(fs::read_to_string(dir.join("a.txt")).unwrap(), "one\n");
+    assert_eq!(checked_out(&dir.join("a.txt")), "one\n");
     assert!(dir.join("doomed.txt").exists());
     assert!(!dir.join("fresh.txt").exists());
 }
@@ -252,7 +258,7 @@ fn hunks_stage_unstage_and_discard_one_at_a_time() {
         .unwrap()
         .remove(0);
     repo.discard_hunk(&unstaged, &unstaged.hunks[0]).unwrap();
-    let content = fs::read_to_string(dir.join("f.txt")).unwrap();
+    let content = checked_out(&dir.join("f.txt"));
     assert!(content.contains("line 2\n") && content.contains("line nineteen\n"));
 }
 
@@ -554,7 +560,7 @@ fn clone_makes_a_working_repository_without_leaking_the_token() {
     assert!(!progress.is_empty(), "progress reaches the caller");
 
     let repo = Repo::open(&dest).unwrap();
-    assert_eq!(fs::read_to_string(dest.join("a.txt")).unwrap(), "hello\n");
+    assert_eq!(checked_out(&dest.join("a.txt")), "hello\n");
     assert!(repo.status().is_ok(), "the clone is a working repository");
     let config = fs::read_to_string(dest.join(".git/config")).unwrap();
     assert!(
