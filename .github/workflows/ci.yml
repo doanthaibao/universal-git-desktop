@@ -41,7 +41,9 @@ jobs:
         run: cargo test --workspace --exclude mergeline-app
 
   macos:
-    runs-on: macos-latest
+    # Pinned: macos-latest moved to the macOS 26 Arm64 pool, where jobs
+    # waited out their queue time and were never given a runner.
+    runs-on: macos-15
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
