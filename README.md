@@ -10,6 +10,8 @@ and Linux follow.
 
 Website: https://doanthaibao.github.io/universal-git-desktop/
 
+If the app saves you time, you can [sponsor its development on GitHub](https://github.com/sponsors/doanthaibao).
+
 Status: version 0.16, macOS. See [docs/PLAN.md](docs/PLAN.md) for what comes
 next. Licensed under the [MIT License](LICENSE).
 

@@ -199,6 +199,21 @@ kbd {
 .footer { padding: 28px 32px 40px; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 14px; text-align: center; }
 .footer p { margin: 4px 0; }
 
+/* Sponsoring: the one warm colour on the page */
+.sponsor { --heart: #c4245f; }
+@media (prefers-color-scheme: dark) { .sponsor { --heart: #f06292; } }
+.action.sponsor svg, .rail-item.sponsor svg { color: var(--heart); }
+.action.sponsor:hover svg, .rail-item.sponsor:hover svg { fill: var(--heart); }
+.action.sponsor svg { transition: transform .2s var(--ease), fill .2s; }
+.action.sponsor:hover svg { transform: scale(1.15); }
+.support {
+  display: flex; align-items: center; justify-content: space-between; gap: 32px;
+  margin: 8px 0 0; padding: 32px; border: 1px solid var(--rule); border-radius: 14px; background: var(--paper-raised);
+}
+.support h2 { font-size: clamp(22px, 2.4vw, 28px); font-weight: 700; }
+.support p { margin: 10px 0 0; color: var(--ink-soft); max-width: 640px; }
+.action.big { flex: none; padding: 12px 20px; }
+
 /* The guide page: the app's Help screen, a list of chapters beside the page */
 .guide { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; max-width: 1160px; margin: 0 auto; padding: 32px; }
 .guide-nav { position: sticky; top: 76px; align-self: start; display: grid; gap: 2px; max-height: calc(100vh - 100px); overflow-y: auto; }
@@ -220,6 +235,8 @@ kbd {
   .guide { grid-template-columns: 1fr; }
   .guide-nav { position: static; max-height: none; }
   .callout { display: none; }
+  .support { flex-direction: column; align-items: flex-start; }
+  .toolbar .sponsor { display: none; }
 }
 @media (max-width: 640px) {
   :root { --rail: 0px; }
@@ -229,7 +246,8 @@ kbd {
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .spot, .callout, .reveal, .action, .rail-item::after { transition: none; }
+  .spot, .callout, .reveal, .action, .rail-item::after, .action.sponsor svg { transition: none; }
   .reveal { opacity: 1; transform: none; }
   .callout.swap .callout-title, .callout.swap .callout-body { animation: none; }
 }
+.support + .download { border-top: 0; padding-top: 64px; }

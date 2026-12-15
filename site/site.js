@@ -50,7 +50,7 @@
     const seen = new IntersectionObserver((entries) => {
       for (const e of entries) if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); }
     }, { rootMargin: '0px 0px -10% 0px' });
-    document.querySelectorAll('.feature, .keys, .trust, .faq, .download').forEach((el) => {
+    document.querySelectorAll('.feature, .keys, .trust, .faq, .support, .download').forEach((el) => {
       el.classList.add('reveal'); seen.observe(el);
     });
   }
