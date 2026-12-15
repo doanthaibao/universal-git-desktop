@@ -4,7 +4,7 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
-## 0.16.2
+## 0.16.3
 
 - Releases are signed with the project's own certificate, so the app keeps
   the same identity from one version to the next. macOS asks once more for
