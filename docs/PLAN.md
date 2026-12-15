@@ -163,6 +163,12 @@ it on a version tag.
   Editor, which a native notification library would fix.
 - An update check against the GitHub releases, with the release notes and
   the download, and a release workflow that reads the changelog.
+- The guided tour (0.16.0): stops are data, like the guide — a chapter, a
+  screen, the `data-testid` to light up, and the words. A unit test checks
+  every target and chapter exists. The tour drives the same signals the
+  rail does and runs in a demo repository in the temporary folder, opened
+  without being remembered; positioning lives in a small script in the
+  page that follows the target through screen changes and resizes.
 - Settings sync (0.15.0): a private repository on the user's own GitHub
   holds one JSON file — the settings, recents and hosts files verbatim,
   wrapped with a timestamp and machine name. The Contents API reads and

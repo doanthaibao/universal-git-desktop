@@ -26,6 +26,7 @@ pub const ITEMS: &[(&str, &str, Option<&str>)] = &[
     ("pull", "Pull", None),
     ("push", "Push", None),
     ("guide", "User Guide", Some("CmdOrCtrl+/")),
+    ("tour", "Take the Tour", None),
     ("shortcuts", "Keyboard Shortcuts", None),
     ("project", "Project on GitHub", None),
     ("issue", "Report a Problem…", None),
@@ -129,6 +130,7 @@ pub fn build() -> Menu {
         true,
         &[
             &item("guide"),
+            &item("tour"),
             &item("shortcuts"),
             &separator(),
             &item("project"),

@@ -3,6 +3,7 @@
 
 use dioxus::prelude::*;
 
+use crate::icons::{Glyph, Icon};
 use crate::state::AppState;
 
 /// A piece of a guide section.
@@ -33,6 +34,9 @@ pub const GUIDE: &[Section] = &[
             ]),
             Part::Text(
                 "The app remembers the repositories you open and reopens the last one when it starts.",
+            ),
+            Part::Text(
+                "For a guided look around, choose Help > Take the Tour, or press \"Take the tour\" at the top of Help. The app walks itself through its screens with a spotlight on each button and a few words about it, in a demo repository made for the purpose: nothing of yours is touched, and the tour never presses anything. Next and Back, or the arrow keys, move through it; Play walks on by itself; Esc ends it and puts you back where you were. Each chapter of this guide has a \"Show me\" button that plays just its part.",
             ),
             Part::Text("The strip down the left edge takes you everywhere:"),
             Part::Points(&[
@@ -347,9 +351,22 @@ pub fn GuideScreen() -> Element {
     };
     let for_keys = shown.clone();
 
+    let reviews = use_context::<crate::review_state::ReviewState>();
+    let tour = use_context::<crate::tour::TourState>();
     rsx! {
         header { class: "toolbar",
             h1 { class: "screen-title", "Help" }
+            span { class: "spacer" }
+            button {
+                class: "action",
+                "data-testid": "tour-start",
+                // The tour moves between screens, so it runs from the root.
+                onclick: move |_| {
+                    dioxus::core::spawn_forever(tour.start(state, reviews, None));
+                },
+                Icon { glyph: Glyph::Sparkle }
+                "Take the tour"
+            }
         }
         div { class: "settings", "data-testid": "guide",
             div { class: "settings-side",
@@ -405,6 +422,17 @@ pub fn GuideScreen() -> Element {
             }
             section { class: "settings-page", role: "tabpanel", "data-testid": "guide-page",
                 if let Some(index) = current {
+                    if crate::tour::has_stops(GUIDE[index].title) {
+                        button {
+                            class: "action quiet guide-show",
+                            "data-testid": "tour-chapter",
+                            title: "Play the part of the tour about this",
+                            onclick: move |_| {
+                                dioxus::core::spawn_forever(tour.start(state, reviews, Some(GUIDE[index].title)));
+                            },
+                            "Show me"
+                        }
+                    }
                     h2 { "{GUIDE[index].title}" }
                     for (number, part) in GUIDE[index].parts.iter().enumerate() {
                         match part {

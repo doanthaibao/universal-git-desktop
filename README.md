@@ -103,6 +103,12 @@ cargo run --release -p mergeline-app -- ~/code/project
 - Settings sync across your Macs through a private repository on your own
   GitHub: turn it on once per machine and changes follow you. Tokens never
   sync — sign-in stays in each machine's credential store.
+![The guided tour, its spotlight on Write with AI](docs/screenshots/tour.png)
+
+- A guided tour (Help > Take the Tour): the app walks itself through its
+  screens with a spotlight on each button, in a demo repository made for
+  the purpose, and puts you back where you were. Each guide chapter's
+  "Show me" plays just its part.
 - A user guide in the app (Help, or ⌘/) and in
   [docs/GUIDE.md](docs/GUIDE.md).
 
@@ -151,6 +157,8 @@ under Settings > Accounts, then press "Sign in…" on its row.
 | Request diff | c | Comment on the line under the cursor |
 | | v | Mark the file under the cursor as viewed, or clear the mark |
 | Comment box | ⌘↩ | Send |
+| Tour | → / ← | Next or previous stop |
+| | Esc | End the tour, back where you were |
 
 ## Limits to know about
 

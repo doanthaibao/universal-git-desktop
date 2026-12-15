@@ -33,6 +33,7 @@ pub fn Welcome() -> Element {
             }
             NoticeBar {}
             CloneEntry {}
+            TourOffer {}
             section { class: "recent", aria_label: "Recent repositories",
                 h2 { "Recent" }
                 if recent.is_empty() {
@@ -80,6 +81,48 @@ fn CloneEntry() -> Element {
             },
             Icon { glyph: Glyph::Cloud }
             "Clone from a server…"
+        }
+    }
+}
+
+/// Offered once, the first time Home shows: either answer retires it.
+#[component]
+fn TourOffer() -> Element {
+    let state = use_context::<AppState>();
+    let reviews = use_context::<crate::review_state::ReviewState>();
+    let tour = use_context::<crate::tour::TourState>();
+    let prefs = *state.prefs.read();
+    if prefs.tour_offered {
+        return rsx! {};
+    }
+    let answered = move || {
+        state.set_prefs(crate::platform::Prefs {
+            tour_offered: true,
+            ..prefs
+        });
+    };
+    rsx! {
+        section { class: "tour-offer", "data-testid": "tour-offer", aria_label: "Tour",
+            Icon { glyph: Glyph::Sparkle }
+            div { class: "tour-offer-text",
+                p { b { "New here?" } }
+                p { class: "hint", "A two-minute tour shows where everything is, in a demo repository — nothing of yours is touched." }
+            }
+            button {
+                class: "action primary",
+                "data-testid": "tour-offer-start",
+                onclick: move |_| {
+                    answered();
+                    dioxus::core::spawn_forever(tour.start(state, reviews, None));
+                },
+                "Take the tour"
+            }
+            button {
+                class: "action quiet",
+                "data-testid": "tour-offer-dismiss",
+                onclick: move |_| answered(),
+                "Not now"
+            }
         }
     }
 }

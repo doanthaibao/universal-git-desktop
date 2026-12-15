@@ -245,6 +245,8 @@ pub struct Prefs {
     pub notify_minutes: u8,
     /// The AI agent to ask, as a position in `mergeline-agent`'s list.
     pub agent: u8,
+    /// The first-run offer of the tour has been answered, either way.
+    pub tour_offered: bool,
 }
 
 impl Default for Prefs {
@@ -261,6 +263,7 @@ impl Default for Prefs {
             notify_review: true,
             notify_minutes: 5,
             agent: 0,
+            tour_offered: false,
         }
     }
 }

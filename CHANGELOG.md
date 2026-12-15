@@ -4,6 +4,18 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.16.0
+
+- A guided tour. Help > Take the Tour (or the button at the top of Help)
+  walks the app through its own screens: a spotlight glides to each button,
+  a pointer shows where you would press, and a card says what it is for.
+  It runs in a demo repository made for the purpose, never presses
+  anything, and ends back exactly where you were. Next and Back or the
+  arrow keys move through it, Play walks on by itself, Esc ends it. Each
+  chapter of the guide has a "Show me" button that plays just its part,
+  and Home offers the tour once to newcomers. Motion follows the system's
+  Reduce motion setting.
+
 ## 0.15.1
 
 - The app no longer asks for your keychain password on its own. When a

@@ -23,6 +23,7 @@ mod settings;
 mod state;
 mod sync_state;
 mod toolbar;
+mod tour;
 mod welcome;
 
 use std::path::PathBuf;
@@ -122,7 +123,19 @@ const WINDOW_EVENTS: &str = r#"
     await new Promise(() => {});
 "#;
 
-async fn handle_window_event(mut state: AppState, reviews: ReviewState, event: &str) {
+async fn handle_window_event(
+    mut state: AppState,
+    reviews: ReviewState,
+    tour: tour::TourState,
+    event: &str,
+) {
+    // While the tour shows, Escape ends it and nothing else reaches the app.
+    if *tour.active.peek() {
+        if event == "escape" {
+            tour.end(state, reviews).await;
+        }
+        return;
+    }
     let open = state.repo.peek().is_some();
     let reviewing = *reviews.open.peek();
     match event {
@@ -144,6 +157,7 @@ async fn handle_window_event(mut state: AppState, reviews: ReviewState, event: &
             state.open_settings(Section::Updates);
             state.check_for_update().await;
         }
+        "tour" => tour.start(state, reviews, None).await,
         "project" => platform::open_url(menu::PROJECT_URL),
         "issue" => platform::open_url(&format!("{}/issues/new", menu::PROJECT_URL)),
         "escape" if *state.guide_open.peek() => state.guide_open.set(false),
@@ -203,6 +217,8 @@ fn App() -> Element {
     use_context_provider(|| clone);
     let agents = use_hook(crate::agent_state::AgentState::new);
     use_context_provider(|| agents);
+    let tour = use_hook(tour::TourState::new);
+    use_context_provider(|| tour);
 
     use_future(move || async move {
         agents.refresh();
@@ -234,6 +250,12 @@ fn App() -> Element {
             state.agent_open.set(true);
             agents.ask(state, question);
         }
+        // The tour, started at a given stop, for development and screenshots.
+        if let Ok(stop) = std::env::var("MERGELINE_TOUR") {
+            tour.start(state, reviews, None).await;
+            let stop = stop.parse::<isize>().unwrap_or(0);
+            tour.go(state, reviews, stop).await;
+        }
         if *state.check_updates.peek() {
             spawn(state.check_for_update());
         }
@@ -251,9 +273,10 @@ fn App() -> Element {
         }
     });
     use_future(move || async move {
+        document::eval(tour::TOUR_SCRIPT);
         let mut events = document::eval(WINDOW_EVENTS);
         while let Ok(event) = events.recv::<String>().await {
-            handle_window_event(state, reviews, &event).await;
+            handle_window_event(state, reviews, tour, &event).await;
         }
     });
 
@@ -276,7 +299,7 @@ fn App() -> Element {
     // The menu bar sends the id of the item that was chosen.
     dioxus::desktop::use_muda_event_handler(move |event| {
         let id = event.id().0.clone();
-        spawn(async move { handle_window_event(state, reviews, &id).await });
+        spawn(async move { handle_window_event(state, reviews, tour, &id).await });
     });
 
     let open = state.repo.read().is_some() && !*state.home_open.read();
@@ -320,6 +343,7 @@ fn App() -> Element {
             }
             ConfirmDialog {}
             crate::dialog::ExplanationDialog {}
+            tour::TourOverlay {}
         }
     }
 }

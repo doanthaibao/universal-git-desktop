@@ -12,6 +12,8 @@ Universal Git Desktop does two jobs in one window: everyday Git work in a reposi
 
 The app remembers the repositories you open and reopens the last one when it starts.
 
+For a guided look around, choose Help > Take the Tour, or press "Take the tour" at the top of Help. The app walks itself through its screens with a spotlight on each button and a few words about it, in a demo repository made for the purpose: nothing of yours is touched, and the tour never presses anything. Next and Back, or the arrow keys, move through it; Play walks on by itself; Esc ends it and puts you back where you were. Each chapter of this guide has a "Show me" button that plays just its part.
+
 The strip down the left edge takes you everywhere:
 
 - Home lists the repositories you opened recently and opens another.

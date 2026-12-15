@@ -561,12 +561,24 @@ impl AppState {
     }
 
     /// Opens the repository that contains `path`.
-    pub async fn open(mut self, path: PathBuf) {
+    pub async fn open(self, path: PathBuf) {
+        self.open_at(path, true).await;
+    }
+
+    /// Opens a repository without adding it to the recent list — the tour's
+    /// demo, or the user's own repository coming back after the tour.
+    pub async fn open_quietly(self, path: PathBuf) {
+        self.open_at(path, false).await;
+    }
+
+    async fn open_at(mut self, path: PathBuf, remember: bool) {
         match blocking(move || Repo::open(&path)).await {
             Ok(repo) => {
-                let recent = self.recent.peek().clone();
-                self.recent
-                    .set(platform::remember(recent, repo.root().to_path_buf()));
+                if remember {
+                    let recent = self.recent.peek().clone();
+                    self.recent
+                        .set(platform::remember(recent, repo.root().to_path_buf()));
+                }
                 self.reset_repo_state();
                 self.home_open.set(false);
                 self.repo.set(Some(repo));

@@ -542,6 +542,7 @@ async fn steps(repo: PathBuf, report: &mut impl FnMut(&str)) -> Step {
     .await?;
     report("the repository button shows Home; a recent entry reopens it");
     settings_steps(report).await?;
+    tour_steps(&repo, report).await?;
     review_steps(report).await?;
     clone_steps(report).await?;
     agent_steps(report).await?;
@@ -2203,4 +2204,220 @@ pub async fn probe_sync() {
     .await;
     println!("sync probe: {shown:?}");
     std::process::exit(0);
+}
+
+/// The spotlight sits on the element with `testid`: it covers it, with no
+/// more than a few pixels of room around it.
+fn spotlit(testid: &str) -> String {
+    format!(
+        "(() => {{ const s = document.querySelector('[data-testid=tour-spot]')?.getBoundingClientRect(); \
+         const r = [...document.querySelectorAll('[data-testid={testid}]')].find((e) => e.getBoundingClientRect().width > 0)?.getBoundingClientRect(); \
+         return !!s && !!r && s.left <= r.left + 3 && s.top <= r.top + 3 && s.right >= r.right - 3 && s.bottom >= r.bottom - 3 \
+           && s.width - r.width <= 14 && s.height - r.height <= 14; }})()"
+    )
+}
+
+/// The guided tour: it runs in a demo repository, moves between screens on
+/// its own, and leaves everything of the user's as it was.
+async fn tour_steps(repo: &Path, report: &mut impl FnMut(&str)) -> Step {
+    let before = git(repo, &["status", "--porcelain"]);
+    let recent = || {
+        std::env::var_os("MERGELINE_CONFIG_DIR")
+            .and_then(|dir| std::fs::read_to_string(Path::new(&dir).join("recent.json")).ok())
+            .unwrap_or_default()
+    };
+    click("[data-testid=open-guide]").await?;
+    click("[data-testid=tour-start]").await?;
+    wait_for("the tour's card", &exists("[data-testid=tour-card]")).await?;
+    wait_for(
+        "the first stop",
+        &text_is("[data-testid=tour-title]", "Everything starts on the left"),
+    )
+    .await?;
+    wait_for("the spotlight on the rail", &spotlit("rail")).await?;
+    wait_for("the count", &text_has("[data-testid=tour-count]", "1 of ")).await?;
+    report("the tour starts from Help with the spotlight on the rail");
+
+    for _ in 0..3 {
+        click("[data-testid=tour-next]").await?;
+    }
+    wait_for(
+        "the stop about changes",
+        &text_is("[data-testid=tour-title]", "What you changed"),
+    )
+    .await?;
+    wait_for(
+        "the demo repository opened by the tour",
+        &text_has("[data-testid=repo-button]", "book-store"),
+    )
+    .await?;
+    wait_for("the spotlight on the file lists", &spotlit("file-lists")).await?;
+    wait_until("the demo kept out of the recent list", || {
+        !recent().contains("universal-git-desktop-tour")
+    })
+    .await?;
+    report("Next moves the tour on, into a demo repository that is not remembered");
+
+    press("[data-testid=tour-next]", "ArrowRight").await?;
+    wait_for(
+        "the arrow key to move on",
+        &text_is("[data-testid=tour-title]", "Stage just part of a file"),
+    )
+    .await?;
+    press("[data-testid=tour-next]", "ArrowLeft").await?;
+    wait_for(
+        "and back",
+        &text_is("[data-testid=tour-title]", "What you changed"),
+    )
+    .await?;
+    // Play walks on by itself; any move of the user's pauses it.
+    click("[data-testid=tour-play]").await?;
+    wait_for(
+        "auto-play to reach the next stop",
+        &text_is("[data-testid=tour-title]", "Stage just part of a file"),
+    )
+    .await?;
+    click("[data-testid=tour-back]").await?;
+    wait_for(
+        "Back to pause it",
+        &text_is("[data-testid=tour-play]", "Play"),
+    )
+    .await?;
+    wait_for(
+        "and step back",
+        &text_is("[data-testid=tour-title]", "What you changed"),
+    )
+    .await?;
+    tokio::time::sleep(Duration::from_millis(1500)).await;
+    wait_for(
+        "paused, it stays",
+        &text_is("[data-testid=tour-title]", "What you changed"),
+    )
+    .await?;
+    report("Play walks through the tour by itself until the user moves");
+
+    // A click on the dimmed screen presses nothing underneath.
+    click("[data-testid=tour]").await?;
+    wait_for("the tour still showing", &exists("[data-testid=tour-card]")).await?;
+    report("arrow keys move through the tour; a click on the screen presses nothing");
+
+    js("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return true;")
+        .await?;
+    wait_for(
+        "Escape to end the tour",
+        &format!("!{}", exists("[data-testid=tour]")),
+    )
+    .await?;
+    wait_for(
+        "Help back, where the tour began",
+        &exists("[data-testid=guide]"),
+    )
+    .await?;
+    click("[data-testid=rail-repo]").await?;
+    wait_for(
+        "the user's own repository back",
+        &format!(
+            "{} && !{}",
+            text_has("[data-testid=repo-button]", "repo"),
+            text_has("[data-testid=repo-button]", "book-store")
+        ),
+    )
+    .await?;
+    let after = git(repo, &["status", "--porcelain"]);
+    if before != after {
+        return Err(format!(
+            "the tour changed the repository: {before:?} became {after:?}"
+        ));
+    }
+    wait_until("the demo removed", || {
+        !std::env::temp_dir()
+            .join("universal-git-desktop-tour")
+            .exists()
+    })
+    .await?;
+    report("ending the tour puts everything back and leaves the repository untouched");
+
+    // One chapter's part of the tour, from its Show me button.
+    click("[data-testid=open-guide]").await?;
+    on_element(
+        "[data-testid=guide]",
+        "[...document.querySelectorAll('[data-testid^=guide-nav-]')].find((b) => b.textContent === 'Syncing settings').click()",
+    )
+    .await?;
+    click("[data-testid=tour-chapter]").await?;
+    wait_for(
+        "just the chapter's stop",
+        &format!(
+            "{} && {}",
+            text_is("[data-testid=tour-count]", "1 of 1"),
+            text_is("[data-testid=tour-title]", "The same settings on every Mac")
+        ),
+    )
+    .await?;
+    wait_for(
+        "Settings at Sync behind it",
+        &text_is("[data-testid=settings-page] > h2", "Sync"),
+    )
+    .await?;
+    wait_for("the spotlight on the Sync section", &spotlit("sync")).await?;
+    wait_for(
+        "Finish on the last stop",
+        &text_is("[data-testid=tour-next]", "Finish"),
+    )
+    .await?;
+    click("[data-testid=tour-next]").await?;
+    wait_for(
+        "Finish to end it, back in Help",
+        &format!(
+            "!{} && {}",
+            exists("[data-testid=tour]"),
+            exists("[data-testid=guide]")
+        ),
+    )
+    .await?;
+    report("a Help chapter's Show me plays just its part of the tour");
+
+    // A stop whose button is not on the screen says so in the middle.
+    on_element(
+        "[data-testid=guide]",
+        "[...document.querySelectorAll('[data-testid^=guide-nav-]')].find((b) => b.textContent === 'Reviewing a request').click()",
+    )
+    .await?;
+    click("[data-testid=tour-chapter]").await?;
+    wait_for(
+        "the stop told it has nothing to point at",
+        "document.querySelector('[data-testid=tour]')?.dataset.found === 'false'",
+    )
+    .await?;
+    wait_for(
+        "and saying what to do instead",
+        "getComputedStyle(document.querySelector('[data-testid=tour-missing]')).display !== 'none'",
+    )
+    .await?;
+    click("[data-testid=tour-end]").await?;
+    wait_for(
+        "End tour to end it",
+        &format!("!{}", exists("[data-testid=tour]")),
+    )
+    .await?;
+    report("a stop whose button is not showing explains instead of stalling");
+
+    // Home offers the tour once; either answer retires the offer.
+    click("[data-testid=rail-home]").await?;
+    wait_for("the offer on Home", &exists("[data-testid=tour-offer]")).await?;
+    click("[data-testid=tour-offer-dismiss]").await?;
+    wait_for(
+        "Not now to retire it",
+        &format!("!{}", exists("[data-testid=tour-offer]")),
+    )
+    .await?;
+    let saved = std::env::var_os("MERGELINE_CONFIG_DIR")
+        .and_then(|dir| std::fs::read_to_string(Path::new(&dir).join("settings.json")).ok())
+        .unwrap_or_default();
+    if !saved.contains("\"tour_offered\": true") {
+        return Err("the answered offer was not saved".to_string());
+    }
+    click("[data-testid=rail-repo]").await?;
+    report("Home offers the tour once, and remembers the answer");
+    Ok(())
 }

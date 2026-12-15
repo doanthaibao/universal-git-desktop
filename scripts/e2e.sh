@@ -69,7 +69,7 @@ MERGELINE_E2E=1 MERGELINE_CONFIG_DIR="$work/config" MERGELINE_NO_KEYRING=1 \
   MERGELINE_UPDATE_API="http://127.0.0.1:$port/gh" \
   MERGELINE_OPEN_LOG="$work/opened.log" \
   MERGELINE_NOTIFY_LOG="$work/notified.log" MERGELINE_NOTIFY_SECONDS=1 \
-  MERGELINE_E2E_TRIGGER="$work/trigger" \
+  MERGELINE_E2E_TRIGGER="$work/trigger" MERGELINE_TOUR_STEP_MS=800 \
   MERGELINE_BITBUCKET_API="http://127.0.0.1:$port/bb" \
   MERGELINE_PICK_FOLDER="$work/clone-parent" \
   MERGELINE_AGENT_COMMAND="python3 $PWD/crates/mergeline-agent/tests/fake_agent.py" \
