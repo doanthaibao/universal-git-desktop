@@ -27,7 +27,8 @@ png = "0.18"
 
 [target.'cfg(windows)'.build-dependencies]
 # Puts the icon and version into mergeline.exe itself — what File Explorer
-# and the Start-menu shortcut show.
+# and the Start-menu shortcut show. cfg applies to the build host for
+# build-dependencies, and build.rs guards the crate use the same way.
 embed-resource = "3.0.12"
 
 [lints]

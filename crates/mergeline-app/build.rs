@@ -1,11 +1,10 @@
+// The Windows program carries the app's icon and version, so File
+// Explorer, the taskbar and the installer's Start-menu shortcut all show
+// it. The resource script is written fresh, to keep the numbers in step
+// with Cargo.toml. Windows builds happen on Windows, so cfg(windows) here
+// matches the cfg-gated embed-resource build-dependency.
+#[cfg(windows)]
 fn main() {
-    // The Windows program carries the app's icon and version, so File
-    // Explorer, the taskbar and the installer's Start-menu shortcut all
-    // show it. The resource script is written fresh, to keep the numbers
-    // in step with Cargo.toml.
-    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
-        return;
-    }
     let version = std::env::var("CARGO_PKG_VERSION").unwrap();
     let numbers: Vec<&str> = version.split('.').collect();
     let quad = format!(
@@ -44,3 +43,6 @@ END
     std::fs::write(&out, rc).unwrap();
     let _ = embed_resource::compile(&out, embed_resource::NONE);
 }
+
+#[cfg(not(windows))]
+fn main() {}

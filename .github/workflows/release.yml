@@ -90,11 +90,13 @@ jobs:
         with:
           python-version: "3.x"
       - name: python3 for the agent tests
-        # On Windows the installer makes only python.exe; the tests spawn python3.
+        # The tests spawn python3, which a python.org install may lack.
         shell: pwsh
         run: |
-          $exe = (Get-Command python).Source
-          Copy-Item $exe (Join-Path (Split-Path $exe) "python3.exe")
+          if (-not (Get-Command python3 -ErrorAction SilentlyContinue)) {
+            $exe = (Get-Command python).Source
+            Copy-Item $exe (Join-Path (Split-Path $exe) "python3.exe")
+          }
       - name: Test
         run: cargo test --workspace
       - name: Inno Setup
