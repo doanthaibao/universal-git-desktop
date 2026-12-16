@@ -100,5 +100,18 @@ first installed, with serde migration from the old index); notifications
 to "Windows PowerShell" rather than the app: the native `Shell_NotifyIconW`
 route is blocked by the workspace's `unsafe_code` deny).
 
-Not written yet outside macOS: installing updates, installers, and the
-per-system guide/README and end-to-end check (phases 4 and 5).
+Windows shipping is done and verified on this machine: `scripts/bundle.ps1`
+builds a per-user Inno Setup installer (`scripts/setup.iss`, needs Inno 6)
+and the `-windows.zip` the app downloads to update itself — the update code
+unpacks it with the `tar` Windows ships, renames the running `mergeline.exe`
+aside (a running program can be renamed, not overwritten) and moves the new
+one in; leftovers are swept on the next start. The exe carries the icon and
+version via `embed-resource` (build.rs generates the .rc; cfg(windows)
+applies to the host for build-dependencies, so build.rs guards the crate
+the same way). release.yml has a `windows` job; whichever job reaches the
+tag first creates the draft, then both upload. The site shows Windows and
+macOS download buttons side by side (`data-download-win`/`data-download-mac`,
+`site.js` picks the assets per system).
+
+Not written yet outside macOS: the Linux installer and AppImage, and the
+per-system guide/README and end-to-end check (rest of phases 4 and 5).
