@@ -248,7 +248,7 @@ fn CommitBox() -> Element {
                 value: "{message}",
                 oninput: move |e| state.message.set(e.value()),
                 onkeydown: move |e| {
-                    if e.key() == Key::Enter && e.modifiers().meta() {
+                    if e.key() == Key::Enter && (e.modifiers().meta() || e.modifiers().ctrl()) {
                         e.prevent_default();
                         spawn(state.commit());
                     }
@@ -271,7 +271,7 @@ fn CommitBox() -> Element {
                     r#type: "submit",
                     "data-testid": "commit",
                     disabled: !ready,
-                    title: "Commit (⌘↩)",
+                    title: crate::os::shortcut("Commit (⌘↩)"),
                     "{label}"
                 }
                 if agents.any_ready() {

@@ -4,6 +4,21 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.18.0
+
+- Universal Git Desktop is now on Windows 10 and 11. The Windows download is
+  a small installer: it puts the app in your own Programs folder, adds it to
+  the Start menu and updates itself from inside the app — the restart is
+  still your click.
+- On Windows the app works as on macOS: files and repositories open in your
+  editor (Visual Studio Code, Cursor, Zed, Sublime Text), a repository opens
+  in your terminal (Windows Terminal, PowerShell, Command Prompt, Git Bash),
+  signing in to GitHub or GitLab opens a terminal with the right sign-in
+  command, and shortcut labels read the keys of a PC keyboard.
+- Settings sync no longer asks for a Mac: the editor and terminal choices
+  travel by name between systems, so the same settings land on macOS and
+  Windows alike.
+
 ## 0.17.1
 
 - A new app icon: the merge as one solid black mark on a white tile —

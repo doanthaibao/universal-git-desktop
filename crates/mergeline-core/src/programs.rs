@@ -37,6 +37,24 @@ where
     })
 }
 
+/// Start a program with no console window of its own (Windows).
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+/// Keeps `command`'s child from opening a console window. On Windows a
+/// windowed program starting a console one — every `git`, `gh` and `npx`
+/// the app runs — would flash a console up for each; on other systems
+/// there is no window to stop.
+pub fn quiet(command: &mut std::process::Command) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    #[cfg(not(windows))]
+    let _ = command;
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

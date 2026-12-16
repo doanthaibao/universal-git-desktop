@@ -78,11 +78,14 @@
     document.querySelectorAll('.guide-body h2[id]').forEach((h) => reading.observe(h));
   }
 
-  // Download buttons go straight to the latest disk image when GitHub says
-  // which it is; otherwise they stay on the releases page.
+  // Download buttons go straight to this system's installer when GitHub
+  // says which it is; otherwise they stay on the releases page.
+  const win = /Win/i.test(navigator.userAgent);
+  document.querySelectorAll('[data-download-label]').forEach((el) => { el.textContent = win ? 'Download for Windows' : 'Download for macOS'; });
   const apply = (release) => {
-    const dmg = release.assets?.find((a) => a.name.endsWith('.dmg'));
-    if (dmg) document.querySelectorAll('[data-download]').forEach((a) => { a.href = dmg.browser_download_url; });
+    const pick = (suffix) => release.assets?.find((a) => a.name.endsWith(suffix));
+    const asset = (win ? pick('-setup.exe') : pick('.dmg')) || pick('.dmg') || pick('-setup.exe');
+    if (asset) document.querySelectorAll('[data-download]').forEach((a) => { a.href = asset.browser_download_url; });
     if (release.tag_name) document.querySelectorAll('[data-version]').forEach((el) => { el.textContent = 'Version ' + release.tag_name.replace(/^v/, ''); });
   };
   try {

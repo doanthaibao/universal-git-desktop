@@ -101,13 +101,35 @@ pub fn install_with_homebrew(kind: ForgeKind) -> Result<(), String> {
 
 /// A shell script that signs in to `host` with the tool at `tool`. Signing in
 /// asks questions and opens a browser, so it has to run in a terminal.
+/// Windows gets a batch file; everywhere else gets `sh`.
+#[cfg(windows)]
+pub fn sign_in_script(kind: ForgeKind, tool: &Path, host: &str) -> String {
+    // A batch file only needs percent signs doubled; a double quote cannot
+    // appear in a Windows path.
+    let tool = tool.display().to_string().replace('%', "%%");
+    let host = host.replace('%', "%%");
+    let what = kind.name();
+    format!(
+        "@echo off\r\n\
+         title Sign in to {what}\r\n\
+         echo Signing in to {what} ({host}) for Universal Git Desktop.\r\n\
+         echo.\r\n\
+         \"{tool}\" auth login --hostname \"{host}\"\r\n\
+         echo.\r\n\
+         echo Done. Go back to the app and press \"Check accounts\". You can close this window.\r\n"
+    )
+}
+
+/// A shell script that signs in to `host` with the tool at `tool`. Signing in
+/// asks questions and opens a browser, so it has to run in a terminal.
+#[cfg(not(windows))]
 pub fn sign_in_script(kind: ForgeKind, tool: &Path, host: &str) -> String {
     let tool = tool.display().to_string().replace('\'', r"'\''");
     let host = host.replace('\'', r"'\''");
     let what = kind.name();
     format!(
         "#!/bin/sh\n\
-         echo 'Signing in to {what} ({host}) for Universal Git Mergeline.'\n\
+         echo 'Signing in to {what} ({host}) for Universal Git Desktop.'\n\
          echo\n\
          '{tool}' auth login --hostname '{host}'\n\
          echo\n\
@@ -126,18 +148,42 @@ mod tests {
         assert_eq!(tool_name(ForgeKind::Bitbucket), None);
         let script = sign_in_script(
             ForgeKind::GitLab,
-            Path::new("/opt/homebrew/bin/glab"),
+            Path::new(if cfg!(windows) {
+                "C:\\tools\\glab.exe"
+            } else {
+                "/opt/homebrew/bin/glab"
+            }),
             "gitlab.com",
         );
-        assert!(script.starts_with("#!/bin/sh\n"));
-        assert!(script.contains("'/opt/homebrew/bin/glab' auth login --hostname 'gitlab.com'\n"));
+        if cfg!(windows) {
+            assert!(script.starts_with("@echo off\r\n"));
+            assert!(
+                script.contains("\"C:\\tools\\glab.exe\" auth login --hostname \"gitlab.com\"\r\n")
+            );
+        } else {
+            assert!(script.starts_with("#!/bin/sh\n"));
+            assert!(
+                script.contains("'/opt/homebrew/bin/glab' auth login --hostname 'gitlab.com'\n")
+            );
+        }
         assert!(script.contains("Signing in to GitLab (gitlab.com)"));
     }
 
     #[test]
     fn a_quote_in_a_path_cannot_break_out_of_the_script() {
-        let script = sign_in_script(ForgeKind::GitHub, Path::new("/odd'dir/gh"), "github.com");
-        assert!(script.contains(r"'/odd'\''dir/gh' auth login"));
+        if cfg!(windows) {
+            // A double quote cannot appear in a Windows path; a percent
+            // sign can, and must not read as a variable in the batch file.
+            let script = sign_in_script(
+                ForgeKind::GitHub,
+                Path::new("C:\\odd%dir\\gh"),
+                "github.com",
+            );
+            assert!(script.contains(r#""C:\odd%%dir\gh" auth login"#));
+        } else {
+            let script = sign_in_script(ForgeKind::GitHub, Path::new("/odd'dir/gh"), "github.com");
+            assert!(script.contains(r"'/odd'\''dir/gh' auth login"));
+        }
     }
 
     #[test]

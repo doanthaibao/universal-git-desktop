@@ -243,7 +243,9 @@ fn cli_tool(account: &Account) -> Option<Secret> {
 
 /// Runs `tool` and returns its output, or `None` if it is missing or fails.
 fn run(tool: &str, arguments: &[&str]) -> Option<String> {
-    let output = Command::new(crate::setup::find_tool(tool)?)
+    let mut command = Command::new(crate::setup::find_tool(tool)?);
+    mergeline_core::programs::quiet(&mut command);
+    let output = command
         .args(arguments)
         .stdin(Stdio::null())
         .stderr(Stdio::null())

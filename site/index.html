@@ -69,7 +69,7 @@
       { "@type": "Question", "name": "Is Universal Git Desktop free?",
         "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is free and open source under the MIT licence, with no account and no subscription." } },
       { "@type": "Question", "name": "Which platforms does it run on?",
-        "acceptedAnswer": { "@type": "Answer", "text": "macOS, on Apple silicon and Intel, in one universal download. Windows and Linux are planned." } },
+        "acceptedAnswer": { "@type": "Answer", "text": "macOS, on Apple silicon and Intel, and Windows 10 and 11. Linux is planned." } },
       { "@type": "Question", "name": "Do I need to give the app my passwords or tokens?",
         "acceptedAnswer": { "@type": "Answer", "text": "No. GitHub and GitLab sign in through their own command-line tools, gh and glab. Bitbucket's API token is kept in the Mac's keychain. AI agents sign in with their own tools too." } },
       { "@type": "Question", "name": "Which AI agents work with it?",
@@ -127,13 +127,13 @@
 
     <main id="main">
       <section class="hero" aria-labelledby="hero-title">
-        <p class="eyebrow"><span class="tag">Free &amp; open source</span> macOS · Apple silicon &amp; Intel</p>
+        <p class="eyebrow"><span class="tag">Free &amp; open source</span> macOS · Apple silicon &amp; Intel · Windows</p>
         <h1 id="hero-title">Your Git work and your reviews,<br>in one window.</h1>
         <p class="lede">A native Git client written in Rust. Stage exactly what you mean, review pull and merge requests from <strong>GitHub, GitLab and Bitbucket</strong> without cloning, and ask the AI agent you already use — while your diff stays in view.</p>
         <div class="cta">
           <a class="action primary" href="https://github.com/doanthaibao/universal-git-desktop/releases/latest" data-download>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/></svg>
-            Download for macOS
+            <span data-download-label>Download for macOS</span>
           </a>
           <a class="action" href="https://github.com/doanthaibao/universal-git-desktop">View the source</a>
         </div>
@@ -266,7 +266,7 @@
       <section class="faq" id="faq" aria-labelledby="faq-title">
         <h2 id="faq-title">Questions</h2>
         <details><summary>Is Universal Git Desktop free?</summary><p>Yes. It is free and open source under the MIT licence, with no account and no subscription.</p></details>
-        <details><summary>Which platforms does it run on?</summary><p>macOS, on Apple silicon and Intel, in one universal download. Windows and Linux are planned.</p></details>
+        <details><summary>Which platforms does it run on?</summary><p>macOS, on Apple silicon and Intel, and Windows 10 and 11. Linux is planned.</p></details>
         <details><summary>Do I need to give the app my passwords or tokens?</summary><p>No. GitHub and GitLab sign in through their own command-line tools, <code>gh</code> and <code>glab</code>. Bitbucket's API token is kept in the Mac's keychain. AI agents sign in with their own tools too.</p></details>
         <details><summary>Which AI agents work with it?</summary><p>Any agent that speaks the Agent Client Protocol: Claude Code, Codex, Gemini CLI, opencode and Grok. The app never commits, pushes or posts on its own.</p></details>
         <details><summary>How is it different from GitHub Desktop?</summary><p>It works with GitHub, GitLab and Bitbucket, reviews pull and merge requests in the app without cloning, and lets the AI agent you already use write commit messages, explain changes and summarize reviews.</p></details>
@@ -286,7 +286,7 @@
         <h2 id="download-title">Try it on your repositories.</h2>
         <p>One universal disk image for Apple silicon and Intel. Drag it to Applications and open it — the first time, macOS asks you to allow it under <a href="#faq">Privacy &amp; Security</a>.</p>
         <div class="cta">
-          <a class="action primary" href="https://github.com/doanthaibao/universal-git-desktop/releases/latest" data-download>Download for macOS</a>
+          <a class="action primary" href="https://github.com/doanthaibao/universal-git-desktop/releases/latest" data-download><span data-download-label>Download for macOS</span></a>
           <a class="action" href="guide.html">Read the guide</a>
         </div>
       </section>

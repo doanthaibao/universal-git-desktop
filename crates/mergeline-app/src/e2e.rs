@@ -27,7 +27,9 @@ fn backdoor_url() -> String {
 
 /// What the backdoor answers, or nothing when curl or the mock fails.
 fn backdoor() -> String {
-    std::process::Command::new("curl")
+    let mut command = std::process::Command::new("curl");
+    mergeline_core::programs::quiet(&mut command);
+    command
         .args(["-s", &backdoor_url()])
         .output()
         .ok()
@@ -46,7 +48,9 @@ fn backdoor_content() -> Option<String> {
 /// Seeds the remote as though another machine wrote `content` to it.
 fn seed_backdoor(content: &str) {
     let body = serde_json::json!({ "content": content }).to_string();
-    let _ = std::process::Command::new("curl")
+    let mut command = std::process::Command::new("curl");
+    mergeline_core::programs::quiet(&mut command);
+    let _ = command
         .args([
             "-s",
             "-X",
@@ -127,7 +131,9 @@ async fn press(selector: &str, key: &str) -> Step {
 }
 
 fn git(dir: &Path, args: &[&str]) -> String {
-    let output = Command::new("git").current_dir(dir).args(args).output();
+    let mut command = Command::new("git");
+    mergeline_core::programs::quiet(&mut command);
+    let output = command.current_dir(dir).args(args).output();
     output.map_or_else(
         |err| format!("<git did not run: {err}>"),
         |out| String::from_utf8_lossy(&out.stdout).trim().to_string(),
@@ -1217,15 +1223,15 @@ async fn settings_steps(report: &mut impl FnMut(&str)) -> Step {
     })
     .await?;
     click("[data-testid=settings-nav-editor]").await?;
-    choose("[data-testid=editor-choice]", "3").await?;
+    choose("[data-testid=editor-choice]", "Zed").await?;
     wait_until("the editor choice saved", || {
-        saved().contains("\"editor\": 3")
+        saved().contains("\"editor\": \"Zed\"")
     })
     .await?;
     click("[data-testid=settings-nav-terminal]").await?;
-    choose("[data-testid=terminal-choice]", "2").await?;
+    choose("[data-testid=terminal-choice]", "iTerm").await?;
     wait_until("the terminal choice saved", || {
-        saved().contains("\"terminal\": 2")
+        saved().contains("\"terminal\": \"iTerm\"")
     })
     .await?;
     click("[data-testid=settings-nav-notifications]").await?;
@@ -2187,6 +2193,57 @@ pub async fn probe_accounts() {
             .for_each(|row| println!("{}", row.as_str().unwrap_or_default())),
         Ok(other) => println!("{other}"),
         Err(why) => println!("probe failed: {why}"),
+    }
+    std::process::exit(0);
+}
+
+/// Shows one notification through the real path, for checking what the
+/// system does with it. Run with `MERGELINE_PROBE=notify`.
+pub async fn probe_notify() {
+    let result = crate::platform::notify(
+        "Universal Git Desktop",
+        "Review requested",
+        "octocat asked you to review a request.",
+    );
+    println!("notify probe: {result:?}");
+    std::process::exit(0);
+}
+
+/// Opens the sign-in script in a terminal window, for checking that it
+/// opens and asks its questions. Run with `MERGELINE_PROBE=signin`.
+pub async fn probe_signin() {
+    let result = mergeline_forge::setup::find_tool("gh").map_or_else(
+        || {
+            Err(std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                "gh is not installed",
+            ))
+        },
+        |gh| {
+            crate::platform::run_in_terminal(
+                "probe-signin",
+                &mergeline_forge::setup::sign_in_script(
+                    mergeline_core::review::ForgeKind::GitHub,
+                    &gh,
+                    "github.com",
+                ),
+            )
+        },
+    );
+    println!("signin probe: {result:?}");
+    std::process::exit(0);
+}
+
+/// Opens the repository in the chosen editor and terminal, for checking
+/// the launches by hand. Run with `MERGELINE_PROBE=open`.
+pub async fn probe_open() {
+    let prefs = crate::platform::prefs();
+    let editor = crate::platform::chosen_app(crate::platform::EDITORS, &prefs.editor);
+    let terminal = crate::platform::chosen_app(crate::platform::TERMINALS, &prefs.terminal);
+    println!("editor: {editor:?} terminal: {terminal:?}");
+    let here = std::env::current_dir().unwrap_or_default();
+    for app in [editor, terminal].into_iter().flatten() {
+        println!("{app}: {:?}", crate::platform::open_in_app(app, &here));
     }
     std::process::exit(0);
 }

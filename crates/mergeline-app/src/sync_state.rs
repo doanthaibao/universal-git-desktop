@@ -9,11 +9,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde::{Deserialize, Serialize};
 
-/// Sync is for macOS only until the settings that differ between systems —
-/// the editor and terminal, kept by their place in a per-system list — are
-/// stored in a way that travels.
-pub const SUPPORTED: bool = cfg!(target_os = "macos");
-
 /// While a sync is applying or pushing, the save hooks must not schedule
 /// another one.
 pub static IN_SYNC: AtomicBool = AtomicBool::new(false);
@@ -71,12 +66,14 @@ fn now() -> i64 {
 }
 
 fn machine_name() -> String {
-    std::process::Command::new("hostname")
+    let mut command = std::process::Command::new("hostname");
+    mergeline_core::programs::quiet(&mut command);
+    command
         .output()
         .ok()
         .map(|out| String::from_utf8_lossy(&out.stdout).trim().to_string())
         .filter(|name| !name.is_empty())
-        .unwrap_or_else(|| "this Mac".to_string())
+        .unwrap_or_else(|| "this computer".to_string())
 }
 
 /// The payload for what is on disk right now.

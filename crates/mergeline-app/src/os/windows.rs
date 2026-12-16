@@ -1,8 +1,5 @@
 //! Windows: apps are programs on the `PATH`, started without the console
 //! window a command-line program would otherwise flash up.
-//!
-//! Signing in through a terminal, notifications and installing updates are
-//! not written yet; each says so instead of pretending.
 
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
@@ -24,6 +21,8 @@ pub const TERMINALS: &[&str] = &[
     "Command Prompt",
     "Git Bash",
 ];
+/// What the system's file manager is called, as in "Show in …".
+pub const FILE_MANAGER: &str = "File Explorer";
 
 /// The commands an app may be installed as, in the order to look for them.
 fn commands(name: &str) -> &'static [&'static str] {
@@ -113,36 +112,188 @@ pub fn reveal(path: &Path) {
     let _ = Command::new("explorer").arg(path).spawn();
 }
 
-/// Not written yet: the sign-in scripts are for a Unix shell.
-pub fn run_in_terminal(_name: &str, _script: &str) -> std::io::Result<()> {
-    Err(std::io::Error::new(
-        std::io::ErrorKind::Unsupported,
-        "signing in from the app is not available on Windows yet; run the tool's own sign-in in a terminal, or paste a token",
-    ))
+/// A shortcut label as this system writes it: the macOS symbols in the
+/// text become names on a Windows keyboard.
+pub fn shortcut(keys: &str) -> String {
+    super::shortcut_text(keys)
 }
 
-/// Not written yet.
-pub fn show_notification(_title: &str, _subtitle: &str, _body: &str) -> Result<(), String> {
-    Err("Notifications are not available on Windows yet.".to_string())
+/// Runs a command script in a new Command Prompt window, for steps that
+/// ask the user questions. `/k` keeps the window open when the script is
+/// done, so the last thing it printed stays on screen.
+pub fn run_in_terminal(name: &str, script: &str) -> std::io::Result<()> {
+    let path = std::env::temp_dir().join(format!("mergeline-{name}.cmd"));
+    std::fs::write(&path, script)?;
+    Command::new("cmd")
+        .arg("/k")
+        .arg(&path)
+        .creation_flags(CREATE_NEW_CONSOLE)
+        .spawn()
+        .map(drop)
 }
 
-/// Installing an update from inside the app: not written yet, so the app
-/// offers the release's page instead.
+/// Shows a notification through a NotifyIcon balloon tip, which Windows
+/// turns into a toast. The texts go to the PowerShell as environment
+/// variables, so nothing in them is ever read as script. The toast is
+/// attributed to PowerShell, not the app — naming the app needs the
+/// NotifyIcon call made in this process, and unsafe code is out.
+pub fn show_notification(title: &str, subtitle: &str, body: &str) -> Result<(), String> {
+    const SCRIPT: &str = concat!(
+        "Add-Type -AssemblyName System.Windows.Forms; ",
+        "Add-Type -AssemblyName System.Drawing; ",
+        "$n = New-Object System.Windows.Forms.NotifyIcon; ",
+        "$n.Icon = [System.Drawing.SystemIcons]::Information; ",
+        "$n.Text = $env:MERGELINE_NOTIFY_APP; ",
+        "$n.BalloonTipTitle = $env:MERGELINE_NOTIFY_TITLE; ",
+        "$t = @(($env:MERGELINE_NOTIFY_SUB, $env:MERGELINE_NOTIFY_BODY) | Where-Object { $_ }) -join \"`n\"; ",
+        "$n.BalloonTipText = $t.Substring(0, [Math]::Min($t.Length, 200)); ",
+        "$n.Visible = $true; ",
+        "$n.ShowBalloonTip(1); ",
+        "Start-Sleep -Seconds 8; ",
+        "$n.Dispose()"
+    );
+    Command::new("powershell")
+        .args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-WindowStyle",
+            "Hidden",
+            "-Command",
+            SCRIPT,
+        ])
+        .env("MERGELINE_NOTIFY_APP", crate::platform::APP_NAME)
+        .env("MERGELINE_NOTIFY_TITLE", title)
+        .env("MERGELINE_NOTIFY_SUB", subtitle)
+        .env("MERGELINE_NOTIFY_BODY", body)
+        .stdin(std::process::Stdio::null())
+        .creation_flags(CREATE_NO_WINDOW)
+        .spawn()
+        .map(drop)
+        .map_err(|err| format!("The notification could not be shown: {err}."))
+}
+
+/// Installing an update: the download is a zip holding the new
+/// `mergeline.exe` at its top. Windows locks a running program for
+/// overwriting but still lets it be renamed, so the swap is the same
+/// shape as the macOS one — unpack beside the old, rename the old aside,
+/// rename the new in. The leftover old file is swept away by the next
+/// start of the app (see `main.rs`).
 pub mod update {
     use std::path::{Path, PathBuf};
+    use std::process::Command;
 
-    const NOT_YET: &str = "Installing updates from inside the app is not available on Windows yet. Use the release page.";
-
+    /// Where the update goes: the folder the app is running from when it
+    /// can be written. `MERGELINE_UPDATE_TARGET` overrides, for tests.
     pub fn target() -> Result<PathBuf, String> {
-        Err(NOT_YET.to_string())
+        if let Some(target) = std::env::var_os("MERGELINE_UPDATE_TARGET") {
+            return Ok(PathBuf::from(target));
+        }
+        let dir = std::env::current_exe()
+            .ok()
+            .and_then(|exe| exe.parent().map(Path::to_path_buf))
+            .ok_or("The app is not running from a folder.")?;
+        if writable(&dir) {
+            return Ok(dir);
+        }
+        Err("The app's folder cannot be written. Use the manual download.".to_string())
     }
 
-    pub fn install(_download: &Path, _target: &Path) -> Result<(), String> {
-        Err(NOT_YET.to_string())
+    /// Whether a file can be made in `dir`, tried honestly rather than guessed.
+    fn writable(dir: &Path) -> bool {
+        let probe = dir.join(format!(".mergeline-write-test-{}", std::process::id()));
+        match std::fs::File::create(&probe) {
+            Ok(_) => {
+                let _ = std::fs::remove_file(&probe);
+                true
+            }
+            Err(_) => false,
+        }
     }
 
-    pub fn relaunch(_target: &Path) -> ! {
-        std::process::exit(0)
+    /// Unpacks a zip into `into`: the `tar` Windows ships is bsdtar, which
+    /// reads zip files as readily as tarballs.
+    fn unpack(zip: &Path, into: &Path) -> Result<(), String> {
+        let mut command = Command::new("tar");
+        command.arg("-xf").arg(zip).arg("-C").arg(into);
+        mergeline_core::programs::quiet(&mut command);
+        let output = command
+            .output()
+            .map_err(|err| format!("The update could not be unpacked: {err}"))?;
+        if output.status.success() {
+            return Ok(());
+        }
+        let said = String::from_utf8_lossy(&output.stderr).trim().to_string();
+        Err(format!(
+            "The update could not be unpacked{}.",
+            if said.is_empty() {
+                String::new()
+            } else {
+                format!(": {said}")
+            }
+        ))
+    }
+
+    /// Installs the `mergeline.exe` inside `zip` over the one in `target`.
+    /// The copy is complete before anything is moved: a failure early
+    /// leaves the old app exactly as it was, and the swap itself is two
+    /// renames in one folder.
+    pub fn install(zip: &Path, target: &Path) -> Result<(), String> {
+        let staged = target.join(format!(".mergeline-new-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&staged);
+        let unpacked = std::fs::create_dir_all(&staged)
+            .map_err(|err| format!("The update had nowhere to unpack: {err}"))
+            .and_then(|()| unpack(zip, &staged));
+        if let Err(why) = unpacked {
+            let _ = std::fs::remove_dir_all(&staged);
+            return Err(why);
+        }
+        let staged_exe = staged.join("mergeline.exe");
+        if !staged_exe.is_file() {
+            let _ = std::fs::remove_dir_all(&staged);
+            return Err("What was downloaded holds no app to install.".to_string());
+        }
+
+        let exe = target.join("mergeline.exe");
+        let retired = target.join(format!(".mergeline-old-{}.exe", std::process::id()));
+        if exe.exists()
+            && let Err(err) = std::fs::rename(&exe, &retired)
+        {
+            let _ = std::fs::remove_dir_all(&staged);
+            return Err(format!("The old app could not be moved aside: {err}"));
+        }
+        if let Err(err) = std::fs::rename(&staged_exe, &exe) {
+            let _ = std::fs::rename(&retired, &exe);
+            let _ = std::fs::remove_dir_all(&staged);
+            return Err(format!("The new app could not be moved into place: {err}"));
+        }
+        let _ = std::fs::remove_dir_all(&staged);
+        Ok(())
+    }
+
+    /// Starts the updated app once this one has gone, then exits. The new
+    /// `mergeline.exe` is already in place, so this is a plain start.
+    pub fn relaunch(dir: &Path) -> ! {
+        let _ = Command::new(dir.join("mergeline.exe")).spawn();
+        std::process::exit(0);
+    }
+
+    /// Deletes the swapped-out copies an earlier update left behind. Called
+    /// on startup, when the process that ran them is long gone.
+    pub fn sweep(dir: &Path) {
+        let Ok(entries) = std::fs::read_dir(dir) else {
+            return;
+        };
+        for path in entries
+            .filter_map(|entry| entry.ok())
+            .map(|entry| entry.path())
+        {
+            let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
+                continue;
+            };
+            if name.starts_with(".mergeline-old-") || name.starts_with(".mergeline-new-") {
+                let _ = std::fs::remove_dir_all(&path).or_else(|_| std::fs::remove_file(&path));
+            }
+        }
     }
 }
 
@@ -162,5 +313,91 @@ mod tests {
     #[test]
     fn the_command_prompt_is_always_there() {
         assert!(app_installed("Command Prompt"));
+    }
+
+    /// A real zip holding `mergeline.exe`, made with the `tar` (bsdtar)
+    /// that Windows 10 and later ship — the same tool `install` uses.
+    fn make_zip(dir: &Path, zip: &Path) {
+        let status = Command::new("tar")
+            .arg("-acf")
+            .arg(zip)
+            .arg("-C")
+            .arg(dir)
+            .arg("mergeline.exe")
+            .output()
+            .unwrap();
+        assert!(status.status.success(), "tar could not make the zip");
+    }
+
+    fn scratch(test: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "mergeline-selfupdate-{test}-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn installing_replaces_the_exe_and_leaves_only_the_old_aside() {
+        let root = scratch("replace");
+        let source = root.join("source");
+        std::fs::create_dir_all(&source).unwrap();
+        std::fs::write(source.join("mergeline.exe"), "the new version").unwrap();
+        let zip = root.join("update.zip");
+        make_zip(&source, &zip);
+
+        let target = root.join("app");
+        std::fs::create_dir_all(&target).unwrap();
+        std::fs::write(target.join("mergeline.exe"), "the old version").unwrap();
+        update::install(&zip, &target).expect("the install succeeds");
+
+        let written = std::fs::read_to_string(target.join("mergeline.exe")).unwrap();
+        assert_eq!(written, "the new version");
+        let staged = target.join(format!(".mergeline-new-{}", std::process::id()));
+        assert!(!staged.exists(), "the staging folder is removed");
+        update::sweep(&target);
+        let leftovers: Vec<_> = std::fs::read_dir(&target)
+            .unwrap()
+            .filter_map(|entry| entry.ok())
+            .filter(|entry| {
+                entry
+                    .file_name()
+                    .to_str()
+                    .is_some_and(|name| name.starts_with(".mergeline-"))
+            })
+            .collect();
+        assert!(leftovers.is_empty(), "sweep removes the retired copy");
+        assert!(target.join("mergeline.exe").is_file(), "the app stays");
+    }
+
+    #[test]
+    fn a_zip_without_the_app_changes_nothing() {
+        let root = scratch("corrupt");
+        let source = root.join("source");
+        std::fs::create_dir_all(&source).unwrap();
+        std::fs::write(source.join("mergeline.exe"), "fine").unwrap();
+        let wrong = root.join("wrong");
+        std::fs::create_dir_all(&wrong).unwrap();
+        std::fs::write(wrong.join("readme.txt"), "not an app").unwrap();
+        let zip = root.join("update.zip");
+        let status = Command::new("tar")
+            .arg("-acf")
+            .arg(&zip)
+            .arg("-C")
+            .arg(&wrong)
+            .arg("readme.txt")
+            .output()
+            .unwrap();
+        assert!(status.status.success());
+
+        let target = root.join("app");
+        std::fs::create_dir_all(&target).unwrap();
+        std::fs::write(target.join("mergeline.exe"), "the old version").unwrap();
+        let outcome = update::install(&zip, &target);
+        assert!(outcome.is_err(), "a zip with no mergeline.exe is refused");
+        let untouched = std::fs::read_to_string(target.join("mergeline.exe")).unwrap();
+        assert_eq!(untouched, "the old version");
     }
 }

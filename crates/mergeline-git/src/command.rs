@@ -50,6 +50,7 @@ pub(crate) struct Output {
 /// Builds a `git` invocation in `dir` with the settings every call shares.
 fn base(dir: &Path) -> Command {
     let mut command = Command::new("git");
+    mergeline_core::programs::quiet(&mut command);
     command
         .current_dir(dir)
         // Paths come back as written, not octal-escaped; output is never coloured.

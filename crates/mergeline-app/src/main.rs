@@ -68,13 +68,39 @@ fn head(settings: platform::Settings) -> String {
     )
 }
 
+/// The window's icon, decoded from the app's own PNG. Without it Windows
+/// and Linux show the system's generic window icon instead of the app's.
+fn window_icon() -> Option<dioxus::desktop::tao::window::Icon> {
+    let png = std::io::Cursor::new(include_bytes!("../assets/icon.png"));
+    let mut reader = png::Decoder::new(png).read_info().ok()?;
+    let mut pixels = vec![0; reader.output_buffer_size()?];
+    let info = reader.next_frame(&mut pixels).ok()?;
+    dioxus::desktop::tao::window::Icon::from_rgba(
+        pixels[..info.buffer_size()].to_vec(),
+        info.width,
+        info.height,
+    )
+    .ok()
+}
+
 fn main() {
+    // A self-update swaps the running program for the new one and leaves
+    // the old behind, still locked for deletion until this process ends.
+    // Whatever is left over is this process's own doing — sweep it now.
+    #[cfg(windows)]
+    if let Some(dir) = std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(|dir| dir.to_path_buf()))
+    {
+        os::update::sweep(&dir);
+    }
     let settings = platform::load_settings();
     let dark = settings.theme == platform::Theme::Dark;
     let window = WindowBuilder::new()
         .with_title(platform::APP_NAME)
         // The title bar is drawn by the system; it follows the app's theme.
         .with_theme(settings.theme.window())
+        .with_window_icon(window_icon())
         .with_inner_size(LogicalSize::new(1280.0, 820.0))
         .with_min_inner_size(LogicalSize::new(820.0, 520.0));
     let config = Config::new()
@@ -273,6 +299,9 @@ fn App() -> Element {
             Ok("accounts") => e2e::probe_accounts().await,
             Ok("window") => e2e::probe_window().await,
             Ok("sync") => e2e::probe_sync().await,
+            Ok("notify") => e2e::probe_notify().await,
+            Ok("signin") => e2e::probe_signin().await,
+            Ok("open") => e2e::probe_open().await,
             _ => {}
         }
     });
@@ -291,7 +320,7 @@ fn App() -> Element {
             .and_then(|value| value.parse::<u64>().ok());
         tokio::time::sleep(std::time::Duration::from_secs(test_seconds.unwrap_or(5))).await;
         loop {
-            let prefs = *state.prefs.peek();
+            let prefs = state.prefs.peek().clone();
             if prefs.notify_review {
                 reviews.poll_review_requests().await;
             }

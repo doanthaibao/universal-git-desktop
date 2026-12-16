@@ -119,5 +119,8 @@ fn the_latest_published_release_can_be_read() {
             .next()
             .is_some_and(|c| c.is_ascii_digit())
     );
-    assert!(release.download.is_some_and(|url| url.ends_with(".dmg")));
+    assert!(
+        release.download.is_some() && release.update.is_some(),
+        "the latest release carries this system's downloads"
+    );
 }

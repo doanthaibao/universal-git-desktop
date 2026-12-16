@@ -227,10 +227,10 @@ the same functions; the rest of the app never asks which system it is on.
   system names them; each system's own credential store; CI that lints,
   tests and builds the whole workspace on all three and runs the app on
   Linux and Windows to see the window come up (`MERGELINE_PROBE=window`).
-- [ ] *Git and interface parity.* No console window flashing up for each
+- [x] *Git and interface parity.* No console window flashing up for each
   `git` on Windows; shortcut labels (Ctrl for ⌘); scrollbars and fonts;
   the tab counts that wrap on WebKitGTK and WebView2; the window's icon.
-- [ ] *Integrations.* Signing in to `gh`/`glab` from the app; Windows
+- [x] *Integrations.* Signing in to `gh`/`glab` from the app; Windows
   notifications; editor and terminal choices stored by name so that sync,
   off outside macOS until then, can travel between systems.
 - [ ] *Shipping.* A per-user installer for Windows, an AppImage and a

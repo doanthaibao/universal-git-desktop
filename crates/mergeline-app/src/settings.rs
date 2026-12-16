@@ -182,18 +182,18 @@ pub fn SettingsScreen() -> Element {
         .collect();
     let mut filter = use_signal(String::new);
     let needle = filter.read().to_lowercase();
-    let shortcuts: Vec<(&str, &str, &str)> = SHORTCUTS
+    let shortcuts: Vec<(&str, String, &str)> = SHORTCUTS
         .iter()
-        .copied()
+        .map(|(place, keys, what)| (*place, crate::os::shortcut(keys), *what))
         .filter(|(place, keys, what)| {
             needle.is_empty()
-                || [place, keys, what]
+                || [place, &keys.as_str(), what]
                     .iter()
                     .any(|text| text.to_lowercase().contains(&needle))
         })
         .collect();
     let launch = *state.launch.read();
-    let prefs = *state.prefs.read();
+    let prefs = state.prefs.read().clone();
     let recent = state.recent.read().len();
 
     rsx! {
@@ -328,7 +328,7 @@ pub fn SettingsScreen() -> Element {
                             "Interface text"
                             select {
                                 "data-testid": "text-size",
-                                onchange: move |e| state.set_prefs(Prefs { text_size: e.value().parse().unwrap_or(13), ..prefs }),
+                                onchange: move |e| state.update_prefs(move |p| p.text_size = e.value().parse().unwrap_or(13)),
                                 for size in Prefs::TEXT_SIZES {
                                     option { value: "{size}", selected: prefs.text_size == size, "{size} px" }
                                 }
@@ -338,7 +338,7 @@ pub fn SettingsScreen() -> Element {
                             "Code in diffs"
                             select {
                                 "data-testid": "code-size",
-                                onchange: move |e| state.set_prefs(Prefs { code_size: e.value().parse().unwrap_or(12), ..prefs }),
+                                onchange: move |e| state.update_prefs(move |p| p.code_size = e.value().parse().unwrap_or(12)),
                                 for size in Prefs::CODE_SIZES {
                                     option { value: "{size}", selected: prefs.code_size == size, "{size} px" }
                                 }
@@ -349,7 +349,7 @@ pub fn SettingsScreen() -> Element {
                                 r#type: "checkbox",
                                 "data-testid": "compact",
                                 checked: prefs.compact,
-                                onchange: move |e| state.set_prefs(Prefs { compact: e.checked(), ..prefs }),
+                                onchange: move |e| state.update_prefs(move |p| p.compact = e.checked()),
                             }
                             "Compact rows in lists"
                         }
@@ -360,7 +360,7 @@ pub fn SettingsScreen() -> Element {
                                 r#type: "checkbox",
                                 "data-testid": "highlight",
                                 checked: prefs.highlight,
-                                onchange: move |e| state.set_prefs(Prefs { highlight: e.checked(), ..prefs }),
+                                onchange: move |e| state.update_prefs(move |p| p.highlight = e.checked()),
                             }
                             "Colour code by its syntax"
                         }
@@ -368,7 +368,7 @@ pub fn SettingsScreen() -> Element {
                             "A tab is as wide as"
                             select {
                                 "data-testid": "tab-width",
-                                onchange: move |e| state.set_prefs(Prefs { tab_width: e.value().parse().unwrap_or(4), ..prefs }),
+                                onchange: move |e| state.update_prefs(move |p| p.tab_width = e.value().parse().unwrap_or(4)),
                                 for width in Prefs::TAB_WIDTHS {
                                     option { value: "{width}", selected: prefs.tab_width == width, "{width} spaces" }
                                 }
@@ -379,7 +379,7 @@ pub fn SettingsScreen() -> Element {
                                 r#type: "checkbox",
                                 "data-testid": "hide-whitespace",
                                 checked: prefs.hide_whitespace,
-                                onchange: move |e| state.set_prefs(Prefs { hide_whitespace: e.checked(), ..prefs }),
+                                onchange: move |e| state.update_prefs(move |p| p.hide_whitespace = e.checked()),
                             }
                             "Leave out lines that differ only in spacing"
                         }
@@ -395,11 +395,11 @@ pub fn SettingsScreen() -> Element {
                             label: "Open files and repositories in",
                             testid: "editor-choice",
                             apps: platform::EDITORS,
-                            chosen: prefs.editor,
-                            on_choose: move |choice| state.set_prefs(Prefs { editor: choice, ..prefs }),
+                            chosen: prefs.editor.clone(),
+                            on_choose: move |choice| state.update_prefs(move |p| p.editor = choice),
                         }
                         p { class: "hint",
-                            "Used by Editor in the toolbar (⇧⌘E), which opens the repository, and by \"Open in editor\" above a file's diff."
+                            {crate::os::shortcut("Used by Editor in the toolbar (⇧⌘E), which opens the repository, and by \"Open in editor\" above a file's diff.")}
                         }
                     },
                     Section::Terminal => rsx! {
@@ -407,10 +407,10 @@ pub fn SettingsScreen() -> Element {
                             label: "Open repositories in",
                             testid: "terminal-choice",
                             apps: platform::TERMINALS,
-                            chosen: prefs.terminal,
-                            on_choose: move |choice| state.set_prefs(Prefs { terminal: choice, ..prefs }),
+                            chosen: prefs.terminal.clone(),
+                            on_choose: move |choice| state.update_prefs(move |p| p.terminal = choice),
                         }
-                        p { class: "hint", "Used by Terminal in the toolbar (⇧⌘T), which opens a window in the repository's folder." }
+                        p { class: "hint", {crate::os::shortcut("Used by Terminal in the toolbar (⇧⌘T), which opens a window in the repository's folder.")} }
                     },
                     Section::Keyboard => rsx! {
                         input {
@@ -439,7 +439,7 @@ pub fn SettingsScreen() -> Element {
                     },
                     Section::Accounts => rsx! {
                     p { class: "hint",
-                        "The app signs in through each forge's own command-line tool where there is one, or through an API token you paste. Tokens are kept in this Mac's credential store."
+                        "The app signs in through each forge's own command-line tool where there is one, or through an API token you paste. Tokens are kept in the system's credential store."
                     }
                     for account in account_rows(&reviews) {
                         if let Some(tool) = tools.read().iter().find(|tool| tool.kind == account.kind).cloned() {
@@ -533,7 +533,7 @@ pub fn SettingsScreen() -> Element {
                                 class: "action",
                                 "data-testid": "show-config",
                                 onclick: move |_| platform::reveal(&platform::config_path()),
-                                "Show in Finder"
+                                "Show in {crate::os::FILE_MANAGER}"
                             }
                         }
                     },
@@ -543,7 +543,7 @@ pub fn SettingsScreen() -> Element {
                                 r#type: "checkbox",
                                 "data-testid": "notify-review",
                                 checked: prefs.notify_review,
-                                onchange: move |e| state.set_prefs(Prefs { notify_review: e.checked(), ..prefs }),
+                                onchange: move |e| state.update_prefs(move |p| p.notify_review = e.checked()),
                             }
                             "Notify me when a new request names me as reviewer"
                         }
@@ -552,7 +552,7 @@ pub fn SettingsScreen() -> Element {
                             select {
                                 "data-testid": "notify-minutes",
                                 disabled: !prefs.notify_review,
-                                onchange: move |e| state.set_prefs(Prefs { notify_minutes: e.value().parse().unwrap_or(5), ..prefs }),
+                                onchange: move |e| state.update_prefs(move |p| p.notify_minutes = e.value().parse().unwrap_or(5)),
                                 for minutes in Prefs::NOTIFY_MINUTES {
                                     option { value: "{minutes}", selected: prefs.notify_minutes == minutes, "{minutes} minutes" }
                                 }
@@ -576,8 +576,10 @@ pub fn SettingsScreen() -> Element {
                         p { class: "hint",
                             "The app looks only while it is running, on GitHub and GitLab. The first look takes note of the requests already waiting for you and announces none of them. A new one also puts a count on the Reviews button."
                         }
-                        p { class: "hint",
-                            "macOS lists these under Script Editor in System Settings > Notifications. If the test shows nothing, allow notifications for Script Editor there."
+                        if cfg!(target_os = "macos") {
+                            p { class: "hint",
+                                "macOS lists these under Script Editor in System Settings > Notifications. If the test shows nothing, allow notifications for Script Editor there."
+                            }
                         }
                     },
                 }
@@ -629,7 +631,7 @@ fn UpdateAction(release: mergeline_forge::updates::Release) -> Element {
                 ManualLinks { release: release.clone() }
             },
             None => rsx! {
-                if release.download.is_some() {
+                if release.update.is_some() {
                     div { class: "settings-row",
                         button {
                             class: "action primary",
@@ -645,7 +647,7 @@ fn UpdateAction(release: mergeline_forge::updates::Release) -> Element {
                         }
                     }
                     p { class: "hint",
-                        "Downloads the disk image, puts the new version in place of this one, and offers a restart. Nothing else is touched."
+                        "Downloads the new version, puts it in place of this one, and offers a restart. Nothing else is touched."
                     }
                 }
                 ManualLinks { release: release.clone() }
@@ -663,11 +665,7 @@ fn SyncSection() -> Element {
     let signed = crate::sync_state::signed_in();
     rsx! {
         div { "data-testid": "sync",
-            if !crate::sync_state::SUPPORTED {
-                p { class: "account", "data-testid": "sync-status",
-                    "Sync is not available on this system yet. The editor and terminal you choose are kept by their place in a list that differs between systems, and syncing them as they are would change the choice on your other machines."
-                }
-            } else if !signed {
+            if !signed {
                 p { class: "account", "data-testid": "sync-status",
                     "Sync uses your GitHub sign-in, and there is none yet. Sign in with gh auth login in a terminal, then come back."
                 }
@@ -675,7 +673,7 @@ fn SyncSection() -> Element {
                 match &status {
                     crate::state::SyncStatus::Off => rsx! {
                         p { class: "account", "data-testid": "sync-status",
-                            "Keep this app's settings the same on every Mac you use. They live in a private repository on your own GitHub — only you can see it."
+                            "Keep this app's settings the same on every computer you use. They live in a private repository on your own GitHub — only you can see it."
                         }
                         div { class: "settings-row",
                             button {
@@ -765,7 +763,7 @@ fn ManualLinks(release: mergeline_forge::updates::Release) -> Element {
 fn AgentsSection() -> Element {
     let state = use_context::<AppState>();
     let agents = use_context::<crate::agent_state::AgentState>();
-    let prefs = *state.prefs.read();
+    let prefs = state.prefs.read().clone();
     rsx! {
         p { class: "hint",
             "AI agents can write commit messages and explain changes. Each agent signs in with its own command-line tool — nothing is stored in the app."
@@ -775,7 +773,7 @@ fn AgentsSection() -> Element {
             select {
                 "data-testid": "agent-choice",
                 onchange: move |e| {
-                    state.set_prefs(Prefs { agent: e.value().parse().unwrap_or(0), ..prefs });
+                    state.update_prefs(move |p| p.agent = e.value().parse().unwrap_or(0));
                 },
                 for (index, setup) in agents.setups.read().iter().enumerate() {
                     option {
@@ -812,31 +810,36 @@ fn AgentsSection() -> Element {
 }
 
 /// A menu of apps: "the first one installed", then each app, with those
-/// that are not installed greyed out.
+/// that are not installed greyed out. A choice synced from another system
+/// may not be on this one's list; it stays selectable under its own name.
 #[component]
 fn AppChoice(
     label: &'static str,
     testid: &'static str,
     apps: &'static [&'static str],
-    chosen: u8,
-    on_choose: EventHandler<u8>,
+    chosen: String,
+    on_choose: EventHandler<String>,
 ) -> Element {
-    let automatic = platform::chosen_app(apps, 0).map_or_else(
+    let automatic = platform::chosen_app(apps, "").map_or_else(
         || "none is installed".to_string(),
         |name| format!("now {name}"),
     );
+    let elsewhere = !chosen.is_empty() && !apps.contains(&chosen.as_str());
     rsx! {
         label { class: "settings-row",
             "{label}"
             select {
                 "data-testid": testid,
-                onchange: move |e| on_choose.call(e.value().parse().unwrap_or(0)),
-                option { value: "0", selected: chosen == 0, "The first one installed ({automatic})" }
-                for (index, name) in apps.iter().copied().enumerate() {
+                onchange: move |e| on_choose.call(e.value()),
+                option { value: "", selected: chosen.is_empty(), "The first one installed ({automatic})" }
+                if elsewhere {
+                    option { value: "{chosen}", selected: true, "{chosen} (not on this system)" }
+                }
+                for name in apps.iter().copied() {
                     option {
                         key: "{name}",
-                        value: "{index + 1}",
-                        selected: usize::from(chosen) == index + 1,
+                        value: "{name}",
+                        selected: chosen == name,
                         disabled: !platform::app_installed(name),
                         if platform::app_installed(name) { "{name}" } else { "{name} (not installed)" }
                     }
@@ -1082,7 +1085,7 @@ fn GitSection() -> Element {
         p { class: "account", "data-testid": "git-version",
             if git.version.is_empty() { "Git was not found." } else { "Git {git.version} at {git.path}" }
         }
-        p { class: "hint", "These are Git's own settings for your account on this Mac. Git on the command line uses the same values." }
+        p { class: "hint", "These are Git's own settings for your account on this computer. Git on the command line uses the same values." }
         {field("Your name", "user.name", "git-name", git.name.clone(), "")}
         {field("Your email", "user.email", "git-email", git.email.clone(), "Both are recorded in every commit you make.")}
         {field("Default branch name", "init.defaultBranch", "git-branch", git.branch.clone(), "For repositories you create. Empty leaves Git's own default.")}
@@ -1433,7 +1436,7 @@ fn AccountRow(tool: ToolStatus, host: String, on_changed: EventHandler<()>) -> E
                                 let script = setup::sign_in_script(kind, path, &host);
                                 match platform::run_in_terminal(&format!("sign-in-{name}"), &script) {
                                     Ok(()) => problem.set(Some(
-                                        "Finish signing in in the Terminal window, then press Check accounts."
+                                        "Finish signing in in the terminal window, then press Check accounts."
                                             .to_string(),
                                     )),
                                     Err(err) => problem.set(Some(format!("Terminal could not be opened: {err}."))),

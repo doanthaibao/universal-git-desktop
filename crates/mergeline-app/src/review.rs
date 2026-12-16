@@ -129,7 +129,7 @@ pub fn ReviewScreen() -> Element {
             button {
                 class: "action quiet",
                 "data-testid": "review-refresh",
-                "data-tip": "Ask every forge for its open requests  ⌘R",
+                "data-tip": crate::os::shortcut("Ask every forge for its open requests  ⌘R"),
                 "data-tip-align": "end",
                 disabled: loading,
                 onclick: move |_| async move { state.refresh().await },
@@ -680,7 +680,7 @@ fn CommentForm(
                 value: "{text}",
                 oninput: move |e| text.set(e.value()),
                 onkeydown: move |e| {
-                    if e.key() == Key::Enter && e.modifiers().meta() {
+                    if e.key() == Key::Enter && (e.modifiers().meta() || e.modifiers().ctrl()) {
                         e.prevent_default();
                         spawn(submit());
                     }
@@ -691,7 +691,7 @@ fn CommentForm(
                 r#type: "submit",
                 "data-testid": "{testid}-send",
                 disabled: empty || sending,
-                title: "Send (⌘↩)",
+                title: crate::os::shortcut("Send (⌘↩)"),
                 if sending { "Sending…" } else { "Send" }
             }
             if can_ask {

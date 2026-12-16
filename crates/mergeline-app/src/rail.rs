@@ -65,7 +65,7 @@ pub fn Rail() -> Element {
                 place: Place::Repository,
                 here,
                 testid: "rail-repo",
-                label: if has_repo { "Repository (⌘1)" } else { "Repository: open one from Home" },
+                label: crate::os::shortcut(if has_repo { "Repository (⌘1)" } else { "Repository: open one from Home" }),
                 glyph: Glyph::Repository,
                 disabled: !has_repo,
             }
@@ -73,7 +73,7 @@ pub fn Rail() -> Element {
                 place: Place::Reviews,
                 here,
                 testid: "open-reviews",
-                label: "Pull and merge requests (⌘3)",
+                label: crate::os::shortcut("Pull and merge requests (⌘3)"),
                 glyph: Glyph::PullRequest,
                 if fresh > 0 {
                     span {
@@ -85,12 +85,12 @@ pub fn Rail() -> Element {
                 }
             }
             div { class: "spacer" }
-            RailItem { place: Place::Help, here, testid: "open-guide", label: "Help (⌘/)", glyph: Glyph::Help }
+            RailItem { place: Place::Help, here, testid: "open-guide", label: crate::os::shortcut("Help (⌘/)"), glyph: Glyph::Help }
             RailItem {
                 place: Place::Settings,
                 here,
                 testid: "open-settings",
-                label: if update { "Settings (⌘,): an update is available" } else { "Settings (⌘,)" },
+                label: crate::os::shortcut(if update { "Settings (⌘,): an update is available" } else { "Settings (⌘,)" }),
                 glyph: Glyph::Settings,
                 if update {
                     span { class: "rail-dot", "data-testid": "update-tag" }

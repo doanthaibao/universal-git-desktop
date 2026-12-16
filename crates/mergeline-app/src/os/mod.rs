@@ -14,8 +14,8 @@ mod system;
 mod system;
 
 pub use system::{
-    EDITORS, TERMINALS, app_installed, launch_app, open_in_browser, reveal, run_in_terminal,
-    show_notification, update,
+    EDITORS, FILE_MANAGER, TERMINALS, app_installed, launch_app, open_in_browser, reveal,
+    run_in_terminal, shortcut, show_notification, update,
 };
 
 /// Where a program is on the `PATH`. macOS finds apps by their bundles
@@ -25,4 +25,56 @@ fn on_path(program: &str) -> Option<std::path::PathBuf> {
     let path = std::env::var_os("PATH")?;
     mergeline_core::programs::candidates(std::env::split_paths(&path), program)
         .find(|path| path.is_file())
+}
+
+/// What a chord means on a non-macOS keyboard, and the order it is written
+/// in: ⌘ and ⌃ are Ctrl, ⌥ is Alt, ⇧ is Shift; ↩ reads as Enter. The
+/// interface's text is written once with macOS's symbols; Windows and
+/// Linux readers know "Ctrl+Shift+E" and "Ctrl+Enter" instead.
+#[cfg(not(target_os = "macos"))]
+fn shortcut_text(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 8);
+    let (mut ctrl, mut alt, mut shift) = (false, false, false);
+    let chord = |out: &mut String, ctrl: bool, alt: bool, shift: bool| {
+        for (held, name) in [(ctrl, "Ctrl"), (alt, "Alt"), (shift, "Shift")] {
+            if held {
+                out.push_str(name);
+                out.push('+');
+            }
+        }
+    };
+    for ch in text.chars() {
+        match ch {
+            '⌘' | '⌃' => ctrl = true,
+            '⌥' => alt = true,
+            '⇧' => shift = true,
+            _ => {
+                chord(&mut out, ctrl, alt, shift);
+                (ctrl, alt, shift) = (false, false, false);
+                match ch {
+                    '↩' => out.push_str("Enter"),
+                    other => out.push(other),
+                }
+            }
+        }
+    }
+    chord(&mut out, ctrl, alt, shift);
+    while out.ends_with('+') {
+        out.pop();
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    #[cfg(not(target_os = "macos"))]
+    fn macos_symbols_read_as_keyboard_names() {
+        assert_eq!(super::shortcut_text("Branches  ⌘B"), "Branches  Ctrl+B");
+        assert_eq!(super::shortcut_text("⇧⌘E"), "Ctrl+Shift+E");
+        assert_eq!(super::shortcut_text("⌘↩"), "Ctrl+Enter");
+        assert_eq!(super::shortcut_text("⌘1  ⌘2"), "Ctrl+1  Ctrl+2");
+        // Text without symbols is untouched, whatever else it says.
+        assert_eq!(super::shortcut_text("Open"), "Open");
+    }
 }

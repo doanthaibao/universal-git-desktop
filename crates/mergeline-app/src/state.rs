@@ -274,7 +274,7 @@ impl AppState {
             theme: *self.theme.peek(),
             check_updates: *self.check_updates.peek(),
             launch: *self.launch.peek(),
-            prefs: *self.prefs.peek(),
+            prefs: self.prefs.peek().clone(),
         });
         self.schedule_sync();
     }
@@ -386,12 +386,19 @@ impl AppState {
         self.sync.set(SyncStatus::Off);
     }
 
+    /// Changes one preference: the rest of `Prefs` is left alone.
+    pub fn update_prefs(self, change: impl FnOnce(&mut platform::Prefs)) {
+        let mut prefs = self.prefs.peek().clone();
+        change(&mut prefs);
+        self.set_prefs(prefs);
+    }
+
     /// Changes how text and code are shown, now and at the next launch.
     pub fn set_prefs(mut self, prefs: platform::Prefs) {
-        let before = *self.prefs.peek();
+        let before = self.prefs.peek().clone();
         let prefs = prefs.checked();
-        self.prefs.set(prefs);
-        platform::set_prefs(prefs);
+        self.prefs.set(prefs.clone());
+        platform::set_prefs(prefs.clone());
         self.save_settings();
         document::eval(&prefs.script());
         // These two change what a diff contains, not only how it looks.
@@ -410,7 +417,7 @@ impl AppState {
         let Some(repo) = self.current_repo() else {
             return;
         };
-        let Some(app) = platform::chosen_app(platform::EDITORS, self.prefs.peek().editor) else {
+        let Some(app) = platform::chosen_app(platform::EDITORS, &self.prefs.peek().editor) else {
             return self.fail(
                 "No editor was found. Install one, or choose it in Settings > External editor.",
             );
@@ -429,7 +436,7 @@ impl AppState {
         let Some(repo) = self.current_repo() else {
             return;
         };
-        let Some(app) = platform::chosen_app(platform::TERMINALS, self.prefs.peek().terminal)
+        let Some(app) = platform::chosen_app(platform::TERMINALS, &self.prefs.peek().terminal)
         else {
             return self.fail("No terminal app was found.");
         };
@@ -485,7 +492,7 @@ impl AppState {
         if self.update_step.peek().is_some() {
             return;
         }
-        let Some(url) = release.download.clone() else {
+        let Some(url) = release.update.clone() else {
             return;
         };
         self.update_step.set(Some(UpdateStep::Downloading {
@@ -493,8 +500,10 @@ impl AppState {
             total: None,
         }));
         let (send, mut progress) = tokio::sync::mpsc::unbounded_channel::<(u64, Option<u64>)>();
-        let dmg = std::env::temp_dir().join(format!("mergeline-update-{}.dmg", std::process::id()));
-        let for_download = dmg.clone();
+        let name = url.rsplit('/').next().unwrap_or("update");
+        let file =
+            std::env::temp_dir().join(format!("mergeline-update-{}-{name}", std::process::id()));
+        let for_download = file.clone();
         let step = self.update_step;
         spawn(async move {
             let mut step = step;
@@ -503,7 +512,7 @@ impl AppState {
             }
         });
         let downloaded = blocking(move || {
-            mergeline_forge::updates::download_dmg(&url, &for_download, move |got, total| {
+            mergeline_forge::updates::download(&url, &for_download, move |got, total| {
                 let _ = send.send((got, total));
             })
         })
@@ -521,10 +530,10 @@ impl AppState {
             }
         };
         let for_install = target.clone();
-        let installed = blocking(move || crate::os::update::install(&dmg, &for_install)).await;
-        let _ = std::fs::remove_file(
-            std::env::temp_dir().join(format!("mergeline-update-{}.dmg", std::process::id())),
-        );
+        let for_install_file = file.clone();
+        let installed =
+            blocking(move || crate::os::update::install(&for_install_file, &for_install)).await;
+        let _ = std::fs::remove_file(&file);
         match installed {
             Ok(()) => self.update_step.set(Some(UpdateStep::Ready(target))),
             Err(why) => self.update_step.set(Some(UpdateStep::Failed(why))),

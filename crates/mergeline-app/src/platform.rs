@@ -141,13 +141,12 @@ pub fn app_installed(name: &str) -> bool {
     std::env::var_os("MERGELINE_OPEN_LOG").is_some() || crate::os::app_installed(name)
 }
 
-/// The app to use from `apps`: the chosen one if it is installed, otherwise
-/// the first that is.
-pub fn chosen_app(apps: &'static [&'static str], choice: u8) -> Option<&'static str> {
-    let picked = usize::from(choice)
-        .checked_sub(1)
-        .and_then(|index| apps.get(index).copied());
-    picked
+/// The app to use from `apps`: the one named `choice` if it is installed,
+/// otherwise the first that is. An empty `choice` asks for the first.
+pub fn chosen_app(apps: &'static [&'static str], choice: &str) -> Option<&'static str> {
+    apps.iter()
+        .copied()
+        .find(|name| *name == choice)
         .filter(|name| app_installed(name))
         .or_else(|| apps.iter().copied().find(|name| app_installed(name)))
 }
@@ -168,7 +167,7 @@ pub fn open_in_app(app: &str, path: &std::path::Path) -> Result<(), String> {
 }
 
 /// How text and code are shown.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Prefs {
     /// Size of the interface's text, in pixels.
@@ -183,11 +182,14 @@ pub struct Prefs {
     pub tab_width: u8,
     /// Leave lines that differ only in spacing out of local diffs.
     pub hide_whitespace: bool,
-    /// The editor to open files in: a position in [`EDITORS`] counted from
-    /// one, or zero for the first one installed.
-    pub editor: u8,
+    /// The editor to open files in, by the name `EDITORS` knows it by;
+    /// empty means the first one installed. Stored by name so the choice
+    /// means the same thing on every system when settings sync.
+    #[serde(default, deserialize_with = "de_editor")]
+    pub editor: String,
     /// The terminal app, chosen the same way from [`TERMINALS`].
-    pub terminal: u8,
+    #[serde(default, deserialize_with = "de_terminal")]
+    pub terminal: String,
     /// Notify when a new request names the user as reviewer.
     pub notify_review: bool,
     /// How often to look for such requests, in minutes.
@@ -196,6 +198,39 @@ pub struct Prefs {
     pub agent: u8,
     /// The first-run offer of the tour has been answered, either way.
     pub tour_offered: bool,
+}
+
+/// A saved editor or terminal can be a name or, from before the choices
+/// were stored by name, a position in the system's list counted from one.
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum SavedChoice {
+    Name(String),
+    Index(u8),
+}
+
+fn de_choice<'de, D>(deserializer: D, apps: &[&'static str]) -> Result<String, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Ok(match Option::<SavedChoice>::deserialize(deserializer)? {
+        Some(SavedChoice::Name(name)) => name,
+        Some(SavedChoice::Index(index)) => usize::from(index)
+            .checked_sub(1)
+            .and_then(|index| apps.get(index))
+            .copied()
+            .unwrap_or_default()
+            .to_string(),
+        None => String::new(),
+    })
+}
+
+fn de_editor<'de, D: serde::Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    de_choice(d, EDITORS)
+}
+
+fn de_terminal<'de, D: serde::Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    de_choice(d, TERMINALS)
 }
 
 impl Default for Prefs {
@@ -207,8 +242,8 @@ impl Default for Prefs {
             highlight: true,
             tab_width: 4,
             hide_whitespace: false,
-            editor: 0,
-            terminal: 0,
+            editor: String::new(),
+            terminal: String::new(),
             notify_review: true,
             notify_minutes: 5,
             agent: 0,
@@ -226,7 +261,7 @@ impl Prefs {
 
     /// The same preferences with any value outside its choices put back to
     /// the default, so a hand-edited file cannot break the layout.
-    pub fn checked(self) -> Prefs {
+    pub fn checked(&self) -> Prefs {
         let default = Prefs::default();
         let pick = |value: u8, allowed: &[u8], fallback: u8| {
             if allowed.contains(&value) {
@@ -244,22 +279,12 @@ impl Prefs {
                 &Self::NOTIFY_MINUTES,
                 default.notify_minutes,
             ),
-            editor: if usize::from(self.editor) > EDITORS.len() {
-                0
-            } else {
-                self.editor
-            },
-            terminal: if usize::from(self.terminal) > TERMINALS.len() {
-                0
-            } else {
-                self.terminal
-            },
-            ..self
+            ..self.clone()
         }
     }
 
     /// JavaScript that applies the sizes and density to the page.
-    pub fn script(self) -> String {
+    pub fn script(&self) -> String {
         let prefs = self.checked();
         format!(
             "{{ const root = document.documentElement; \
@@ -283,7 +308,11 @@ impl Prefs {
 static PREFS: std::sync::RwLock<Option<Prefs>> = std::sync::RwLock::new(None);
 
 pub fn prefs() -> Prefs {
-    PREFS.read().ok().and_then(|held| *held).unwrap_or_default()
+    PREFS
+        .read()
+        .ok()
+        .and_then(|held| held.clone())
+        .unwrap_or_default()
 }
 
 pub fn set_prefs(prefs: Prefs) {
@@ -329,7 +358,7 @@ pub fn reveal(path: &str) {
 }
 
 /// What the user has chosen in Settings.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Settings {
     #[serde(default)]
     pub theme: Theme,
@@ -364,7 +393,7 @@ pub fn load_settings() -> Settings {
         .and_then(|text| serde_json::from_str(&text).ok())
         .unwrap_or_default();
     settings.prefs = settings.prefs.checked();
-    set_prefs(settings.prefs);
+    set_prefs(settings.prefs.clone());
     settings
 }
 
@@ -526,5 +555,24 @@ mod tests {
         );
         assert_eq!(Theme::from_attribute(Theme::Dark.attribute()), Theme::Dark);
         assert_eq!(Theme::from_attribute(""), Theme::System);
+    }
+
+    #[test]
+    fn a_choice_saved_by_position_reads_as_a_name() {
+        // Settings written before the choices were stored by name keep their
+        // meaning: the position was counted from one in the system's list.
+        let kept: Prefs = serde_json::from_str(r#"{"editor":2,"terminal":1,"agent":1}"#).unwrap();
+        assert_eq!(kept.editor, EDITORS[1]);
+        assert_eq!(kept.terminal, TERMINALS[0]);
+        assert_eq!(kept.agent, 1, "the agent list is the same everywhere");
+        let automatic: Prefs = serde_json::from_str(r#"{"editor":0,"terminal":0}"#).unwrap();
+        assert_eq!(
+            (automatic.editor.as_str(), automatic.terminal.as_str()),
+            ("", "")
+        );
+        // A name from another system is kept, not lost: syncing back to a
+        // system that has the app finds it again.
+        let synced: Prefs = serde_json::from_str(r#"{"editor":"From Elsewhere"}"#).unwrap();
+        assert_eq!(synced.editor, "From Elsewhere");
     }
 }

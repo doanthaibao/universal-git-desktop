@@ -437,19 +437,19 @@ pub fn GuideScreen() -> Element {
                     for (number, part) in GUIDE[index].parts.iter().enumerate() {
                         match part {
                             Part::Text(text) => rsx! {
-                                p { key: "{number}", class: "guide-text", "{text}" }
+                                p { key: "{number}", class: "guide-text", {crate::os::shortcut(text)} }
                             },
                             Part::Steps(steps) => rsx! {
                                 ol { key: "{number}", class: "guide-list",
                                     for step in steps.iter() {
-                                        li { "{step}" }
+                                        li { {crate::os::shortcut(step)} }
                                     }
                                 }
                             },
                             Part::Points(points) => rsx! {
                                 ul { key: "{number}", class: "guide-list",
                                     for point in points.iter() {
-                                        li { "{point}" }
+                                        li { {crate::os::shortcut(point)} }
                                     }
                                 }
                             },

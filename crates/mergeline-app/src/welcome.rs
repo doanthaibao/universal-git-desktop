@@ -23,7 +23,7 @@ pub fn Welcome() -> Element {
             button {
                 class: "home-open",
                 "data-testid": "open-folder",
-                title: "Open a repository (⌘O)",
+                title: crate::os::shortcut("Open a repository (⌘O)"),
                 // Opening replaces this screen, so the work runs from the root.
                 onclick: move |_| {
                     dioxus::core::spawn_forever(state.choose_and_open());
@@ -91,16 +91,11 @@ fn TourOffer() -> Element {
     let state = use_context::<AppState>();
     let reviews = use_context::<crate::review_state::ReviewState>();
     let tour = use_context::<crate::tour::TourState>();
-    let prefs = *state.prefs.read();
+    let prefs = state.prefs.read().clone();
     if prefs.tour_offered {
         return rsx! {};
     }
-    let answered = move || {
-        state.set_prefs(crate::platform::Prefs {
-            tour_offered: true,
-            ..prefs
-        });
-    };
+    let answered = move || state.update_prefs(|prefs| prefs.tour_offered = true);
     rsx! {
         section { class: "tour-offer", "data-testid": "tour-offer", aria_label: "Tour",
             Icon { glyph: Glyph::Sparkle }

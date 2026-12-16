@@ -43,7 +43,7 @@ pub fn Toolbar() -> Element {
                 "data-testid": "branch-button",
                 aria_haspopup: "dialog",
                 aria_expanded: "{menu_open}",
-                "data-tip": "Switch, create or delete branches  ⌘B",
+                "data-tip": crate::os::shortcut("Switch, create or delete branches  ⌘B"),
                 onclick: move |_| async move { state.open_branch_menu().await },
                 Icon { glyph: Glyph::Branch }
                 span { class: "tool-label", "Branch" }
@@ -55,7 +55,7 @@ pub fn Toolbar() -> Element {
                     role: "tab",
                     "data-testid": "tab-changes",
                     aria_selected: "{tab == Tab::Changes}",
-                    "data-tip": "Changes  ⌘1",
+                    "data-tip": crate::os::shortcut("Changes  ⌘1"),
                     onclick: move |_| async move { state.show_tab(Tab::Changes).await },
                     "Changes"
                     if changes > 0 {
@@ -67,7 +67,7 @@ pub fn Toolbar() -> Element {
                     role: "tab",
                     "data-testid": "tab-history",
                     aria_selected: "{tab == Tab::History}",
-                    "data-tip": "History  ⌘2",
+                    "data-tip": crate::os::shortcut("History  ⌘2"),
                     onclick: move |_| async move { state.show_tab(Tab::History).await },
                     "History"
                 }
@@ -75,7 +75,7 @@ pub fn Toolbar() -> Element {
             button {
                 class: "action quiet",
                 "data-testid": "open-editor",
-                "data-tip": "Open in your editor  ⇧⌘E",
+                "data-tip": crate::os::shortcut("Open in your editor  ⇧⌘E"),
                 onclick: move |_| state.open_in_editor(None),
                 Icon { glyph: Glyph::Code }
                 "Editor"
@@ -83,7 +83,7 @@ pub fn Toolbar() -> Element {
             button {
                 class: "action quiet",
                 "data-testid": "open-terminal",
-                "data-tip": "Open in your terminal  ⇧⌘T",
+                "data-tip": crate::os::shortcut("Open in your terminal  ⇧⌘T"),
                 onclick: move |_| state.open_in_terminal(),
                 Icon { glyph: Glyph::Terminal }
                 "Terminal"
@@ -126,7 +126,7 @@ pub fn Toolbar() -> Element {
                 button {
                     class: "action quiet",
                     "data-testid": "refresh",
-                    "data-tip": "Re-read the repository  ⌘R",
+                    "data-tip": crate::os::shortcut("Re-read the repository  ⌘R"),
                     "data-tip-align": "end",
                     aria_label: "Refresh",
                     onclick: move |_| async move { state.refresh().await },

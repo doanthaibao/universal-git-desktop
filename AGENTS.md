@@ -76,16 +76,29 @@ Windows. A run's logs can be read only once every job in it has finished.
 ## The Windows and Linux port: where it stands
 
 Done: the app builds, passes its tests and opens on both. Written but not
-yet tried by hand on a real machine: opening the editor and terminal
-(`os/windows.rs`, `os/linux.rs`), the menu bar without an app menu, the
-credential stores.
+yet tried by hand on a real machine: the credential stores and the Linux
+terminal sign-in (`os/linux.rs` `run_in_terminal`).
 
-Known on Windows, to look at first: a console window may flash for every
-`git`, `gh` and `npx` the app starts (they need `CREATE_NO_WINDOW`); the
-window's icon is not the app's; shortcut labels still say ⌘; the count on
-the Changes tab wraps under its label; and a screenshot from CI showed a
-black bar across the top of the file panel that may or may not be real.
+Checked on a real Windows machine: no console window flashes — every
+spawn of a console tool goes through `mergeline_core::programs::quiet`,
+which sets `CREATE_NO_WINDOW` there; the window's icon is the app's;
+shortcut labels show Ctrl (text is written once with the macOS symbols
+and translated at draw time by `os::shortcut`); the count on the Changes
+tab no longer wraps; scrollbars and fonts render as designed; the black
+bar a CI screenshot once showed over the file panel does not appear on a
+real machine. `MERGELINE_AGENT_COMMAND` tests need `python3` — on Windows
+the python.org installer makes only `python.exe`, so a `python3.exe` copy
+next to it is needed, ahead of the Microsoft Store stub in `WindowsApps`.
 
-Not written yet outside macOS: signing in to `gh`/`glab` from the app,
-Windows notifications, installing updates, installers, and settings sync
-(off until the editor and terminal choices are stored by name).
+Also checked on Windows: opening the editor and terminal (`MERGELINE_PROBE`
+`=open` — Visual Studio Code and Windows Terminal launched); signing in to
+`gh`/`glab` from the app (`=signin` — `run_in_terminal` writes a `.cmd`
+and opens a Command Prompt running it); settings sync (`=sync` — offered
+now that `Prefs.editor`/`terminal` store the app's name, `""` meaning the
+first installed, with serde migration from the old index); notifications
+(`=notify` — a hidden PowerShell `NotifyIcon` shows a toast, attributed
+to "Windows PowerShell" rather than the app: the native `Shell_NotifyIconW`
+route is blocked by the workspace's `unsafe_code` deny).
+
+Not written yet outside macOS: installing updates, installers, and the
+per-system guide/README and end-to-end check (phases 4 and 5).

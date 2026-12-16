@@ -398,14 +398,29 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data)
             return
+        if parsed.path == "/update.zip" and os.environ.get("MOCK_UPDATE_ZIP"):
+            # The Windows self-update download: a real zip, made by the harness.
+            with open(os.environ["MOCK_UPDATE_ZIP"], "rb") as held:
+                data = held.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if parsed.path == "/gh/repos/doanthaibao/universal-git-desktop/releases/latest":
             # The update check signs in to nothing.
+            port = self.server.server_port
             result, status = {
                 "tag_name": "v99.0.0", "body": "- A newer version, for the test.",
                 "html_url": "https://example.test/releases/v99.0.0",
                 "assets": [{"name": "notes.txt", "browser_download_url": "https://example.test/notes.txt"},
                            {"name": "Universal-Git-Desktop-99.0.0-universal.dmg",
-                            "browser_download_url": f"http://127.0.0.1:{self.server.server_port}/update.dmg"}],
+                            "browser_download_url": f"http://127.0.0.1:{port}/update.dmg"},
+                           {"name": "Universal-Git-Desktop-99.0.0-setup.exe",
+                            "browser_download_url": f"http://127.0.0.1:{port}/update.zip"},
+                           {"name": "Universal-Git-Desktop-99.0.0-windows.zip",
+                            "browser_download_url": f"http://127.0.0.1:{port}/update.zip"}],
             }, 200
         elif parsed.path == "/backdoor/sync":
             # The test harness: read what the app pushed, or seed the remote

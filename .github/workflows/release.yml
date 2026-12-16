@@ -1,7 +1,8 @@
 name: release
 
-# Builds the macOS app when a version tag is pushed, or by hand, and attaches
-# the .dmg to a draft release. Publishing the draft is a manual step.
+# Builds the macOS app and the Windows installer when a version tag is
+# pushed, or by hand, and attaches them to a draft release. Publishing the
+# draft is a manual step.
 
 on:
   push:
@@ -60,7 +61,7 @@ jobs:
           name: Universal-Git-Mergeline-dmg
           path: target/bundle/*.dmg
           if-no-files-found: error
-      - name: Attach to a draft release
+      - name: Attach to the draft release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
@@ -70,5 +71,54 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           awk -v heading="## $version" '$0 ~ "^## " { on = (index($0, heading) == 1) ; next } on' CHANGELOG.md > notes.md
           test -s notes.md || { echo "CHANGELOG.md has no section for $version" >&2; exit 1; }
-          gh release create "$GITHUB_REF_NAME" target/bundle/*.dmg --draft \
-            --title "Universal Git Desktop $GITHUB_REF_NAME" --notes-file notes.md
+          # Both jobs attach to the same draft: whoever gets there first
+          # creates it, the other just uploads.
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" --draft \
+              --title "Universal Git Desktop $GITHUB_REF_NAME" --notes-file notes.md || \
+            gh release view "$GITHUB_REF_NAME" > /dev/null
+          gh release upload "$GITHUB_REF_NAME" target/bundle/*.dmg --clobber
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: python3 for the agent tests
+        # On Windows the installer makes only python.exe; the tests spawn python3.
+        shell: pwsh
+        run: |
+          $exe = (Get-Command python).Source
+          Copy-Item $exe (Join-Path (Split-Path $exe) "python3.exe")
+      - name: Test
+        run: cargo test --workspace
+      - name: Inno Setup
+        shell: pwsh
+        run: choco install innosetup --no-progress -y
+      - name: Build the program, the update zip and the installer
+        shell: pwsh
+        run: scripts/bundle.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Universal-Git-Mergeline-setup
+          path: target/bundle/*
+          if-no-files-found: error
+      - name: Attach to the draft release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v heading="## $version" '$0 ~ "^## " { on = (index($0, heading) == 1) ; next } on' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "CHANGELOG.md has no section for $version" >&2; exit 1; }
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" --draft \
+              --title "Universal Git Desktop $GITHUB_REF_NAME" --notes-file notes.md || \
+            gh release view "$GITHUB_REF_NAME" > /dev/null
+          gh release upload "$GITHUB_REF_NAME" target/bundle/*-setup.exe target/bundle/*-windows.zip --clobber

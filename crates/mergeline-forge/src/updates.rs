@@ -16,6 +16,17 @@ const INSTALLER_SUFFIX: &str = "-setup.exe";
 #[cfg(all(unix, not(target_os = "macos")))]
 const INSTALLER_SUFFIX: &str = ".AppImage";
 
+/// How the download the app installs itself ends: the same file on macOS
+/// and Linux, where the app is a single thing, but a zip on Windows —
+/// the setup program there cannot replace the running app in place the
+/// way the new `mergeline.exe` inside a zip can.
+#[cfg(target_os = "macos")]
+const UPDATE_SUFFIX: &str = INSTALLER_SUFFIX;
+#[cfg(windows)]
+const UPDATE_SUFFIX: &str = "-windows.zip";
+#[cfg(all(unix, not(target_os = "macos")))]
+const UPDATE_SUFFIX: &str = INSTALLER_SUFFIX;
+
 /// The repository whose releases are the app's updates.
 pub const RELEASE_REPO: &str = "doanthaibao/universal-git-desktop";
 
@@ -28,8 +39,11 @@ pub struct Release {
     pub notes: String,
     /// The release's page on GitHub.
     pub page: String,
-    /// The disk image to download, if the release has one.
+    /// The installer a person downloads, if the release has one.
     pub download: Option<String>,
+    /// What the app itself downloads and installs in place, if the
+    /// release has one (on Windows the zip, not the setup program).
+    pub update: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -100,22 +114,26 @@ pub fn latest_release() -> Result<Release, String> {
         .body_mut()
         .read_json()
         .map_err(|err| format!("GitHub's answer could not be read: {err}."))?;
+    let asset = |suffix: &str| {
+        release
+            .assets
+            .iter()
+            .find(|asset| asset.name.ends_with(suffix))
+            .map(|asset| asset.browser_download_url.clone())
+    };
     Ok(Release {
         version: release.tag_name.trim_start_matches(['v', 'V']).to_string(),
         notes: release.body.unwrap_or_default().trim().to_string(),
         page: release.html_url,
-        download: release
-            .assets
-            .into_iter()
-            .find(|asset| asset.name.ends_with(INSTALLER_SUFFIX))
-            .map(|asset| asset.browser_download_url),
+        download: asset(INSTALLER_SUFFIX),
+        update: asset(UPDATE_SUFFIX),
     })
 }
 
 /// Downloads `url` to `dest`, reporting progress as (bytes so far, total
 /// when the server says) after each chunk. The file is whole or the error
 /// says what broke; a partial download is removed.
-pub fn download_dmg(
+pub fn download(
     url: &str,
     dest: &Path,
     progress: impl Fn(u64, Option<u64>) + Send,

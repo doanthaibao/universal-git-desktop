@@ -392,7 +392,9 @@ fn demo_root() -> PathBuf {
 /// Runs git in the demo with an identity and settings of its own, so the
 /// user's hooks, signing and templates have no say.
 fn git(dir: &Path, arguments: &[&str]) -> Result<(), String> {
-    let output = Command::new("git")
+    let mut command = Command::new("git");
+    mergeline_core::programs::quiet(&mut command);
+    let output = command
         .current_dir(dir)
         .args([
             "-c",
@@ -676,9 +678,9 @@ pub fn TourOverlay() -> Element {
                 div { key: "{at}", class: "tour-text",
                     p { class: "tour-count", "data-testid": "tour-count", "{at + 1} of {total}" }
                     h2 { id: "tour-title", "data-testid": "tour-title", "{stop.title}" }
-                    p { class: "tour-body", aria_live: "polite", "{stop.body}" }
+                    p { class: "tour-body", aria_live: "polite", {crate::os::shortcut(stop.body)} }
                     if !stop.missing.is_empty() {
-                        p { class: "tour-missing", "data-testid": "tour-missing", "{stop.missing}" }
+                        p { class: "tour-missing", "data-testid": "tour-missing", {crate::os::shortcut(stop.missing)} }
                     }
                 }
                 div { class: "tour-progress", aria_hidden: "true",

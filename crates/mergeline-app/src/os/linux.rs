@@ -21,6 +21,8 @@ pub const TERMINALS: &[&str] = &[
     "Ghostty",
     "WezTerm",
 ];
+/// What the system's file manager is called, as in "Show in …".
+pub const FILE_MANAGER: &str = "file manager";
 
 /// The commands an app may be installed as, in the order to look for them.
 fn commands(name: &str) -> &'static [&'static str] {
@@ -88,12 +90,58 @@ pub fn reveal(path: &Path) {
     let _ = Command::new("xdg-open").arg(path).spawn();
 }
 
-/// Not written yet: which terminal to open differs from desktop to desktop.
-pub fn run_in_terminal(_name: &str, _script: &str) -> std::io::Result<()> {
-    Err(std::io::Error::new(
-        std::io::ErrorKind::Unsupported,
-        "signing in from the app is not available on Linux yet; run the tool's own sign-in in a terminal, or paste a token",
-    ))
+/// A shortcut label as this system writes it: the macOS symbols in the
+/// text become names on a Linux keyboard.
+pub fn shortcut(keys: &str) -> String {
+    super::shortcut_text(keys)
+}
+
+/// How each terminal is told to run `script` and stay open after it: `sh`
+/// reads the file, then an interactive shell takes over so the last thing
+/// it printed stays on screen.
+fn script_command(terminal: &str, script: &Path) -> Vec<std::ffi::OsString> {
+    let quoted = script.display().to_string().replace('\'', r"'\''");
+    let command = format!("sh '{quoted}'; exec \"${{SHELL:-/bin/sh}}\"");
+    let run = |flag: &str| -> Vec<std::ffi::OsString> {
+        [flag, "sh", "-c", command.as_str()]
+            .iter()
+            .map(std::ffi::OsString::from)
+            .collect()
+    };
+    match terminal {
+        "GNOME Terminal" => run("--"),
+        "Konsole" | "Alacritty" | "Ghostty" => run("-e"),
+        "Xfce Terminal" => run("-x"),
+        "WezTerm" => ["start", "--"]
+            .iter()
+            .chain(["sh", "-c", command.as_str()].iter())
+            .map(std::ffi::OsString::from)
+            .collect(),
+        "kitty" => ["sh", "-c", command.as_str()]
+            .iter()
+            .map(std::ffi::OsString::from)
+            .collect(),
+        _ => vec![],
+    }
+}
+
+/// Runs a shell script in a new window of the chosen terminal, for steps
+/// that ask the user questions.
+pub fn run_in_terminal(name: &str, script: &str) -> std::io::Result<()> {
+    let path = std::env::temp_dir().join(format!("mergeline-{name}.sh"));
+    std::fs::write(&path, script)?;
+    let found = crate::platform::chosen_app(TERMINALS, &crate::platform::prefs().terminal)
+        .and_then(|terminal| program(terminal).map(|program| (terminal, program)));
+    let Some((terminal, program)) = found else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::NotFound,
+            "no terminal app was found to run the sign-in in",
+        ));
+    };
+    Command::new(program)
+        .args(script_command(terminal, &path))
+        .spawn()
+        .map(drop)
 }
 
 /// Shows a notification through `notify-send`, which desktops ship with
@@ -150,6 +198,28 @@ mod tests {
             ["start", "--cwd", "/home/ada/code"]
         );
         assert_eq!(arguments("Visual Studio Code", path), ["/home/ada/code"]);
+    }
+
+    #[test]
+    fn each_terminal_runs_the_script_its_own_way() {
+        let path = Path::new("/tmp/mergeline-sign-in-gh.sh");
+        let command = |terminal: &str| {
+            script_command(terminal, path)
+                .iter()
+                .map(|arg| arg.to_string_lossy().into_owned())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(command("GNOME Terminal")[..3], ["--", "sh", "-c"]);
+        assert_eq!(command("Konsole")[0], "-e");
+        assert_eq!(command("Alacritty")[0], "-e");
+        assert_eq!(command("Xfce Terminal")[0], "-x");
+        assert_eq!(command("WezTerm")[..2], ["start", "--"]);
+        assert_eq!(command("kitty")[..2], ["sh", "-c"]);
+        // Whatever the terminal, the script runs and a shell keeps the
+        // window open for what it printed.
+        let last = command("GNOME Terminal").pop().unwrap();
+        assert!(last.contains("sh '/tmp/mergeline-sign-in-gh.sh'"), "{last}");
+        assert!(last.contains("exec"), "{last}");
     }
 
     #[test]

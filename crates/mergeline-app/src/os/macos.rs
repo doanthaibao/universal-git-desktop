@@ -17,6 +17,8 @@ pub const EDITORS: &[&str] = &[
 ];
 /// Terminal apps the app can open a repository in.
 pub const TERMINALS: &[&str] = &["Terminal", "iTerm", "Warp", "Ghostty"];
+/// What the system's file manager is called, as in "Show in …".
+pub const FILE_MANAGER: &str = "Finder";
 
 /// Whether an app of this name is installed.
 pub fn app_installed(name: &str) -> bool {
@@ -49,6 +51,12 @@ pub fn launch_app(app: &str, path: &Path) -> Result<(), String> {
 /// Opens a web address in the default browser.
 pub fn open_in_browser(url: &str) {
     let _ = Command::new("open").arg(url).spawn();
+}
+
+/// A shortcut label as this system writes it: macOS keeps its symbols —
+/// the text is already written with them.
+pub fn shortcut(keys: &str) -> String {
+    keys.to_string()
 }
 
 /// Shows a folder in the Finder.

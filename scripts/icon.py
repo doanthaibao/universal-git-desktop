@@ -5,16 +5,18 @@ Three commits — two at the top, one below — and the lines that join them,
 drawn as a single shape whose junctions flow into each other. The flowing
 joins come from drawing the parts, blurring them and cutting the blur at
 half height, which rounds every inside corner the same way. Run it when
-the icon needs redrawing; the result is committed as
-`crates/mergeline-app/assets/icon.png`.
+the icon needs redrawing; the results are committed as
+`crates/mergeline-app/assets/icon.png` and `icon.ico` (the Windows
+program's and the installer's).
 
     python3 scripts/icon.py
 """
 import sys
+from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-OUT = "crates/mergeline-app/assets/icon.png"
+OUT = Path("crates/mergeline-app/assets/icon.png")
 SIZE = 1024
 SS = 4  # supersampling, so edges stay smooth
 INK = (17, 17, 19)
@@ -79,7 +81,9 @@ def main():
 
     im = im.resize((SIZE, SIZE), Image.LANCZOS)
     im.save(OUT)
-    print(f"wrote {OUT}", file=sys.stderr)
+    ico = OUT.with_suffix(".ico")
+    im.save(ico, sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+    print(f"wrote {OUT} and {ico}", file=sys.stderr)
 
 
 if __name__ == "__main__":
