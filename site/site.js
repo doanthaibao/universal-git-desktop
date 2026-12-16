@@ -78,13 +78,21 @@
     document.querySelectorAll('.guide-body h2[id]').forEach((h) => reading.observe(h));
   }
 
-  // Download buttons go straight to this system's installer when GitHub
-  // says which it is; otherwise they stay on the releases page.
+  // Download buttons go straight to each system's installer when GitHub
+  // says which they are; otherwise they stay on the releases page. The
+  // visitor's own system gets the primary button.
   const win = /Win/i.test(navigator.userAgent);
-  document.querySelectorAll('[data-download-label]').forEach((el) => { el.textContent = win ? 'Download for Windows' : 'Download for macOS'; });
+  document.querySelectorAll(win ? '[data-download-win]' : '[data-download-mac]').forEach((a) => {
+    a.classList.add('primary');
+    a.parentElement?.prepend(a);
+  });
+  document.querySelectorAll(win ? '[data-download-mac]' : '[data-download-win]').forEach((a) => a.classList.remove('primary'));
   const apply = (release) => {
     const pick = (suffix) => release.assets?.find((a) => a.name.endsWith(suffix));
-    const asset = (win ? pick('-setup.exe') : pick('.dmg')) || pick('.dmg') || pick('-setup.exe');
+    const setup = pick('-setup.exe'), dmg = pick('.dmg');
+    if (setup) document.querySelectorAll('[data-download-win]').forEach((a) => { a.href = setup.browser_download_url; });
+    if (dmg) document.querySelectorAll('[data-download-mac]').forEach((a) => { a.href = dmg.browser_download_url; });
+    const asset = win ? setup || dmg : dmg || setup;
     if (asset) document.querySelectorAll('[data-download]').forEach((a) => { a.href = asset.browser_download_url; });
     if (release.tag_name) document.querySelectorAll('[data-version]').forEach((el) => { el.textContent = 'Version ' + release.tag_name.replace(/^v/, ''); });
   };
