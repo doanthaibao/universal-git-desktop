@@ -119,7 +119,7 @@ nothing on Windows without metadata, so off macOS About is the app's own
 item (`about` opens Settings > About); Full Screen and Bring All to Front
 are macOS-only now; View > Changes/History/Reviews and `open_settings`
 close the screens drawn over them (Settings, guide, Clone), or the choice
-happened out of sight. Not released yet: that fix would be 0.18.1.
+happened out of sight. Released in 0.18.1.
 
 Testing the Windows menu without touching the user's mouse: read the
 window's `GetMenu` with `GetSubMenu`/`GetMenuItemID`, `PostMessage` a

@@ -4,6 +4,13 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.18.1
+
+- On Windows, the menu bar works: Help > About opens the app's About page,
+  and View > Changes, History and Reviews switch the view even while
+  Settings or the guide is open. Menu items that only macOS can carry out
+  are no longer shown on Windows and Linux.
+
 ## 0.18.0
 
 - Universal Git Desktop is now on Windows 10 and 11. The Windows download is
