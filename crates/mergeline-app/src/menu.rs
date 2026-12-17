@@ -1,8 +1,8 @@
-//! The macOS menu bar. Each item that the app handles has an id; the ids are
+//! The menu bar. Each item that the app handles has an id; the ids are
 //! the same words the keyboard listener sends, so both end in one place.
 
 use dioxus::desktop::muda::accelerator::Accelerator;
-use dioxus::desktop::muda::{Menu, MenuItem, PredefinedMenuItem, Submenu};
+use dioxus::desktop::muda::{IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 
 use crate::platform::APP_NAME;
 
@@ -30,6 +30,7 @@ pub const ITEMS: &[(&str, &str, Option<&str>)] = &[
     ("shortcuts", "Keyboard Shortcuts", None),
     ("project", "Project on GitHub", None),
     ("issue", "Report a Problem…", None),
+    ("about", "About Universal Git Desktop", None),
 ];
 
 fn item(id: &str) -> MenuItem {
@@ -48,14 +49,26 @@ fn item(id: &str) -> MenuItem {
 pub fn build() -> Menu {
     let menu = Menu::new();
     let separator = PredefinedMenuItem::separator;
-    let about = || PredefinedMenuItem::about(Some(&format!("About {APP_NAME}")), None);
     let on_mac = cfg!(target_os = "macos");
+    // macOS draws its own About panel; elsewhere the system's About does
+    // nothing (Windows) or shows a bare dialog (Linux), so the item opens
+    // the app's own About section instead.
+    let about = || -> Box<dyn IsMenuItem> {
+        if on_mac {
+            Box::new(PredefinedMenuItem::about(
+                Some(&format!("About {APP_NAME}")),
+                None,
+            ))
+        } else {
+            Box::new(item("about"))
+        }
+    };
     let app = on_mac.then(|| {
         Submenu::with_items(
             APP_NAME,
             true,
             &[
-                &about(),
+                about().as_ref(),
                 &separator(),
                 &item("update"),
                 &separator(),
@@ -97,15 +110,7 @@ pub fn build() -> Menu {
     let view = Submenu::with_items(
         "View",
         true,
-        &[
-            &item("1"),
-            &item("2"),
-            &item("3"),
-            &separator(),
-            &item("r"),
-            &separator(),
-            &PredefinedMenuItem::fullscreen(None),
-        ],
+        &[&item("1"), &item("2"), &item("3"), &separator(), &item("r")],
     );
     let repository = Submenu::with_items(
         "Repository",
@@ -127,8 +132,6 @@ pub fn build() -> Menu {
         &[
             &PredefinedMenuItem::minimize(None),
             &PredefinedMenuItem::maximize(None),
-            &separator(),
-            &PredefinedMenuItem::bring_all_to_front(None),
         ],
     );
     let help = Submenu::with_items(
@@ -143,7 +146,17 @@ pub fn build() -> Menu {
             &item("issue"),
         ],
     );
-    if !on_mac {
+    // Full screen and Bring All to Front exist only on macOS; elsewhere the
+    // system menu would show them and do nothing.
+    if on_mac {
+        if let Ok(view) = &view {
+            let _ = view.append_items(&[&separator(), &PredefinedMenuItem::fullscreen(None)]);
+        }
+        if let Ok(window) = &window {
+            let _ =
+                window.append_items(&[&separator(), &PredefinedMenuItem::bring_all_to_front(None)]);
+        }
+    } else {
         if let Ok(file) = &file {
             let _ = file.append_items(&[
                 &separator(),
@@ -153,7 +166,12 @@ pub fn build() -> Menu {
             ]);
         }
         if let Ok(help) = &help {
-            let _ = help.append_items(&[&separator(), &item("update"), &separator(), &about()]);
+            let _ = help.append_items(&[
+                &separator(),
+                &item("update"),
+                &separator(),
+                about().as_ref(),
+            ]);
         }
     }
     for submenu in app

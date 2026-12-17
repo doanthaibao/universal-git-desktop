@@ -448,7 +448,11 @@ impl AppState {
     /// Opens Settings at one of its pages.
     pub fn open_settings(mut self, section: crate::settings::Section) {
         self.section.set(section);
+        // The guide and Clone screens draw in front of Settings; close them
+        // as Settings… does, or the section opens out of sight.
         self.guide_open.set(false);
+        self.clone_open.set(false);
+        self.agent_open.set(false);
         self.settings_open.set(true);
     }
 

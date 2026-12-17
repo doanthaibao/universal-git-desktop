@@ -113,5 +113,43 @@ tag first creates the draft, then both upload. The site shows Windows and
 macOS download buttons side by side (`data-download-win`/`data-download-mac`,
 `site.js` picks the assets per system).
 
-Not written yet outside macOS: the Linux installer and AppImage, and the
-per-system guide/README and end-to-end check (rest of phases 4 and 5).
+0.18.0 is published (macOS dmg, Windows setup.exe and update zip). After
+it, on Windows: the menu bar was fixed — muda's predefined About does
+nothing on Windows without metadata, so off macOS About is the app's own
+item (`about` opens Settings > About); Full Screen and Bring All to Front
+are macOS-only now; View > Changes/History/Reviews and `open_settings`
+close the screens drawn over them (Settings, guide, Clone), or the choice
+happened out of sight. Not released yet: that fix would be 0.18.1.
+
+Testing the Windows menu without touching the user's mouse: read the
+window's `GetMenu` with `GetSubMenu`/`GetMenuItemID`, `PostMessage` a
+`WM_COMMAND` (0x111) with the item id (the same path a click takes), then
+capture with `PrintWindow`. UI Automation does not see muda's menu bar,
+and synthetic mouse clicks land on whatever window is in front. A fresh
+launch now and then left `mergeline.exe` running with no window after
+many forced kills; killing `msedgewebview2.exe` too and relaunching fixed
+it every time. Watch whether that ever happens without the kills.
+
+### Next: Linux
+
+Not written yet: the AppImage and `.deb`, self-update (`os/linux.rs`
+`update` still returns "not available"; `updates.rs` already looks for an
+asset ending `.AppImage` for both download and update), a `linux` job in
+`release.yml`, a Linux button on the site (`site.js` picks assets by
+suffix; add `data-download-linux`), and the site/CHANGELOG wording that
+says "Linux is planned". Then phase 5: guide and README per system, the
+end-to-end check on all three.
+
+Written but never run on a real Linux desktop — try first:
+`MERGELINE_PROBE=window`, `=open` (editor and terminal), `=signin`
+(`run_in_terminal` runs a `.sh` in the chosen terminal, per-terminal argv
+in `os/linux.rs`), `=notify` (`notify-send`), `=sync`, the Secret Service
+credential store (without `MERGELINE_NO_KEYRING`), the menu bar (muda on
+GTK shows only About, Copy/Cut/Paste/Select All and separators among the
+predefined items — check each custom item fires, as was done on Windows),
+the tab counts and scrollbars on WebKitGTK, the window icon, and that
+shortcut labels read Ctrl. Build needs `libwebkit2gtk-4.1-dev
+libgtk-3-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev` (see
+the `linux` job in `ci.yml`). The self-update idea that worked on Windows
+carries over: replace the running AppImage by renaming (the path in
+`$APPIMAGE`), never by writing over it.

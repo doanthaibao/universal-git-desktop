@@ -1,8 +1,7 @@
 //! Linux: apps are programs on the `PATH`, folders open with `xdg-open`,
 //! and notifications go through `notify-send`.
 //!
-//! Signing in through a terminal and installing updates are not written
-//! yet; each says so instead of pretending.
+//! Installing updates is not written yet; it says so instead of pretending.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;

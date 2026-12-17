@@ -176,6 +176,7 @@ async fn handle_window_event(
             state.settings_open.set(true);
         }
         "shortcuts" => state.open_settings(Section::Keyboard),
+        "about" => state.open_settings(Section::About),
         "guide" | "/" => {
             state.settings_open.set(false);
             state.clone_open.set(false);
@@ -194,6 +195,8 @@ async fn handle_window_event(
         "escape" if *state.clone_open.peek() => state.clone_open.set(false),
         "escape" if *state.settings_open.peek() => state.settings_open.set(false),
         "3" => {
+            state.settings_open.set(false);
+            state.guide_open.set(false);
             state.clone_open.set(false);
             state.agent_open.set(false);
             reviews.show();
@@ -220,6 +223,11 @@ async fn handle_window_event(
         "pull" => state.remote(RemoteOp::Pull).await,
         "push" => state.remote(RemoteOp::Push).await,
         "1" | "2" => {
+            // Settings, the guide and Clone draw over the repository; a tab
+            // chosen from the menu or keyboard is meant to be seen.
+            state.settings_open.set(false);
+            state.guide_open.set(false);
+            state.clone_open.set(false);
             reviews.hide();
             state.home_open.set(false);
             let tab = if event == "1" {

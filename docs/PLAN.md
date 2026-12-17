@@ -236,6 +236,8 @@ the same functions; the rest of the app never asks which system it is on.
 - [ ] *Shipping.* A per-user installer for Windows, an AppImage and a
   `.deb` for Linux, self-update for each, a release workflow that builds
   all three, and download buttons on the website that know the system.
+  Windows done and released in 0.18.0 (installer, self-update, release
+  job, site buttons); Linux is what remains.
 - [ ] *Docs and tests.* The guide and README per system; the end-to-end
   check on all three.
 
