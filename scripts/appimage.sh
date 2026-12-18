@@ -86,6 +86,10 @@ done
 mkdir -p "$appdir/usr/libexec/webkit2gtk-4.1" "$appdir/apprun-hooks"
 cp -a "$webkit_libexec/." "$appdir/usr/libexec/webkit2gtk-4.1/"
 cat > "$appdir/apprun-hooks/webkit.sh" <<'HOOK'
+# The helpers WebKitGTK spawns carry no rpath, so usr/lib is put on
+# LD_LIBRARY_PATH for them (the program itself finds its libs through
+# its own $ORIGIN/../lib).
+export LD_LIBRARY_PATH="$APPDIR/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 # The bundled libwebkit2gtk was rewritten to look for its helpers at
 # /tmp/mergeline-webkit-4.1; point that name at the AppDir's copy. A real
 # directory there, if one somehow exists, is left alone.
