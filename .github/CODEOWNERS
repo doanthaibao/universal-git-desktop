@@ -1,0 +1,3 @@
+# Every change to main needs the owner's approval: the branch rule asks for
+# a review from a code owner, and this names the only one.
+* @doanthaibao
