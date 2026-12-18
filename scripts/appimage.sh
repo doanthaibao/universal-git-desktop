@@ -4,13 +4,19 @@
 # The AppImage is what Linux users download, and the file the app's update
 # check looks for among a release's assets (mergeline-forge's updates.rs).
 # linuxdeploy packs the program with the libraries it links against; its GTK
-# plugin adds the GTK stack (schemas, loaders, theme). What neither does —
-# so this script does by hand — is WebKitGTK's helper programs, which the
-# webview spawns by path: they go into the AppDir and an AppRun hook points
-# WEBKIT_EXEC_PATH at them. The file then runs on a desktop that has none
-# of this installed.
+# plugin adds the GTK stack (schemas, loaders, theme). Two more steps make
+# the webview portable, and both are this script's own:
 #
-# Needs the same -dev packages ci.yml's linux job installs, and wget for the
+#   - WebKitGTK's helper programs (WebKitWebProcess and friends) are not a
+#     linked dependency — the webview spawns them at runtime, so they are
+#     copied into the AppDir by hand.
+#   - Release builds of WebKitGTK look for the helpers at the path baked in
+#     at compile time and answer no environment variable. The path in the
+#     bundled library is rewritten to /tmp/mergeline-webkit-4.1, and an
+#     apprun hook symlinks that name at the AppDir's copy.
+#
+# Needs the same -dev packages ci.yml's linux job installs, plus
+# build-essential, pkg-config, libssl-dev and python3-pil, and wget for the
 # tools, which are fetched into target/bundle/tools/ on first use.
 #
 #   scripts/appimage.sh
@@ -42,7 +48,7 @@ fetch "linuxdeploy-plugin-gtk" \
   "https://raw.githubusercontent.com/linuxdeploy/linuxdeploy-plugin-gtk/master/linuxdeploy-plugin-gtk.sh"
 
 # linuxdeploy accepts only the icon sizes hicolor names: the committed
-# icon is 1024, so a 512 copy is made for it. Needs python3-pil.
+# icon is 1024, so a 512 copy is made for it.
 python3 - <<PY
 from PIL import Image
 Image.open("crates/mergeline-app/assets/icon.png").resize(
@@ -63,8 +69,8 @@ DESKTOP
 
 rm -rf "$appdir"
 
-# The webview's helpers (WebKitWebProcess and friends) live beside the
-# WebKitGTK libraries; find the system's copy.
+# The webview's helpers live beside the WebKitGTK libraries on the build
+# machine; find the system's copy.
 webkit_libexec=""
 libdir="$(pkg-config --variable=libdir webkit2gtk-4.1 2>/dev/null || true)"
 for dir in "${libdir:+$libdir/webkit2gtk-4.1}" /usr/libexec/webkit2gtk-4.1; do
@@ -80,23 +86,58 @@ done
 mkdir -p "$appdir/usr/libexec/webkit2gtk-4.1" "$appdir/apprun-hooks"
 cp -a "$webkit_libexec/." "$appdir/usr/libexec/webkit2gtk-4.1/"
 cat > "$appdir/apprun-hooks/webkit.sh" <<'HOOK'
-export WEBKIT_EXEC_PATH="$APPDIR/usr/libexec/webkit2gtk-4.1"
-# Bubblewrap is not usable from inside an AppImage, so the webview's helper
-# processes cannot be sandboxed. Everything the webview draws comes from the
-# app's own rendering; pages from the network open in the real browser.
-export WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1
+# The bundled libwebkit2gtk was rewritten to look for its helpers at
+# /tmp/mergeline-webkit-4.1; point that name at the AppDir's copy. A real
+# directory there, if one somehow exists, is left alone.
+link="/tmp/mergeline-webkit-4.1"
+if [ -L "$link" ]; then
+  ln -sfn "$APPDIR/usr/libexec/webkit2gtk-4.1" "$link"
+elif [ ! -e "$link" ]; then
+  ln -s "$APPDIR/usr/libexec/webkit2gtk-4.1" "$link"
+fi
 HOOK
 
 export APPIMAGE_EXTRACT_AND_RUN=1
 export ARCH="$arch"
 export PATH="$tools:$PATH"
-export OUTPUT="$out/Universal-Git-Desktop-$version-$arch.AppImage"
+
 "$tools/linuxdeploy" \
   --appdir "$appdir" \
   --executable target/release/mergeline \
   --desktop-file "$out/universal-git-desktop.desktop" \
   --icon-file "$out/universal-git-desktop.png" \
-  --plugin gtk \
-  --output appimage
+  --plugin gtk
+
+# The bundled library's baked-in helper directory is replaced by a shorter
+# path written over it and padded with NULs — shorter is required, since a
+# byte patch may not move a single offset. The injected-bundle path shares
+# the same prefix, so it is patched first, while it is still whole.
+python3 - <<PY
+import re
+import sys
+from pathlib import Path
+
+lib = next(Path("$appdir/usr/lib").glob("libwebkit2gtk-4.1.so*"))
+blob = lib.read_bytes()
+bases = set(re.findall(rb"/usr/(?:lib|libexec)[^\x00]*?webkit2gtk-4\.1", blob))
+if not bases:
+    sys.exit(f"no WebKitGTK helper path was found inside {lib}")
+for old in sorted(bases, key=len, reverse=True):
+    new = b"/tmp/mergeline-webkit-4.1"
+    if len(new) > len(old):
+        sys.exit(f"the helper path {old!r} is too short to rewrite")
+    for suffix in (b"/injected-bundle/", b""):
+        cur, new_cur = old + suffix, new + suffix
+        if len(new_cur) > len(cur):
+            sys.exit(f"the helper path {cur!r} is too short to rewrite")
+        hits = blob.count(cur)
+        blob = blob.replace(cur, new_cur.ljust(len(cur), b"\x00"))
+        if hits:
+            print(f"patched {cur.decode()} -> {new_cur.decode()} ({hits})")
+lib.write_bytes(blob)
+PY
+
+export OUTPUT="$out/Universal-Git-Desktop-$version-$arch.AppImage"
+"$tools/linuxdeploy" --appdir "$appdir" --output appimage
 
 echo "appimage: $OUTPUT"

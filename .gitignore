@@ -7,3 +7,5 @@
 *.dmg
 *.app
 _site/
+
+squashfs-root/

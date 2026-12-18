@@ -140,10 +140,14 @@ Done in 0.18.2 and checked on a real Ubuntu 26.04 machine: the AppImage
 and the `linux` job in `release.yml`, and a Linux button on the site.
 `scripts/appimage.sh` packs the release build with linuxdeploy and its
 GTK plugin; neither packs WebKitGTK's helper programs, so the script
-copies them into the AppDir and an apprun hook points `WEBKIT_EXEC_PATH`
-at them. The hook also turns the webview's sandbox off — bubblewrap
-cannot work from inside an AppImage, and everything the webview draws is
-the app's own rendering. The `linux` job is pinned to ubuntu-24.04: the
+copies them into the AppDir. Release builds of WebKitGTK answer no
+environment variable for the helpers' whereabouts — the directory is a
+string baked into the library — so the script rewrites that string in
+the bundled libwebkit2gtk to `/tmp/mergeline-webkit-4.1` (shorter, NUL
+padded, so no offset moves) and an apprun hook symlinks the name at the
+AppDir's copy. Without that the helpers come from the *system's* webkit,
+and a version mismatch shows the app's page dead. The `linux` job is
+pinned to ubuntu-24.04: the
 AppImage keeps the glibc it is built against, so the older LTS reaches
 more desktops. Ptyxis is in `TERMINALS` — it is Ubuntu's stock terminal
 now; without it the probes found no terminal at all on the machine.
