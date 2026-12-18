@@ -75,9 +75,13 @@ Windows. A run's logs can be read only once every job in it has finished.
 
 ## The Windows and Linux port: where it stands
 
-Done: the app builds, passes its tests and opens on both. Written but not
-yet tried by hand on a real machine: the credential stores and the Linux
-terminal sign-in (`os/linux.rs` `run_in_terminal`).
+Done: the app builds, passes its tests and opens on both. Checked on a
+real Ubuntu 26.04 machine: signing in to `gh` from the app opens a Ptyxis
+window running the script (`MERGELINE_PROBE=signin` — Ptyxis is Ubuntu's
+stock terminal now and is in `TERMINALS`), notifications go out through
+`notify-send` (`=notify`), and a repository opens in the terminal
+(`=open`). Written but not yet tried by hand on a real machine: the
+credential stores.
 
 Checked on a real Windows machine: no console window flashes — every
 spawn of a console tool goes through `mergeline_core::programs::quiet`,
@@ -132,24 +136,37 @@ it every time. Watch whether that ever happens without the kills.
 
 ### Next: Linux
 
-Not written yet: the AppImage and `.deb`, self-update (`os/linux.rs`
-`update` still returns "not available"; `updates.rs` already looks for an
-asset ending `.AppImage` for both download and update), a `linux` job in
-`release.yml`, a Linux button on the site (`site.js` picks assets by
-suffix; add `data-download-linux`), and the site/CHANGELOG wording that
-says "Linux is planned". Then phase 5: guide and README per system, the
+Done in 0.18.2 and checked on a real Ubuntu 26.04 machine: the AppImage
+and the `linux` job in `release.yml`, and a Linux button on the site.
+`scripts/appimage.sh` packs the release build with linuxdeploy and its
+GTK plugin; neither packs WebKitGTK's helper programs, so the script
+copies them into the AppDir and an apprun hook points `WEBKIT_EXEC_PATH`
+at them. The hook also turns the webview's sandbox off — bubblewrap
+cannot work from inside an AppImage, and everything the webview draws is
+the app's own rendering. The `linux` job is pinned to ubuntu-24.04: the
+AppImage keeps the glibc it is built against, so the older LTS reaches
+more desktops. Ptyxis is in `TERMINALS` — it is Ubuntu's stock terminal
+now; without it the probes found no terminal at all on the machine.
+
+Checked there: `MERGELINE_PROBE=window` shows the repository, `=signin`
+opens a real Ptyxis window running the script, `=open` launches Ptyxis
+at the repository, `=notify` sends through `notify-send`, and the
+AppImage's own probe reports `window ok` too.
+
+Still not written: the `.deb`; installing updates from inside the app
+(`os/linux.rs` `update` still returns "not available" — the check offers
+the release's page); and phase 5 — guide and README per system, the
 end-to-end check on all three.
 
-Written but never run on a real Linux desktop — try first:
-`MERGELINE_PROBE=window`, `=open` (editor and terminal), `=signin`
-(`run_in_terminal` runs a `.sh` in the chosen terminal, per-terminal argv
-in `os/linux.rs`), `=notify` (`notify-send`), `=sync`, the Secret Service
-credential store (without `MERGELINE_NO_KEYRING`), the menu bar (muda on
-GTK shows only About, Copy/Cut/Paste/Select All and separators among the
-predefined items — check each custom item fires, as was done on Windows),
-the tab counts and scrollbars on WebKitGTK, the window icon, and that
-shortcut labels read Ctrl. Build needs `libwebkit2gtk-4.1-dev
-libgtk-3-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev` (see
-the `linux` job in `ci.yml`). The self-update idea that worked on Windows
-carries over: replace the running AppImage by renaming (the path in
-`$APPIMAGE`), never by writing over it.
+Still never run on a real Linux desktop — try first: `MERGELINE_PROBE`
+`=sync`, the Secret Service credential store (without
+`MERGELINE_NO_KEYRING`), the menu bar (muda on GTK shows only About,
+Copy/Cut/Paste/Select All and separators among the predefined items —
+check each custom item fires, as was done on Windows), the tab counts and
+scrollbars on WebKitGTK, the window icon, and that shortcut labels read
+Ctrl. Build needs `libwebkit2gtk-4.1-dev libgtk-3-dev libxdo-dev
+libayatana-appindicator3-dev librsvg2-dev` plus `build-essential
+pkg-config libssl-dev` (see the `linux` jobs in `ci.yml`/`release.yml`;
+`appimage.sh` also wants `python3-pil` for the icon's resize). The
+self-update idea that worked on Windows carries over: replace the running
+AppImage by renaming (the path in `$APPIMAGE`), never by writing over it.

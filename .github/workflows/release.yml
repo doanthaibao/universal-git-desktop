@@ -1,8 +1,8 @@
 name: release
 
-# Builds the macOS app and the Windows installer when a version tag is
-# pushed, or by hand, and attaches them to a draft release. Publishing the
-# draft is a manual step.
+# Builds the macOS app, the Windows installer and the Linux AppImage when a
+# version tag is pushed, or by hand, and attaches them to a draft release.
+# Publishing the draft is a manual step.
 
 on:
   push:
@@ -124,3 +124,40 @@ jobs:
               --title "Universal Git Desktop $GITHUB_REF_NAME" --notes-file notes.md || \
             gh release view "$GITHUB_REF_NAME" > /dev/null
           gh release upload "$GITHUB_REF_NAME" target/bundle/*-setup.exe target/bundle/*-windows.zip --clobber
+
+  linux:
+    # Pinned: the AppImage inherits the glibc it is built against, so the
+    # older LTS keeps it runnable on more desktops.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install what the window is built on
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libxdo-dev \
+            libayatana-appindicator3-dev librsvg2-dev python3-pil
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Test
+        run: cargo test --workspace
+      - name: Build the program and the AppImage
+        run: scripts/appimage.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Universal-Git-Mergeline-appimage
+          path: target/bundle/*.AppImage
+          if-no-files-found: error
+      - name: Attach to the draft release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v heading="## $version" '$0 ~ "^## " { on = (index($0, heading) == 1) ; next } on' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "CHANGELOG.md has no section for $version" >&2; exit 1; }
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" --draft \
+              --title "Universal Git Desktop $GITHUB_REF_NAME" --notes-file notes.md || \
+            gh release view "$GITHUB_REF_NAME" > /dev/null
+          gh release upload "$GITHUB_REF_NAME" target/bundle/*.AppImage --clobber

@@ -82,17 +82,22 @@
   // says which they are; otherwise they stay on the releases page. The
   // visitor's own system gets the primary button.
   const win = /Win/i.test(navigator.userAgent);
-  document.querySelectorAll(win ? '[data-download-win]' : '[data-download-mac]').forEach((a) => {
+  const linux = !win && /Linux/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent);
+  const mine = win ? 'win' : linux ? 'linux' : 'mac';
+  document.querySelectorAll(`[data-download-${mine}]`).forEach((a) => {
     a.classList.add('primary');
     a.parentElement?.prepend(a);
   });
-  document.querySelectorAll(win ? '[data-download-mac]' : '[data-download-win]').forEach((a) => a.classList.remove('primary'));
+  ['win', 'mac', 'linux'].filter((s) => s !== mine).forEach((s) => {
+    document.querySelectorAll(`[data-download-${s}]`).forEach((a) => a.classList.remove('primary'));
+  });
   const apply = (release) => {
     const pick = (suffix) => release.assets?.find((a) => a.name.endsWith(suffix));
-    const setup = pick('-setup.exe'), dmg = pick('.dmg');
+    const setup = pick('-setup.exe'), dmg = pick('.dmg'), appimage = pick('.AppImage');
     if (setup) document.querySelectorAll('[data-download-win]').forEach((a) => { a.href = setup.browser_download_url; });
     if (dmg) document.querySelectorAll('[data-download-mac]').forEach((a) => { a.href = dmg.browser_download_url; });
-    const asset = win ? setup || dmg : dmg || setup;
+    if (appimage) document.querySelectorAll('[data-download-linux]').forEach((a) => { a.href = appimage.browser_download_url; });
+    const asset = { win: setup, mac: dmg, linux: appimage }[mine] || dmg || setup || appimage;
     if (asset) document.querySelectorAll('[data-download]').forEach((a) => { a.href = asset.browser_download_url; });
     if (release.tag_name) document.querySelectorAll('[data-version]').forEach((el) => { el.textContent = 'Version ' + release.tag_name.replace(/^v/, ''); });
   };

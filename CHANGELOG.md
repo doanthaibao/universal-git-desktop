@@ -4,6 +4,19 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.18.2
+
+- Universal Git Desktop is now on Linux. The download is an AppImage: one
+  file with everything the window needs inside — make it executable and
+  open it (it needs libfuse2 if the desktop does not have it already).
+- On Linux the app works as on the other systems: files and repositories
+  open in your editor (Visual Studio Code, Cursor, Zed, Sublime Text), a
+  repository opens in your terminal (Ptyxis, GNOME Terminal, Konsole and
+  more), signing in to GitHub or GitLab opens a terminal with the sign-in
+  command, and notifications go through the system's notification service.
+- Installing an update from inside the app is not on Linux yet; the update
+  check offers the release's page.
+
 ## 0.18.1
 
 - On Windows, the menu bar works: Help > About opens the app's About page,

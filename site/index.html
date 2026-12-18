@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Universal Git Desktop — a free native Git client for macOS with GitHub, GitLab &amp; Bitbucket reviews</title>
-  <meta name="description" content="Universal Git Desktop is a free, open-source Git client for macOS, written in Rust. Stage hunks, commit and browse history, review pull and merge requests from GitHub, GitLab and Bitbucket in one window, and ask the AI agent you already use — Claude Code, Codex, Gemini CLI, opencode or Grok.">
-  <meta name="keywords" content="git client, git gui, mac git client, macOS git app, github desktop alternative, gitlab client, bitbucket client, pull request review, merge request review, ai commit message, rust git client, open source git client">
+  <title>Universal Git Desktop — a free native Git client for macOS, Windows and Linux with GitHub, GitLab &amp; Bitbucket reviews</title>
+  <meta name="description" content="Universal Git Desktop is a free, open-source Git client for macOS, Windows and Linux, written in Rust. Stage hunks, commit and browse history, review pull and merge requests from GitHub, GitLab and Bitbucket in one window, and ask the AI agent you already use — Claude Code, Codex, Gemini CLI, opencode or Grok.">
+  <meta name="keywords" content="git client, git gui, mac git client, macOS git app, linux git client, github desktop alternative, gitlab client, bitbucket client, pull request review, merge request review, ai commit message, rust git client, open source git client">
   <link rel="canonical" href="{{BASE}}">
   <meta name="theme-color" content="#f8f8f8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
@@ -16,7 +16,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Universal Git Desktop">
   <meta property="og:title" content="Universal Git Desktop — your Git work and your reviews, in one window">
-  <meta property="og:description" content="A free, native Git client for macOS. Local Git, plus pull and merge request review on GitHub, GitLab and Bitbucket, with the AI agent you already use.">
+  <meta property="og:description" content="A free, native Git client for macOS, Windows and Linux. Local Git, plus pull and merge request review on GitHub, GitLab and Bitbucket, with the AI agent you already use.">
   <meta property="og:url" content="{{BASE}}">
   <meta property="og:image" content="{{BASE}}og.png">
   <meta property="og:image:width" content="1200">
@@ -24,7 +24,7 @@
   <meta property="og:image:alt" content="Universal Git Desktop showing a diff with the AI agent chat docked beside it">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Universal Git Desktop — your Git work and your reviews, in one window">
-  <meta name="twitter:description" content="A free, native Git client for macOS with GitHub, GitLab and Bitbucket reviews and the AI agent you already use.">
+  <meta name="twitter:description" content="A free, native Git client for macOS, Windows and Linux with GitHub, GitLab and Bitbucket reviews and the AI agent you already use.">
   <meta name="twitter:image" content="{{BASE}}og.png">
 
   <link rel="stylesheet" href="style.css">
@@ -33,9 +33,9 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "Universal Git Desktop",
-    "description": "A free, open-source native Git client for macOS: local Git work and pull/merge request review on GitHub, GitLab and Bitbucket in one window, with AI agents through the Agent Client Protocol.",
+    "description": "A free, open-source native Git client for macOS, Windows and Linux: local Git work and pull/merge request review on GitHub, GitLab and Bitbucket in one window, with AI agents through the Agent Client Protocol.",
     "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "macOS",
+    "operatingSystem": "macOS, Windows, Linux",
     "softwareVersion": "{{VERSION}}",
     "license": "https://opensource.org/licenses/MIT",
     "isAccessibleForFree": true,
@@ -69,9 +69,9 @@
       { "@type": "Question", "name": "Is Universal Git Desktop free?",
         "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is free and open source under the MIT licence, with no account and no subscription." } },
       { "@type": "Question", "name": "Which platforms does it run on?",
-        "acceptedAnswer": { "@type": "Answer", "text": "macOS, on Apple silicon and Intel, and Windows 10 and 11. Linux is planned." } },
+        "acceptedAnswer": { "@type": "Answer", "text": "macOS, on Apple silicon and Intel, Windows 10 and 11, and Linux — an AppImage that runs on most desktops." } },
       { "@type": "Question", "name": "Do I need to give the app my passwords or tokens?",
-        "acceptedAnswer": { "@type": "Answer", "text": "No. GitHub and GitLab sign in through their own command-line tools, gh and glab. Bitbucket's API token is kept in the Mac's keychain. AI agents sign in with their own tools too." } },
+        "acceptedAnswer": { "@type": "Answer", "text": "No. GitHub and GitLab sign in through their own command-line tools, gh and glab. Bitbucket's API token is kept in the system's credential store. AI agents sign in with their own tools too." } },
       { "@type": "Question", "name": "Which AI agents work with it?",
         "acceptedAnswer": { "@type": "Answer", "text": "Any agent that speaks the Agent Client Protocol: Claude Code, Codex, Gemini CLI, opencode and Grok. The app never commits, pushes or posts on its own." } },
       { "@type": "Question", "name": "macOS says it cannot open the app. What do I do?",
@@ -127,7 +127,7 @@
 
     <main id="main">
       <section class="hero" aria-labelledby="hero-title">
-        <p class="eyebrow"><span class="tag">Free &amp; open source</span> macOS · Apple silicon &amp; Intel · Windows</p>
+        <p class="eyebrow"><span class="tag">Free &amp; open source</span> macOS · Apple silicon &amp; Intel · Windows · Linux</p>
         <h1 id="hero-title">Your Git work and your reviews,<br>in one window.</h1>
         <p class="lede">A native Git client written in Rust. Stage exactly what you mean, review pull and merge requests from <strong>GitHub, GitLab and Bitbucket</strong> without cloning, and ask the AI agent you already use — while your diff stays in view.</p>
         <div class="cta">
@@ -138,6 +138,10 @@
           <a class="action" href="https://github.com/doanthaibao/universal-git-desktop/releases/latest" data-download-mac>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/></svg>
             Download for macOS
+          </a>
+          <a class="action" href="https://github.com/doanthaibao/universal-git-desktop/releases/latest" data-download-linux>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/></svg>
+            Download for Linux
           </a>
           <a class="action" href="https://github.com/doanthaibao/universal-git-desktop">View the source</a>
         </div>
@@ -270,8 +274,8 @@
       <section class="faq" id="faq" aria-labelledby="faq-title">
         <h2 id="faq-title">Questions</h2>
         <details><summary>Is Universal Git Desktop free?</summary><p>Yes. It is free and open source under the MIT licence, with no account and no subscription.</p></details>
-        <details><summary>Which platforms does it run on?</summary><p>macOS, on Apple silicon and Intel, and Windows 10 and 11. Linux is planned.</p></details>
-        <details><summary>Do I need to give the app my passwords or tokens?</summary><p>No. GitHub and GitLab sign in through their own command-line tools, <code>gh</code> and <code>glab</code>. Bitbucket's API token is kept in the Mac's keychain. AI agents sign in with their own tools too.</p></details>
+        <details><summary>Which platforms does it run on?</summary><p>macOS, on Apple silicon and Intel, Windows 10 and 11, and Linux — an AppImage that runs on most desktops.</p></details>
+        <details><summary>Do I need to give the app my passwords or tokens?</summary><p>No. GitHub and GitLab sign in through their own command-line tools, <code>gh</code> and <code>glab</code>. Bitbucket's API token is kept in the system's credential store. AI agents sign in with their own tools too.</p></details>
         <details><summary>Which AI agents work with it?</summary><p>Any agent that speaks the Agent Client Protocol: Claude Code, Codex, Gemini CLI, opencode and Grok. The app never commits, pushes or posts on its own.</p></details>
         <details><summary>How is it different from GitHub Desktop?</summary><p>It works with GitHub, GitLab and Bitbucket, reviews pull and merge requests in the app without cloning, and lets the AI agent you already use write commit messages, explain changes and summarize reviews.</p></details>
         <details><summary>macOS says it cannot open the app.</summary><p>The app is not notarised by Apple yet, so macOS stops it the first time. Open it once, then go to <b>System Settings › Privacy &amp; Security</b>, scroll to Security and press <b>Open Anyway</b>, and confirm with your password. That is needed only once — updates install themselves afterwards and are not stopped again. On macOS 14 and earlier, right-click the app and choose Open instead.</p></details>
@@ -288,10 +292,11 @@
       <section class="download" id="download" aria-labelledby="download-title">
         <img src="icon-180.png" width="88" height="88" alt="">
         <h2 id="download-title">Try it on your repositories.</h2>
-        <p>On Windows, a small installer puts it in your Programs folder — no administrator needed. On macOS, one universal disk image covers Apple silicon and Intel: drag it to Applications, and the first open asks you to allow it under <a href="#faq">Privacy &amp; Security</a>.</p>
+        <p>On Windows, a small installer puts it in your Programs folder — no administrator needed. On macOS, one universal disk image covers Apple silicon and Intel: drag it to Applications, and the first open asks you to allow it under <a href="#faq">Privacy &amp; Security</a>. On Linux, the AppImage is one file: make it executable and open it — it needs libfuse2 if the desktop does not have it already.</p>
         <div class="cta">
           <a class="action primary" href="https://github.com/doanthaibao/universal-git-desktop/releases/latest" data-download-win>Download for Windows</a>
           <a class="action" href="https://github.com/doanthaibao/universal-git-desktop/releases/latest" data-download-mac>Download for macOS</a>
+          <a class="action" href="https://github.com/doanthaibao/universal-git-desktop/releases/latest" data-download-linux>Download for Linux</a>
           <a class="action" href="guide.html">Read the guide</a>
         </div>
       </section>

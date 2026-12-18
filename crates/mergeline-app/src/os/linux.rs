@@ -12,6 +12,7 @@ use super::on_path;
 pub const EDITORS: &[&str] = &["Visual Studio Code", "Cursor", "Zed", "Sublime Text"];
 /// Terminals the app can open a repository in.
 pub const TERMINALS: &[&str] = &[
+    "Ptyxis",
     "GNOME Terminal",
     "Konsole",
     "Xfce Terminal",
@@ -31,6 +32,7 @@ fn commands(name: &str) -> &'static [&'static str] {
         // Distributions rename Zed's launcher, since `zed` was taken.
         "Zed" => &["zed", "zeditor"],
         "Sublime Text" => &["subl"],
+        "Ptyxis" => &["ptyxis"],
         "GNOME Terminal" => &["gnome-terminal"],
         "Konsole" => &["konsole"],
         "Xfce Terminal" => &["xfce4-terminal"],
@@ -60,7 +62,9 @@ fn arguments(app: &str, path: &Path) -> Vec<std::ffi::OsString> {
         joined
     };
     match app {
-        "GNOME Terminal" | "Xfce Terminal" | "Ghostty" => vec![folder("--working-directory=")],
+        "Ptyxis" | "GNOME Terminal" | "Xfce Terminal" | "Ghostty" => {
+            vec![folder("--working-directory=")]
+        }
         "Konsole" => vec!["--workdir".into(), path.into()],
         "kitty" => vec!["--directory".into(), path.into()],
         "Alacritty" => vec!["--working-directory".into(), path.into()],
@@ -108,7 +112,7 @@ fn script_command(terminal: &str, script: &Path) -> Vec<std::ffi::OsString> {
             .collect()
     };
     match terminal {
-        "GNOME Terminal" => run("--"),
+        "Ptyxis" | "GNOME Terminal" => run("--"),
         "Konsole" | "Alacritty" | "Ghostty" => run("-e"),
         "Xfce Terminal" => run("-x"),
         "WezTerm" => ["start", "--"]
@@ -188,6 +192,10 @@ mod tests {
     fn each_terminal_is_told_the_folder_its_own_way() {
         let path = Path::new("/home/ada/code");
         assert_eq!(
+            arguments("Ptyxis", path),
+            ["--working-directory=/home/ada/code"]
+        );
+        assert_eq!(
             arguments("GNOME Terminal", path),
             ["--working-directory=/home/ada/code"]
         );
@@ -208,6 +216,7 @@ mod tests {
                 .map(|arg| arg.to_string_lossy().into_owned())
                 .collect::<Vec<_>>()
         };
+        assert_eq!(command("Ptyxis")[..3], ["--", "sh", "-c"]);
         assert_eq!(command("GNOME Terminal")[..3], ["--", "sh", "-c"]);
         assert_eq!(command("Konsole")[0], "-e");
         assert_eq!(command("Alacritty")[0], "-e");
