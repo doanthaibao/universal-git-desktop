@@ -73,6 +73,42 @@ struct MergeRequest {
     user: Option<MergeRights>,
 }
 
+/// A project, for what the signed-in user may do in it.
+#[derive(Deserialize)]
+struct ProjectRights {
+    #[serde(default)]
+    permissions: Option<ProjectPermissions>,
+}
+
+#[derive(Deserialize)]
+struct ProjectPermissions {
+    #[serde(default)]
+    project_access: Option<Access>,
+    #[serde(default)]
+    group_access: Option<Access>,
+}
+
+#[derive(Deserialize)]
+struct Access {
+    #[serde(default)]
+    access_level: u32,
+}
+
+/// GitLab's number for the Owner role, the least that may delete a merge
+/// request. (Administrators may too, which a project does not tell.)
+const OWNER: u32 = 50;
+
+/// Whether the access the user has to a project, directly or through its
+/// group, is an owner's.
+fn owns(project: &ProjectRights) -> bool {
+    project.permissions.as_ref().is_some_and(|permissions| {
+        [&permissions.project_access, &permissions.group_access]
+            .into_iter()
+            .flatten()
+            .any(|access| access.access_level >= OWNER)
+    })
+}
+
 /// What the signed-in user may do with a merge request.
 #[derive(Deserialize)]
 struct MergeRights {
@@ -387,6 +423,7 @@ impl Forge for GitLab {
             Some("failed" | "canceled") => checks.failed = 1,
             Some(_) => checks.pending = 1,
         }
+        let project: ProjectRights = self.http.get(&format!("projects/{}", encode(&id.repo)))?;
         let may_merge = mr.user.as_ref().is_some_and(|user| user.can_merge);
         let merge = MergeOffer {
             // GitLab merges by the project's own method; squashing is the
@@ -433,6 +470,7 @@ impl Forge for GitLab {
                 .collect(),
             changes_requested_by: Vec::new(),
             merge,
+            can_delete: owns(&project),
         })
     }
 
@@ -616,6 +654,19 @@ impl Forge for GitLab {
             .put(&Self::request_path(id), &json!({ "state_event": "close" }))
     }
 
+    fn delete(&self, id: &RequestId) -> ForgeResult<()> {
+        self.http
+            .delete(&Self::request_path(id))
+            .map_err(|err| match err {
+                ForgeError::Api { status: 403, .. } => ForgeError::Api {
+                    status: 403,
+                    message: "GitLab lets only a project's owners delete a merge request."
+                        .to_string(),
+                },
+                other => other,
+            })
+    }
+
     fn merge(&self, detail: &RequestDetail, method: MergeMethod) -> ForgeResult<()> {
         self.http.put(
             &format!("{}/merge", Self::request_path(&detail.request.id)),
@@ -641,6 +692,28 @@ impl Forge for GitLab {
 mod tests {
     use super::*;
     use mergeline_core::diff::FileStatus;
+
+    #[test]
+    fn only_an_owners_access_may_delete() {
+        let project =
+            |text: serde_json::Value| serde_json::from_value::<ProjectRights>(text).unwrap();
+        // One's own project, as GitLab describes it.
+        assert!(owns(&project(json!({
+            "permissions": { "project_access": { "access_level": 50 }, "group_access": null }
+        }))));
+        // Owner through the group.
+        assert!(owns(&project(json!({
+            "permissions": { "project_access": { "access_level": 30 }, "group_access": { "access_level": 50 } }
+        }))));
+        // A maintainer may merge, but not delete.
+        assert!(!owns(&project(json!({
+            "permissions": { "project_access": { "access_level": 40 }, "group_access": null }
+        }))));
+        assert!(!owns(&project(
+            json!({ "permissions": { "project_access": null, "group_access": null } })
+        )));
+        assert!(!owns(&project(json!({}))));
+    }
 
     #[test]
     fn what_stands_in_the_way_of_a_merge_is_said_in_plain_words() {

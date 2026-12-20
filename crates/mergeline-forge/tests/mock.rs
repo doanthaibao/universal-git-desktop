@@ -527,6 +527,14 @@ fn gitlab_routes() -> Vec<(&'static str, u16, String)> {
         (leak(format!("POST {project}/unapprove")), 201, "{}".to_string()),
         (leak(format!("PUT {project}/merge")), 200, "{}".to_string()),
         (leak(format!("PUT {project}")), 200, "{}".to_string()),
+        (leak(format!("DELETE {project}")), 204, String::new()),
+        (
+            // The signed-in user owns this project.
+            "GET /projects/group%2Fsub%2Fapp",
+            200,
+            json!({ "permissions": { "project_access": { "access_level": 50 }, "group_access": null } })
+                .to_string(),
+        ),
     ]
 }
 
@@ -1728,4 +1736,64 @@ fn a_refused_close_carries_the_forges_reason() {
         .close(&id(ForgeKind::GitHub, "acme/app", 7))
         .unwrap_err();
     assert!(refused.to_string().contains("be the author"), "{refused}");
+}
+
+#[test]
+fn gitlab_deletes_for_owners_and_the_others_have_no_such_thing() {
+    let request = id(ForgeKind::GitLab, "group/sub/app", 2);
+    let server = Server::start(gitlab_routes());
+    let forge = GitLab::new(&server.base, "example.test", "t");
+    assert!(forge.detail(&request).unwrap().can_delete, "an owner may");
+    forge.delete(&request).unwrap();
+    assert_eq!(server.last("DELETE", "/merge_requests/2").method, "DELETE");
+
+    // A maintainer may merge but not delete, and is not offered it.
+    let mut routes = gitlab_routes();
+    routes.push((
+        "GET /projects/group%2Fsub%2Fapp",
+        200,
+        json!({ "permissions": { "project_access": { "access_level": 40 }, "group_access": null } })
+            .to_string(),
+    ));
+    routes.push((
+        "DELETE /projects/group%2Fsub%2Fapp/merge_requests/2",
+        403,
+        json!({ "message": "403 Forbidden" }).to_string(),
+    ));
+    let server = Server::start(routes);
+    let forge = GitLab::new(&server.base, "example.test", "t");
+    assert!(!forge.detail(&request).unwrap().can_delete);
+    let refused = forge.delete(&request).unwrap_err();
+    assert!(
+        refused.to_string().contains("only a project's owners"),
+        "{refused}"
+    );
+
+    // GitHub and Bitbucket cannot delete a pull request at all: it is never
+    // offered, and asking says so without a request being sent.
+    let server = Server::start(github_routes());
+    let forge = GitHub::new(&server.base, "example.test", "t");
+    let pull = id(ForgeKind::GitHub, "acme/app", 7);
+    assert!(!forge.detail(&pull).unwrap().can_delete);
+    assert!(
+        forge
+            .delete(&pull)
+            .unwrap_err()
+            .to_string()
+            .contains("no way to delete")
+    );
+    assert!(server.sent().iter().all(|s| s.method != "DELETE"));
+
+    let server = Server::start(bb_routes());
+    let forge = Bitbucket::new(&server.base, "example.test", "me", "t");
+    let pull = id(ForgeKind::Bitbucket, "acme/app", 7);
+    assert!(!forge.detail(&pull).unwrap().can_delete);
+    assert!(
+        forge
+            .delete(&pull)
+            .unwrap_err()
+            .to_string()
+            .contains("no way to delete")
+    );
+    assert!(server.sent().iter().all(|s| s.method != "DELETE"));
 }

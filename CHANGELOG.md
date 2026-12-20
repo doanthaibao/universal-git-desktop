@@ -4,15 +4,18 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
-## 0.20.0
+## 0.21.0
 
 - A request you wrote can be closed from the app without merging it:
   "Close…" on GitHub and GitLab, "Decline…" on Bitbucket. It asks first
   and says what closing means there — nothing is deleted, and a closed
   request can be opened again on GitHub and GitLab, a declined one on
-  Bitbucket cannot. On someone else's request the button is greyed. (The
-  forges do not let an author delete a request, so closing is what there
-  is.)
+  Bitbucket cannot. On someone else's request the button is greyed.
+- On GitLab projects you own, "Delete…" removes a merge request you wrote
+  for good — its description, comments and reviews go, its branch stays.
+  It says so and asks first. GitLab allows this only to a project's
+  owners, and GitHub and Bitbucket cannot delete a pull request at all,
+  so the button appears nowhere else.
 
 ## 0.19.0
 

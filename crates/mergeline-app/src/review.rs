@@ -450,6 +450,24 @@ fn RequestView() -> Element {
                     onclick: move |_| state.close_open.set(true),
                     "{close_verb}…"
                 }
+                // Only where the forge has such a thing and lets this user
+                // (GitLab, a project's owners); then, like Close, for the
+                // author alone.
+                if detail.can_delete {
+                    button {
+                        class: "action quiet danger-text",
+                        "data-testid": "delete-request",
+                        aria_haspopup: "dialog",
+                        disabled: sending || !request.created_by_me,
+                        title: if request.created_by_me {
+                            format!("Delete this {} for good, with its conversation", request.id.kind.request_word())
+                        } else {
+                            format!("Only its author, {}, can delete it from here.", request.author)
+                        },
+                        onclick: move |_| state.delete_open.set(true),
+                        "Delete…"
+                    }
+                }
                 if own_on_github {
                     span { class: "request-meta", "data-testid": "own-note",
                         "This is your pull request, so GitHub will not take your approval."
@@ -488,6 +506,9 @@ fn RequestView() -> Element {
         }
         if *state.close_open.read() {
             CloseDialog { detail: detail.clone() }
+        }
+        if *state.delete_open.read() {
+            DeleteDialog { detail: detail.clone() }
         }
         match pane {
             Pane::Conversation => rsx! { Conversation { detail: detail.clone() } },
@@ -548,6 +569,59 @@ fn CloseDialog(detail: RequestDetail) -> Element {
                             dioxus::core::spawn_forever(state.close_request());
                         },
                         "{verb} {word}"
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Asks before deleting the user's own request for good, and says plainly
+/// what goes and what stays, and that closing is the gentler choice.
+#[component]
+fn DeleteDialog(detail: RequestDetail) -> Element {
+    let mut state = use_context::<ReviewState>();
+    let request = &detail.request;
+    let kind = request.id.kind;
+    let word = kind.request_word();
+    let close = kind.close_verb();
+    rsx! {
+        div { class: "backdrop", onclick: move |_| state.delete_open.set(false),
+            div {
+                class: "dialog",
+                role: "alertdialog",
+                aria_modal: "true",
+                aria_labelledby: "delete-title",
+                aria_describedby: "delete-body",
+                "data-testid": "delete-dialog",
+                onclick: move |e| e.stop_propagation(),
+                h2 { id: "delete-title", "Delete {request.id.label()} for good?" }
+                p { id: "delete-body",
+                    "{request.title} · from {detail.source_branch} into {detail.target_branch}. The {word} is removed from {kind.name()} for everyone, with its description, comments and reviews. This cannot be undone. The branch and its commits stay."
+                }
+                p { class: "hint",
+                    "\"{close}…\" ends it without merging and keeps all of that, and it can be opened again."
+                }
+                div { class: "dialog-actions",
+                    // Focus starts on the safe choice.
+                    button {
+                        class: "action",
+                        "data-testid": "delete-cancel",
+                        onmounted: move |e| async move {
+                            let _ = e.set_focus(true).await;
+                        },
+                        onclick: move |_| state.delete_open.set(false),
+                        "Cancel"
+                    }
+                    button {
+                        class: "action danger",
+                        "data-testid": "delete-confirm",
+                        // The request leaves the screen when it is deleted,
+                        // so the work runs from the root.
+                        onclick: move |_| {
+                            dioxus::core::spawn_forever(state.delete_request());
+                        },
+                        "Delete {word}"
                     }
                 }
             }

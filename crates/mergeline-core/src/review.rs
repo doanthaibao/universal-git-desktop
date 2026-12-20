@@ -200,6 +200,9 @@ pub struct RequestDetail {
     /// Everyone whose latest review asks for changes.
     pub changes_requested_by: Vec<String>,
     pub merge: MergeOffer,
+    /// The forge lets the signed-in user delete this request for good. Only
+    /// GitLab has such a thing, and only for a project's owners.
+    pub can_delete: bool,
 }
 
 /// An earlier state of a request that its current state can be compared with:

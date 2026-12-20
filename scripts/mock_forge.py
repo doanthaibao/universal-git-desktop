@@ -360,8 +360,16 @@ def gitlab(method, path, query, body):
         if "approved_by_usernames[]" in query:
             return two if state["gl_approved"] else []
         return []
+    if path == "/projects/group%2Fapp":
+        # The signed-in user owns this project.
+        return {"path_with_namespace": "group/app",
+                "permissions": {"project_access": {"access_level": 50}, "group_access": None}}
     # The signed-in user's own merge request: enough of it to open, and to close.
     mine = "/projects/group%2Fapp/merge_requests/3"
+    if path == mine and method == "DELETE":
+        state["gl_closed"] = True
+        state["closes"].append({"forge": "gitlab", "request": "group/app!3", "deleted": True})
+        return {}
     if path == mine and method == "PUT":
         if body.get("state_event") != "close":
             return (400, {"message": "state_event is invalid"})
@@ -483,7 +491,11 @@ class Handler(BaseHTTPRequestHandler):
                             "browser_download_url": f"http://127.0.0.1:{port}/update.zip"}],
             }, 200
         elif parsed.path == "/backdoor/closes":
-            # The test harness: which requests the forges were asked to close.
+            # The test harness: which requests the forges were asked to close
+            # or delete. A POST opens the closed one again, as its author
+            # might on the forge.
+            if self.command == "POST":
+                state["gl_closed"] = False
             result, status = state["closes"], 200
         elif parsed.path == "/backdoor/merges":
             # The test harness: what merges the forges were asked for.

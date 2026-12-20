@@ -35,6 +35,15 @@ fn closes_asked() -> String {
     asked_of_the_forges("closes")
 }
 
+/// Opens the closed merge request again on the mock forge, as its author
+/// might on the forge itself.
+fn reopen_on_the_forge() {
+    let url = backdoor_url().replace("/backdoor/sync", "/backdoor/closes");
+    let mut command = std::process::Command::new("curl");
+    mergeline_core::programs::quiet(&mut command);
+    let _ = command.args(["-s", "-X", "POST", &url]).output();
+}
+
 /// One of the mock forges' records of what it was asked to do.
 fn asked_of_the_forges(what: &str) -> String {
     let url = backdoor_url().replace("/backdoor/sync", &format!("/backdoor/{what}"));
@@ -2573,6 +2582,12 @@ async fn merge_steps(report: &mut impl FnMut(&str)) -> Step {
           return !!b && b.disabled && b.title.includes('ada'); })()",
     )
     .await?;
+    // GitHub has no way to delete a pull request, so none is offered.
+    wait_for(
+        "no Delete on GitHub",
+        &format!("!{}", exists("[data-testid=delete-request]")),
+    )
+    .await?;
     click("[data-testid=merge]").await?;
     wait_for("the merge dialog", &exists("[data-testid=merge-dialog]")).await?;
     wait_for(
@@ -2676,6 +2691,12 @@ async fn merge_steps(report: &mut impl FnMut(&str)) -> Step {
     wait_for(
         "the merge request, approved",
         &text_is("[data-testid=approve]", "Revoke my approval"),
+    )
+    .await?;
+    wait_for(
+        "Delete there for the project's owner, greyed on bob's request",
+        "(() => { const b = document.querySelector('[data-testid=delete-request]'); \
+          return !!b && b.disabled && b.title.includes('bob'); })()",
     )
     .await?;
     click("[data-testid=approve]").await?;
@@ -2805,6 +2826,35 @@ async fn close_steps(report: &mut impl FnMut(&str)) -> Step {
     }
     report("Close is offered only on my own requests, and asks first");
 
+    // Deleting is for good, and says so. Cancel sends nothing.
+    click("[data-testid=delete-request]").await?;
+    wait_for(
+        "the dialog saying it cannot be undone, and that Close is gentler",
+        &format!(
+            "{} && {} && {}",
+            text_has(
+                "[data-testid=delete-dialog]",
+                "Delete group/app!3 for good?"
+            ),
+            text_has("[data-testid=delete-dialog]", "This cannot be undone."),
+            text_has("[data-testid=delete-dialog]", "can be opened again")
+        ),
+    )
+    .await?;
+    click("[data-testid=delete-cancel]").await?;
+    wait_for(
+        "Cancel to close the dialog",
+        &format!("!{}", exists("[data-testid=delete-dialog]")),
+    )
+    .await?;
+    if closes_asked().trim() != "[]" {
+        return Err(format!(
+            "a request was deleted without being confirmed: {}",
+            closes_asked()
+        ));
+    }
+    report("Delete, where the forge has it, says it is for good and asks first");
+
     click("[data-testid=close-request]").await?;
     wait_for(
         "the button to say what it does",
@@ -2826,11 +2876,48 @@ async fn close_steps(report: &mut impl FnMut(&str)) -> Step {
         ),
     )
     .await?;
-    wait_until("GitLab asked to close it", || {
-        closes_asked().contains("group/app!3")
+    wait_until("GitLab asked to close it, not to delete it", || {
+        let asked = closes_asked();
+        asked.contains("group/app!3") && !asked.contains("deleted")
+    })
+    .await?;
+    report("closing my merge request takes it off the list");
+
+    // Opened again on GitLab, it comes back; this time it is deleted.
+    reopen_on_the_forge();
+    click("[data-testid=review-refresh]").await?;
+    click(mine).await?;
+    wait_for(
+        "my merge request, open again",
+        &text_is("[data-testid=request-title]", "My change"),
+    )
+    .await?;
+    click("[data-testid=delete-request]").await?;
+    wait_for(
+        "the button to say what it does",
+        &text_is("[data-testid=delete-confirm]", "Delete merge request"),
+    )
+    .await?;
+    click("[data-testid=delete-confirm]").await?;
+    wait_for(
+        "the deletion said",
+        &text_has("[data-testid=review-notice]", "Deleted group/app!3."),
+    )
+    .await?;
+    wait_for(
+        "the request gone from the list and the screen",
+        &format!(
+            "!{} && !{}",
+            exists(mine),
+            exists("[data-testid=request-title]")
+        ),
+    )
+    .await?;
+    wait_until("GitLab asked to delete it", || {
+        closes_asked().contains("\"deleted\": true")
     })
     .await?;
     click("[data-testid=rail-repo]").await?;
-    report("closing my merge request takes it off the list");
+    report("deleting my merge request on GitLab removes it for good");
     Ok(())
 }

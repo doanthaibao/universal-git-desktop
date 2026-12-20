@@ -539,6 +539,7 @@ impl Forge for Bitbucket {
                 blocked: pull.draft.then(|| "It is still a draft.".to_string()),
                 methods: merge_methods(&pull.destination.branch),
             },
+            can_delete: false,
         })
     }
 
@@ -711,6 +712,14 @@ impl Forge for Bitbucket {
     fn close(&self, id: &RequestId) -> ForgeResult<()> {
         self.http
             .post(&format!("{}/decline", Self::pull_path(id)), None)
+    }
+
+    fn delete(&self, _id: &RequestId) -> ForgeResult<()> {
+        Err(ForgeError::Api {
+            status: 400,
+            message: "Bitbucket has no way to delete a pull request. Decline it instead."
+                .to_string(),
+        })
     }
 
     fn merge(&self, detail: &RequestDetail, method: MergeMethod) -> ForgeResult<()> {

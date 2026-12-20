@@ -215,6 +215,11 @@ pub trait Forge: Send + Sync {
     /// Bitbucket declines it. Its branch and commits stay where they are.
     fn close(&self, id: &RequestId) -> ForgeResult<()>;
 
+    /// Deletes the request for good, with its conversation. Only where
+    /// [`RequestDetail::can_delete`] holds; elsewhere the forge has no such
+    /// thing and this says so.
+    fn delete(&self, id: &RequestId) -> ForgeResult<()>;
+
     /// Merges the request into its target branch, by a method its
     /// [`RequestDetail::merge`] offers. Where the forge can check it, the
     /// merge goes through only if the request's head is still the commit

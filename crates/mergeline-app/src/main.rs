@@ -190,10 +190,15 @@ async fn handle_window_event(
         "tour" => tour.start(state, reviews, None).await,
         "project" => platform::open_url(menu::PROJECT_URL),
         "issue" => platform::open_url(&format!("{}/issues/new", menu::PROJECT_URL)),
-        "escape" if *reviews.merge_open.peek() || *reviews.close_open.peek() => {
+        "escape"
+            if *reviews.merge_open.peek()
+                || *reviews.close_open.peek()
+                || *reviews.delete_open.peek() =>
+        {
             let mut reviews = reviews;
             reviews.merge_open.set(false);
             reviews.close_open.set(false);
+            reviews.delete_open.set(false);
         }
         "escape" if *state.guide_open.peek() => state.guide_open.set(false),
         "escape" if *state.agent_open.peek() => state.agent_open.set(false),

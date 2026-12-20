@@ -46,8 +46,8 @@ fn read_everything(forge: &dyn Forge) {
     );
     // Read only: whether it could be merged is looked at, never tried.
     println!(
-        "  merge: methods {:?}, blocked {:?}",
-        detail.merge.methods, detail.merge.blocked
+        "  merge: methods {:?}, blocked {:?}; may delete: {}",
+        detail.merge.methods, detail.merge.blocked, detail.can_delete
     );
     assert_eq!(detail.request.id, first.id);
     assert_eq!(detail.head_sha.len(), 40);

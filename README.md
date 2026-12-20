@@ -99,7 +99,8 @@ cargo run --release -p mergeline-app -- ~/code/project
   cannot be merged, the button waits and the reason is shown. The merge
   goes through only for the commit you were shown.
 - Close a request you wrote without merging it ("Decline" on Bitbucket).
-  It asks first, and is greyed on anyone else's request.
+  It asks first, and is greyed on anyone else's request. On GitLab
+  projects you own, "Delete…" removes your merge request for good.
 - Narrow a request's diff to what changed since an earlier point: a stored
   version on GitLab (one per push), an earlier commit on GitHub and
   Bitbucket.
@@ -192,9 +193,10 @@ under Settings > Accounts, then press "Sign in…" on its row.
   link. Loading one would tell its server who is reading.
 - Asking for changes works on GitHub and Bitbucket; GitLab's API has no
   such review. Editing and deleting comments is done on the forge.
-- A request cannot be deleted: GitHub and Bitbucket have no way to, and
-  GitLab keeps it for project owners. Closing (declining, on Bitbucket) is
-  what the app offers, and only for requests you wrote.
+- A pull request cannot be deleted: GitHub and Bitbucket have no way to.
+  Closing (declining, on Bitbucket) is what the app offers there. GitLab
+  deletes a merge request only for a project's owners, so "Delete…"
+  appears only for them. Both work only on requests you wrote.
 - Merging offers what each forge's API tells: on GitLab, merging or
   squashing by the project's own method; on Bitbucket, no word on conflicts
   before the merge is tried. A merged request cannot be reverted from the

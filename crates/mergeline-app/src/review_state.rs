@@ -230,6 +230,8 @@ pub struct ReviewState {
     pub merge_open: Signal<bool>,
     /// The dialog that asks whether to close the open request is showing.
     pub close_open: Signal<bool>,
+    /// The dialog that asks whether to delete the open request is showing.
+    pub delete_open: Signal<bool>,
     pub notice: Signal<Option<Notice>>,
 }
 
@@ -259,6 +261,7 @@ impl ReviewState {
             sending: Signal::new(false),
             merge_open: Signal::new(false),
             close_open: Signal::new(false),
+            delete_open: Signal::new(false),
             notice: Signal::new(None),
         }
     }
@@ -788,6 +791,34 @@ impl ReviewState {
                     "The request was not {}. {err}",
                     id.kind.closed_word().to_lowercase()
                 ));
+                self.reload_open().await;
+            }
+        }
+    }
+
+    /// Deletes the open request for good, where the forge allows it and the
+    /// signed-in user wrote it. What is deleted cannot be brought back.
+    pub async fn delete_request(mut self) {
+        self.delete_open.set(false);
+        let Some(detail) = self.detail.peek().clone() else {
+            return;
+        };
+        let id = detail.request.id.clone();
+        if !detail.can_delete || !detail.request.created_by_me || *self.sending.peek() {
+            return;
+        }
+        let Some(client) = self.client_for(&id) else {
+            return;
+        };
+        let done = format!("Deleted {}.", id.label());
+        let for_delete = id.clone();
+        self.sending.set(true);
+        let result = blocking(move || client.delete(&for_delete)).await;
+        self.sending.set(false);
+        match result {
+            Ok(()) => self.leave(&id, done).await,
+            Err(err) => {
+                self.fail(format!("The request was not deleted. {err}"));
                 self.reload_open().await;
             }
         }

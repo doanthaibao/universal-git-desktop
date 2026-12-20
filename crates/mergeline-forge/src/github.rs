@@ -558,6 +558,7 @@ impl Forge for GitHub {
             approvers,
             changes_requested_by,
             merge,
+            can_delete: false,
         })
     }
 
@@ -765,6 +766,13 @@ impl Forge for GitHub {
     fn close(&self, id: &RequestId) -> ForgeResult<()> {
         self.http
             .patch(&Self::pull_path(id), &json!({ "state": "closed" }))
+    }
+
+    fn delete(&self, _id: &RequestId) -> ForgeResult<()> {
+        Err(ForgeError::Api {
+            status: 400,
+            message: "GitHub has no way to delete a pull request. Close it instead.".to_string(),
+        })
     }
 
     fn merge(&self, detail: &RequestDetail, method: MergeMethod) -> ForgeResult<()> {
