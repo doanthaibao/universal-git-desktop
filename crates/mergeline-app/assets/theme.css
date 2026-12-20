@@ -225,6 +225,13 @@ h1, h2, p { margin: 0; }
 .dialog p { margin: 10px 0 18px; color: var(--ink-soft); }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .dialog.wide { width: 560px; }
+.merge-methods { margin: 0 0 14px; padding: 0; border: 0; display: grid; gap: 8px; }
+.merge-methods legend { padding: 0; margin-bottom: 6px; color: var(--ink-faint); font-size: 12px; font-weight: 600; }
+.merge-method { display: flex; align-items: baseline; gap: 8px; }
+.merge-method input { flex: none; margin: 0; position: relative; top: 2px; }
+.dialog p.merge-caution { margin: 0 0 6px; color: var(--ink); }
+.dialog p.merge-caution::before { content: "! "; font-weight: 700; color: var(--del-mark); }
+.dialog p.hint { margin: 10px 0 16px; padding: 0; }
 .explanation-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .commit-actions { display: flex; gap: 8px; }
 .commit-actions .primary { flex: 1; justify-content: center; }

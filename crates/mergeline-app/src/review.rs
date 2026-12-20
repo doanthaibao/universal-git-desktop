@@ -6,7 +6,7 @@ use std::rc::Rc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use dioxus::prelude::*;
-use mergeline_core::review::{Checks, Request, RequestDetail, Side, Thread};
+use mergeline_core::review::{Checks, MergeMethod, Request, RequestDetail, Side, Thread};
 use mergeline_view::time::ago;
 
 use crate::agent_state::{AgentState, PromptEvent, cap};
@@ -416,6 +416,18 @@ fn RequestView() -> Element {
                     onclick: move |_| async move { state.toggle_approval().await },
                     if detail.approved_by_me { "Revoke my approval" } else { "Approve" }
                 }
+                // Offered to those who may merge here; held back, with the
+                // reason below, while the forge says it cannot be merged.
+                if !detail.merge.methods.is_empty() {
+                    button {
+                        class: "action",
+                        "data-testid": "merge",
+                        aria_haspopup: "dialog",
+                        disabled: sending || !detail.merge.ready(),
+                        onclick: move |_| state.merge_open.set(true),
+                        "Merge…"
+                    }
+                }
                 SummarizeButton {}
                 button {
                     class: "action",
@@ -450,10 +462,118 @@ fn RequestView() -> Element {
                     }
                 }
             }
+            if !detail.merge.methods.is_empty()
+                && let Some(why) = detail.merge.blocked.as_ref()
+            {
+                p { class: "request-meta", "data-testid": "merge-note", "It cannot be merged yet. {why}" }
+            }
+        }
+        if *state.merge_open.read() {
+            MergeDialog { detail: detail.clone() }
         }
         match pane {
             Pane::Conversation => rsx! { Conversation { detail: detail.clone() } },
             Pane::Files => rsx! { Files {} },
+        }
+    }
+}
+
+/// Asks how to merge the open request, and says what merging means, before
+/// anything is sent: a merge is seen by everyone and is not undone from here.
+#[component]
+fn MergeDialog(detail: RequestDetail) -> Element {
+    let mut state = use_context::<ReviewState>();
+    let methods = detail.merge.methods.clone();
+    let mut chosen = use_signal(|| methods.first().copied().unwrap_or(MergeMethod::Merge));
+    let request = &detail.request;
+    let forge = request.id.kind.name();
+    let commits = match detail.commits.len() {
+        1 => "1 commit".to_string(),
+        count => format!("{count} commits"),
+    };
+    // Nothing here stops the merge; these are what a careful person checks.
+    let mut cautions = Vec::new();
+    if detail.checks.failed > 0 {
+        cautions.push(match detail.checks.failed {
+            1 => "1 check is failing.".to_string(),
+            count => format!("{count} checks are failing."),
+        });
+    }
+    if detail.checks.pending > 0 {
+        cautions.push("Checks are still running.".to_string());
+    }
+    if detail.approvers.is_empty() {
+        cautions.push("Nobody has approved it yet.".to_string());
+    }
+    if !detail.changes_requested_by.is_empty() {
+        cautions.push(format!(
+            "{} asked for changes.",
+            detail.changes_requested_by.join(", ")
+        ));
+    }
+    rsx! {
+        div { class: "backdrop", onclick: move |_| state.merge_open.set(false),
+            div {
+                class: "dialog",
+                role: "dialog",
+                aria_modal: "true",
+                aria_labelledby: "merge-title",
+                "data-testid": "merge-dialog",
+                onclick: move |e| e.stop_propagation(),
+                h2 { id: "merge-title", "Merge {request.id.label()} into {detail.target_branch}?" }
+                p { "{request.title} · {commits} from {detail.source_branch}, by {request.author}." }
+                if methods.len() > 1 {
+                    fieldset { class: "merge-methods",
+                        legend { "How" }
+                        for method in methods.iter().copied() {
+                            label { key: "{method.id()}", class: "merge-method",
+                                input {
+                                    r#type: "radio",
+                                    name: "merge-method",
+                                    "data-testid": "merge-method",
+                                    "data-method": method.id(),
+                                    checked: chosen() == method,
+                                    onchange: move |_| chosen.set(method),
+                                }
+                                span {
+                                    b { "{method.name()}" }
+                                    span { class: "hint", " {method.explanation()}" }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    p { class: "hint", "{chosen().explanation()}" }
+                }
+                for caution in cautions.iter() {
+                    p { key: "{caution}", class: "merge-caution", "data-testid": "merge-caution", "{caution}" }
+                }
+                p { class: "hint",
+                    "This merges it on {forge}, for everyone. It cannot be undone from here."
+                }
+                div { class: "dialog-actions",
+                    // Focus starts on the safe choice.
+                    button {
+                        class: "action",
+                        "data-testid": "merge-cancel",
+                        onmounted: move |e| async move {
+                            let _ = e.set_focus(true).await;
+                        },
+                        onclick: move |_| state.merge_open.set(false),
+                        "Cancel"
+                    }
+                    button {
+                        class: "action primary",
+                        "data-testid": "merge-confirm",
+                        // The request leaves the screen when it is merged, so
+                        // the work runs from the root.
+                        onclick: move |_| {
+                            dioxus::core::spawn_forever(state.merge(chosen()));
+                        },
+                        "{chosen().name()}"
+                    }
+                }
+            }
         }
     }
 }

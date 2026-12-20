@@ -42,6 +42,11 @@ CLONE_SOURCE = os.environ.get("MOCK_CLONE_SOURCE", "https://example.test/no-sour
 
 state = {
     "gh_reviews": [],
+    # Each merge the app asked for, as the forge was told it.
+    "merges": [],
+    "gh_merged": False,
+    "gl_merged": False,
+    "bb_merged": False,
     "sync_created": False,
     "sync_content": None,   # decoded text of the settings file
     "sync_sha": "sha-0",
@@ -89,7 +94,9 @@ def bb_pr():
                               "state": "changes_requested" if state["bb_changes"] else None}],
             "source": {"branch": {"name": "dark-mode"}, "commit": {"hash": BB_HEAD},
                        "repository": {"full_name": "team/mobile"}},
-            "destination": {"branch": {"name": "main"}, "commit": {"hash": "cccccccccccc"},
+            "destination": {"branch": {"name": "main", "merge_strategies": ["merge_commit", "squash"],
+                                       "default_merge_strategy": "squash"},
+                            "commit": {"hash": "cccccccccccc"},
                             "repository": {"full_name": "team/mobile"}},
             "links": {"html": {"href": "https://example.test/team/mobile/pull-requests/3"}},
             "updated_on": NOW}
@@ -133,7 +140,11 @@ def bitbucket(method, path, query, body):
                        "clone": [{"name": "ssh", "href": "git@example.test:team/mobile.git"},
                                  {"name": "https", "href": CLONE_SOURCE}]}}]}
     if path == "/repositories/team/mobile/pullrequests":
-        return {"values": [bb_pr()]}
+        return {"values": [] if state["bb_merged"] else [bb_pr()]}
+    if path == pr + "/merge" and method == "POST":
+        state["bb_merged"] = True
+        state["merges"].append({"forge": "bitbucket", "strategy": body.get("merge_strategy")})
+        return {**bb_pr(), "state": "MERGED"}
     if path == pr:
         return bb_pr()
     if path == pr + "/commits":
@@ -196,7 +207,10 @@ def gl_mr(iid, author, title):
             "references": {"full": f"group/app!{iid}"}, "description": "Fixes the log line.",
             "source_branch": "fix-log", "target_branch": "main",
             "diff_refs": {"base_sha": "b" * 40, "head_sha": SHA, "start_sha": "c" * 40},
-            "head_pipeline": {"status": "success"}}
+            "head_pipeline": {"status": "success"},
+            # This project wants an approval before a merge.
+            "detailed_merge_status": "mergeable" if state["gl_approved"] else "not_approved",
+            "squash": False, "user": {"can_merge": True}}
 
 
 def github(method, path, query, body, accept):
@@ -212,15 +226,16 @@ def github(method, path, query, body, accept):
         ]
     if path == "/search/issues":
         q = query.get("q", [""])[0]
+        seven = [] if state["gh_merged"] else [gh_item(7, "ada", "Add search")]
         if "reviewed-by" in q:
-            return {"items": [gh_item(7, "ada", "Add search")] if gh_reviewed() else []}
+            return {"items": seven if gh_reviewed() else []}
         if "review-requested" in q:
-            asked = [gh_item(7, "ada", "Add search")]
+            asked = list(seven)
             # The end-to-end check creates this file to make a new request arrive.
             if os.path.exists(os.environ.get("MOCK_TRIGGER", "")):
                 asked.append(gh_item(11, "cy", "Needs your eyes"))
             return {"items": asked}
-        return {"items": [gh_item(7, "ada", "Add search"), gh_item(8, "me", "My draft", True)]}
+        return {"items": seven + [gh_item(8, "me", "My draft", True)]}
     repo = "/repos/me/universal-git-desktop-settings"
     if path == repo and method == "GET":
         if state["sync_created"]:
@@ -242,11 +257,24 @@ def github(method, path, query, body, accept):
             state["sync_pushes"] += 1
             state["sync_sha"] = "sha-" + str(state["sync_pushes"])
             return (201, {"content": {"sha": state["sync_sha"]}})
+    if path == "/repos/acme/app" and method == "GET":
+        return {"full_name": "acme/app", "allow_merge_commit": True, "allow_squash_merge": True,
+                "allow_rebase_merge": True, "permissions": {"push": True}}
+    if path == pull + "/merge" and method == "PUT":
+        if body.get("sha") != SHA:
+            return (409, {"message": "Head branch was modified. Review and try the merge again."})
+        # This repository's rules, for the check of a refusal.
+        if body.get("merge_method") == "rebase":
+            return (405, {"message": "Rebase merges are not allowed on this repository."})
+        state["gh_merged"] = True
+        state["merges"].append({"forge": "github", "method": body.get("merge_method"), "sha": body.get("sha")})
+        return {"merged": True, "message": "Pull Request successfully merged"}
     if path == pull and method == "GET":
         if "diff" in accept:
             return GH_DIFF
         return {**gh_item(7, "ada", "Add search"), "body": "Adds a **search** helper.\n\n- [docs](https://example.test/docs)\n- <img src=x onerror=\"document.title='pwned'\">\n- [bad](javascript:document.title='pwned')",
-                "head": {"ref": "search", "sha": SHA}, "base": {"ref": "main", "sha": "b" * 40}}
+                "head": {"ref": "search", "sha": SHA}, "base": {"ref": "main", "sha": "b" * 40},
+                "mergeable": True, "mergeable_state": "clean"}
     if path == pull + "/commits":
         return [{"sha": FIRST, "commit": {"message": "Start search", "author": {"name": "Ada", "date": NOW}},
                  "author": {"login": "ada"}},
@@ -323,16 +351,25 @@ def gitlab(method, path, query, body):
             return []
         if "author_username" in query:
             return [gl_mr(3, "me", "My change")]
+        two = [] if state["gl_merged"] else [gl_mr(2, "bob", "Fix the log line")]
         if "reviewer_username" in query:
-            return [gl_mr(2, "bob", "Fix the log line")]
+            return two
         if "approved_by_usernames[]" in query:
-            return [gl_mr(2, "bob", "Fix the log line")] if state["gl_approved"] else []
+            return two if state["gl_approved"] else []
         return []
     if path == mr:
         return gl_mr(2, "bob", "Fix the log line")
     if path == mr + "/approvals":
         people = [{"user": {"username": "me"}}] if state["gl_approved"] else []
         return {"user_has_approved": state["gl_approved"], "approved_by": people}
+    if path == mr + "/merge" and method == "PUT":
+        if body.get("sha") != SHA:
+            return (409, {"message": "SHA does not match HEAD of source branch"})
+        if not state["gl_approved"]:
+            return (405, {"message": "405 Method Not Allowed"})
+        state["gl_merged"] = True
+        state["merges"].append({"forge": "gitlab", "squash": body.get("squash"), "sha": body.get("sha")})
+        return gl_mr(2, "bob", "Fix the log line")
     if path == mr + "/approve":
         state["gl_approved"] = True
         return {}
@@ -422,6 +459,9 @@ class Handler(BaseHTTPRequestHandler):
                            {"name": "Universal-Git-Desktop-99.0.0-windows.zip",
                             "browser_download_url": f"http://127.0.0.1:{port}/update.zip"}],
             }, 200
+        elif parsed.path == "/backdoor/merges":
+            # The test harness: what merges the forges were asked for.
+            result, status = state["merges"], 200
         elif parsed.path == "/backdoor/sync":
             # The test harness: read what the app pushed, or seed the remote
             # as though another machine wrote it.

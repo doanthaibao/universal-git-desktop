@@ -93,6 +93,11 @@ cargo run --release -p mergeline-app -- ~/code/project
 - Comment on a request or on a line of its diff, reply in a thread, resolve
   a thread, approve, take an approval back, and (on GitHub and Bitbucket)
   ask for changes.
+- Merge a request once it is ready: "Merge…" asks how — merge, squash or
+  rebase, as the repository allows — and says what stands out (failing
+  checks, no approval) before anything is sent. While the forge says it
+  cannot be merged, the button waits and the reason is shown. The merge
+  goes through only for the commit you were shown.
 - Narrow a request's diff to what changed since an earlier point: a stored
   version on GitLab (one per push), an earlier commit on GitHub and
   Bitbucket.
@@ -184,8 +189,11 @@ under Settings > Accounts, then press "Sign in…" on its row.
 - Images in descriptions and comments are not loaded; each is shown as a
   link. Loading one would tell its server who is reading.
 - Asking for changes works on GitHub and Bitbucket; GitLab's API has no
-  such review. Editing and deleting comments, and merging, are done on the
-  forge.
+  such review. Editing and deleting comments is done on the forge.
+- Merging offers what each forge's API tells: on GitLab, merging or
+  squashing by the project's own method; on Bitbucket, no word on conflicts
+  before the merge is tried. A merged request cannot be reverted from the
+  app.
 - While a diff is compared with an earlier version, comments and viewed
   marks are set aside; they belong to the request's whole diff. The
   comparison always runs to the request's current head.

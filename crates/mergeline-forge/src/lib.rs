@@ -14,7 +14,7 @@ use std::fmt;
 
 use mergeline_core::diff::DiffFile;
 use mergeline_core::review::{
-    ForgeKind, LineTarget, Request, RequestDetail, RequestId, Thread, Version,
+    ForgeKind, LineTarget, MergeMethod, Request, RequestDetail, RequestId, Thread, Version,
 };
 
 pub use bitbucket::Bitbucket;
@@ -210,6 +210,12 @@ pub trait Forge: Send + Sync {
     fn request_changes(&self, id: &RequestId, body: &str) -> ForgeResult<()>;
 
     fn approve(&self, id: &RequestId) -> ForgeResult<()>;
+
+    /// Merges the request into its target branch, by a method its
+    /// [`RequestDetail::merge`] offers. Where the forge can check it, the
+    /// merge goes through only if the request's head is still the commit
+    /// `detail` shows, so nothing the user has not seen is merged.
+    fn merge(&self, detail: &RequestDetail, method: MergeMethod) -> ForgeResult<()>;
 
     fn revoke_approval(&self, id: &RequestId) -> ForgeResult<()>;
 }

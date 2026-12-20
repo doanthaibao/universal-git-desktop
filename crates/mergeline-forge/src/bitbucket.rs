@@ -12,8 +12,8 @@ use std::sync::OnceLock;
 use base64::Engine;
 use mergeline_core::diff::DiffFile;
 use mergeline_core::review::{
-    Anchor, Checks, Comment, ForgeKind, LineTarget, Request, RequestCommit, RequestDetail,
-    RequestId, Resolution, Side, Thread, Version, parse_timestamp,
+    Anchor, Checks, Comment, ForgeKind, LineTarget, MergeMethod, MergeOffer, Request,
+    RequestCommit, RequestDetail, RequestId, Resolution, Side, Thread, Version, parse_timestamp,
 };
 use mergeline_core::unified;
 use serde::Deserialize;
@@ -146,6 +146,43 @@ struct RepoName {
 #[derive(Deserialize)]
 struct Branch {
     name: String,
+    /// The ways the repository lets a pull request into this branch; sent
+    /// only when asked for, and only for a destination.
+    #[serde(default)]
+    merge_strategies: Vec<String>,
+    #[serde(default)]
+    default_merge_strategy: Option<String>,
+}
+
+/// Bitbucket's name for each way of merging, among those the branch allows.
+/// "Rebase" is its rebase-then-fast-forward, or a plain fast-forward where
+/// that is all the branch takes.
+fn strategy(method: MergeMethod, allowed: &[String]) -> Option<&'static str> {
+    let has = |name: &str| allowed.is_empty() || allowed.iter().any(|one| one == name);
+    match method {
+        MergeMethod::Merge => has("merge_commit").then_some("merge_commit"),
+        MergeMethod::Squash => has("squash").then_some("squash"),
+        MergeMethod::Rebase if allowed.iter().any(|one| one == "rebase_fast_forward") => {
+            Some("rebase_fast_forward")
+        }
+        MergeMethod::Rebase => allowed
+            .iter()
+            .any(|one| one == "fast_forward")
+            .then_some("fast_forward"),
+    }
+}
+
+/// The ways to merge into `branch`, its default first.
+fn merge_methods(branch: &Branch) -> Vec<MergeMethod> {
+    let mut methods: Vec<MergeMethod> =
+        [MergeMethod::Merge, MergeMethod::Squash, MergeMethod::Rebase]
+            .into_iter()
+            .filter(|method| strategy(*method, &branch.merge_strategies).is_some())
+            .collect();
+    if let Some(default) = branch.default_merge_strategy.as_deref() {
+        methods.sort_by_key(|method| strategy(*method, &branch.merge_strategies) != Some(default));
+    }
+    methods
 }
 
 #[derive(Deserialize)]
@@ -253,6 +290,17 @@ impl Bitbucket {
     /// request under its repository.
     fn pull_path(id: &RequestId) -> String {
         format!("{}/pullrequests/{}", Self::repo_path(&id.repo), id.number)
+    }
+
+    /// One pull request, with the people on it and the ways its target
+    /// branch may be merged into, which Bitbucket sends only when asked.
+    fn pull(&self, id: &RequestId) -> ForgeResult<Pull> {
+        let fields = encode(
+            "+participants,+reviewers,+destination.branch.merge_strategies,\
+             +destination.branch.default_merge_strategy",
+        );
+        self.http
+            .get(&format!("{}?fields={fields}", Self::pull_path(id)))
     }
 
     /// Reads a paged list, following each page's `next` address.
@@ -434,8 +482,7 @@ impl Forge for Bitbucket {
     fn detail(&self, id: &RequestId) -> ForgeResult<RequestDetail> {
         let viewer = self.viewer_user()?.clone();
         let path = Self::pull_path(id);
-        let fields = encode("+participants,+reviewers");
-        let pull: Pull = self.http.get(&format!("{path}?fields={fields}"))?;
+        let pull = self.pull(id)?;
         let mut commits: Vec<PullCommit> = self.get_all(&format!("{path}/commits"))?;
         commits.sort_by_key(|commit| time(&commit.date));
         let statuses: Vec<Status> = self.get_all(&format!("{path}/statuses"))?;
@@ -488,6 +535,10 @@ impl Forge for Bitbucket {
                 .filter(|p| p.state.as_deref() == Some("changes_requested"))
                 .map(|p| p.user.label())
                 .collect(),
+            merge: MergeOffer {
+                blocked: pull.draft.then(|| "It is still a draft.".to_string()),
+                methods: merge_methods(&pull.destination.branch),
+            },
         })
     }
 
@@ -657,8 +708,82 @@ impl Forge for Bitbucket {
             .post(&format!("{}/approve", Self::pull_path(id)), None)
     }
 
+    fn merge(&self, detail: &RequestDetail, method: MergeMethod) -> ForgeResult<()> {
+        let id = &detail.request.id;
+        // Bitbucket takes no commit to hold the merge to, so the head is
+        // checked here: what merges is what the user was shown.
+        let pull = self.pull(id)?;
+        if pull.source.commit.hash != detail.head_sha {
+            return Err(ForgeError::Api {
+                status: 409,
+                message: "The pull request has new commits. Look at them, then merge.".to_string(),
+            });
+        }
+        let allowed = &pull.destination.branch.merge_strategies;
+        let strategy = strategy(method, allowed).ok_or_else(|| ForgeError::Api {
+            status: 400,
+            message: format!("This repository does not allow \"{}\" here.", method.name()),
+        })?;
+        self.http.post(
+            &format!("{}/merge", Self::pull_path(id)),
+            Some(&json!({ "type": "pullrequest", "merge_strategy": strategy })),
+        )
+    }
+
     fn revoke_approval(&self, id: &RequestId) -> ForgeResult<()> {
         self.http
             .delete(&format!("{}/approve", Self::pull_path(id)))
+    }
+}
+
+#[cfg(test)]
+mod merge_tests {
+    use super::*;
+
+    fn branch(strategies: &[&str], default: Option<&str>) -> Branch {
+        Branch {
+            name: "main".to_string(),
+            merge_strategies: strategies.iter().map(|s| s.to_string()).collect(),
+            default_merge_strategy: default.map(str::to_string),
+        }
+    }
+
+    #[test]
+    fn the_methods_are_the_branchs_strategies_with_its_default_first() {
+        assert_eq!(
+            merge_methods(&branch(
+                &["merge_commit", "squash", "fast_forward"],
+                Some("squash")
+            )),
+            [MergeMethod::Squash, MergeMethod::Merge, MergeMethod::Rebase]
+        );
+        // A branch that takes only squashes offers only that.
+        assert_eq!(
+            merge_methods(&branch(&["squash"], Some("squash"))),
+            [MergeMethod::Squash]
+        );
+        // When Bitbucket does not say, the two every repository has.
+        assert_eq!(
+            merge_methods(&branch(&[], None)),
+            [MergeMethod::Merge, MergeMethod::Squash]
+        );
+    }
+
+    #[test]
+    fn rebase_is_bitbuckets_rebase_or_else_its_fast_forward() {
+        let both = [
+            "fast_forward".to_string(),
+            "rebase_fast_forward".to_string(),
+        ];
+        assert_eq!(
+            strategy(MergeMethod::Rebase, &both),
+            Some("rebase_fast_forward")
+        );
+        assert_eq!(
+            strategy(MergeMethod::Rebase, &both[..1]),
+            Some("fast_forward")
+        );
+        assert_eq!(strategy(MergeMethod::Rebase, &["squash".to_string()]), None);
+        assert_eq!(strategy(MergeMethod::Merge, &["squash".to_string()]), None);
     }
 }

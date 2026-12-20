@@ -5,8 +5,8 @@ use std::sync::OnceLock;
 
 use mergeline_core::diff::DiffFile;
 use mergeline_core::review::{
-    Anchor, Checks, Comment, ForgeKind, LineTarget, Request, RequestCommit, RequestDetail,
-    RequestId, Resolution, Side, Thread, Version, parse_timestamp,
+    Anchor, Checks, Comment, ForgeKind, LineTarget, MergeMethod, MergeOffer, Request,
+    RequestCommit, RequestDetail, RequestId, Resolution, Side, Thread, Version, parse_timestamp,
 };
 use mergeline_core::unified;
 use serde::Deserialize;
@@ -91,6 +91,71 @@ struct Pull {
     updated_at: String,
     head: PullRef,
     base: PullRef,
+    /// `None` while GitHub is still working it out.
+    #[serde(default)]
+    mergeable: Option<bool>,
+    #[serde(default)]
+    mergeable_state: String,
+}
+
+/// What a repository allows when merging, and whether this user may.
+#[derive(Deserialize)]
+struct RepoSettings {
+    #[serde(default)]
+    allow_merge_commit: Option<bool>,
+    #[serde(default)]
+    allow_squash_merge: Option<bool>,
+    #[serde(default)]
+    allow_rebase_merge: Option<bool>,
+    #[serde(default)]
+    permissions: Option<Permissions>,
+}
+
+#[derive(Deserialize)]
+struct Permissions {
+    #[serde(default)]
+    push: bool,
+}
+
+/// The ways `repo` lets a pull request be merged. GitHub lists them only
+/// to people who may push; for them, a method it does not mention is on.
+fn merge_methods(repo: &RepoSettings) -> Vec<MergeMethod> {
+    if !repo.permissions.as_ref().is_some_and(|p| p.push) {
+        return Vec::new();
+    }
+    [
+        (MergeMethod::Merge, repo.allow_merge_commit),
+        (MergeMethod::Squash, repo.allow_squash_merge),
+        (MergeMethod::Rebase, repo.allow_rebase_merge),
+    ]
+    .into_iter()
+    .filter(|(_, allowed)| allowed.unwrap_or(true))
+    .map(|(method, _)| method)
+    .collect()
+}
+
+/// Why GitHub will not merge the pull request now, from what it says of
+/// it. A state it is still working out is no obstacle yet.
+fn merge_block(pull: &Pull, may_push: bool) -> Option<String> {
+    if !may_push {
+        return Some("You do not have permission to merge into this repository.".to_string());
+    }
+    if pull.draft {
+        return Some("It is still a draft.".to_string());
+    }
+    let base = &pull.base.name;
+    match pull.mergeable_state.as_str() {
+        "dirty" => Some(format!("It has conflicts with {base}.")),
+        "blocked" => Some(
+            "The repository's rules are not met yet: a required review or check is missing."
+                .to_string(),
+        ),
+        "behind" => Some(format!(
+            "Its branch is behind {base} and must be updated first."
+        )),
+        _ if pull.mergeable == Some(false) => Some(format!("It has conflicts with {base}.")),
+        _ => None,
+    }
 }
 
 #[derive(Deserialize)]
@@ -425,6 +490,12 @@ impl Forge for GitHub {
             .http
             .get_all(&format!("{}/commits", Self::pull_path(id)))?;
         let reviews = self.reviews(id)?;
+        let repo: RepoSettings = self.http.get(&format!("repos/{}", id.repo))?;
+        let methods = merge_methods(&repo);
+        let merge = MergeOffer {
+            blocked: merge_block(&pull, !methods.is_empty()),
+            methods,
+        };
         let verdicts = standing_verdicts(&reviews);
         let mut approvers: Vec<String> = verdicts
             .iter()
@@ -486,6 +557,7 @@ impl Forge for GitHub {
             approved_by_me: approvers.contains(&viewer),
             approvers,
             changes_requested_by,
+            merge,
         })
     }
 
@@ -690,6 +762,14 @@ impl Forge for GitHub {
         )
     }
 
+    fn merge(&self, detail: &RequestDetail, method: MergeMethod) -> ForgeResult<()> {
+        self.http.put(
+            &format!("{}/merge", Self::pull_path(&detail.request.id)),
+            // With `sha`, GitHub refuses if the branch has moved on since.
+            &json!({ "merge_method": method.id(), "sha": detail.head_sha }),
+        )
+    }
+
     /// GitHub has no "unapprove": the approving review is dismissed instead.
     fn revoke_approval(&self, id: &RequestId) -> ForgeResult<()> {
         let viewer = self.viewer()?.to_lowercase();
@@ -713,6 +793,60 @@ impl Forge for GitHub {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A pull request as GitHub describes it, with the parts that decide
+    /// whether it can be merged.
+    fn pull(draft: bool, mergeable: Option<bool>, state: &str) -> Pull {
+        serde_json::from_value(json!({
+            "number": 7, "title": "Add search", "draft": draft,
+            "user": { "login": "ada" }, "body": null,
+            "html_url": "https://example.test/7", "updated_at": "2026-12-01T10:00:00Z",
+            "head": { "ref": "search", "sha": "a" }, "base": { "ref": "main", "sha": "b" },
+            "mergeable": mergeable, "mergeable_state": state,
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn a_repository_offers_the_methods_it_allows_to_those_who_may_push() {
+        let repo = |text: serde_json::Value| serde_json::from_value::<RepoSettings>(text).unwrap();
+        assert_eq!(
+            merge_methods(&repo(json!({
+                "allow_merge_commit": true, "allow_squash_merge": false,
+                "allow_rebase_merge": true, "permissions": { "push": true },
+            }))),
+            [MergeMethod::Merge, MergeMethod::Rebase]
+        );
+        // GitHub leaves the settings out for some tokens; assume they are on.
+        assert_eq!(
+            merge_methods(&repo(json!({ "permissions": { "push": true } }))).len(),
+            3
+        );
+        // Without the right to push there is nothing to offer.
+        assert!(merge_methods(&repo(json!({ "permissions": { "push": false } }))).is_empty());
+        assert!(merge_methods(&repo(json!({}))).is_empty());
+    }
+
+    #[test]
+    fn what_stands_in_the_way_of_a_merge_is_said_in_plain_words() {
+        assert_eq!(merge_block(&pull(false, Some(true), "clean"), true), None);
+        // Failing checks that are not required do not stop a merge.
+        assert_eq!(
+            merge_block(&pull(false, Some(true), "unstable"), true),
+            None
+        );
+        // Still being worked out: no obstacle is claimed.
+        assert_eq!(merge_block(&pull(false, None, "unknown"), true), None);
+        let said = |pull: &Pull, may_push| merge_block(pull, may_push).unwrap();
+        assert!(said(&pull(true, Some(true), "draft"), true).contains("draft"));
+        assert!(said(&pull(false, Some(false), "dirty"), true).contains("conflicts with main"));
+        assert!(said(&pull(false, Some(false), ""), true).contains("conflicts with main"));
+        assert!(
+            said(&pull(false, Some(true), "blocked"), true).contains("required review or check")
+        );
+        assert!(said(&pull(false, Some(true), "behind"), true).contains("behind main"));
+        assert!(said(&pull(false, Some(true), "clean"), false).contains("permission"));
+    }
 
     fn review(id: u64, user: &str, state: &str) -> Review {
         Review {

@@ -7,7 +7,7 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
 
-use mergeline_core::review::{ForgeKind, LineTarget, RequestId, Side};
+use mergeline_core::review::{ForgeKind, LineTarget, MergeMethod, RequestId, Side};
 use mergeline_forge::{Forge, ForgeError, GitHub, GitLab};
 use serde_json::{Value, json};
 
@@ -121,7 +121,8 @@ fn github_pull() -> Value {
         "body": "Adds search.", "html_url": "https://example.test/acme/app/pull/7",
         "updated_at": "2026-01-02T03:04:05Z",
         "head": { "ref": "search", "sha": "h".repeat(40) },
-        "base": { "ref": "main", "sha": "b".repeat(40) }
+        "base": { "ref": "main", "sha": "b".repeat(40) },
+        "mergeable": true, "mergeable_state": "clean"
     })
 }
 
@@ -154,6 +155,17 @@ fn github_routes() -> Vec<(&'static str, u16, String)> {
                 .to_string(),
         ),
         ("GET /repos/acme/app/pulls/7", 200, github_pull().to_string()),
+        (
+            // This repository does not allow squashing.
+            "GET /repos/acme/app",
+            200,
+            json!({
+                "allow_merge_commit": true, "allow_squash_merge": false, "allow_rebase_merge": true,
+                "permissions": { "push": true }
+            })
+            .to_string(),
+        ),
+        ("PUT /repos/acme/app/pulls/7/merge", 200, json!({ "merged": true }).to_string()),
         (
             "GET /repos/acme/app/pulls/7/commits",
             200,
@@ -430,7 +442,8 @@ fn gitlab_mr(iid: u64, author: &str, title: &str) -> Value {
         "references": { "full": format!("group/sub/app!{iid}") },
         "description": "Fixes the thing.", "source_branch": "fix", "target_branch": "main",
         "diff_refs": { "base_sha": "b".repeat(40), "head_sha": "h".repeat(40), "start_sha": "s".repeat(40) },
-        "head_pipeline": { "status": "running" }
+        "head_pipeline": { "status": "running" },
+        "detailed_merge_status": "mergeable", "squash": false, "user": { "can_merge": true }
     })
 }
 
@@ -511,6 +524,7 @@ fn gitlab_routes() -> Vec<(&'static str, u16, String)> {
         (leak(format!("POST {project}/discussions/line/notes")), 201, "{}".to_string()),
         (leak(format!("POST {project}/approve")), 201, "{}".to_string()),
         (leak(format!("POST {project}/unapprove")), 201, "{}".to_string()),
+        (leak(format!("PUT {project}/merge")), 200, "{}".to_string()),
     ]
 }
 
@@ -1038,7 +1052,11 @@ fn bb_pull(number: u64, author: Value, participants: Vec<Value>) -> Value {
             "repository": { "full_name": "acme/app" }
         },
         "destination": {
-            "branch": { "name": "main" },
+            "branch": {
+                "name": "main",
+                "merge_strategies": ["merge_commit", "squash", "fast_forward"],
+                "default_merge_strategy": "squash"
+            },
             "commit": { "hash": "b1" },
             "repository": { "full_name": "acme/app" }
         },
@@ -1088,7 +1106,7 @@ fn bb_routes() -> Vec<(&'static str, u16, String)> {
             ]),
         ),
         (
-            "GET /repositories/acme/app/pullrequests/7?fields=%2Bparticipants%2C%2Breviewers",
+            "GET /repositories/acme/app/pullrequests/7?fields=%2Bparticipants%2C%2Breviewers%2C%2Bdestination.branch.merge_strategies%2C%2Bdestination.branch.default_merge_strategy",
             200,
             bb_pull(
                 7,
@@ -1141,6 +1159,11 @@ fn bb_routes() -> Vec<(&'static str, u16, String)> {
         ),
         (
             "POST /repositories/acme/app/pullrequests/7/comments",
+            200,
+            "{}".to_string(),
+        ),
+        (
+            "POST /repositories/acme/app/pullrequests/7/merge",
             200,
             "{}".to_string(),
         ),
@@ -1502,5 +1525,150 @@ fn clone_authorization_headers_encode_each_forges_scheme() {
             "Basic {}",
             base64::engine::general_purpose::STANDARD.encode("oauth2:gltoken")
         )
+    );
+}
+
+#[test]
+fn github_merges_by_an_allowed_method_and_only_the_commit_shown() {
+    let server = Server::start(github_routes());
+    let forge = GitHub::new(&server.base, "example.test", "t");
+    let detail = forge.detail(&id(ForgeKind::GitHub, "acme/app", 7)).unwrap();
+    assert_eq!(
+        detail.merge.methods,
+        [MergeMethod::Merge, MergeMethod::Rebase],
+        "what the repository allows, and nothing it does not"
+    );
+    assert_eq!(detail.merge.blocked, None);
+
+    forge.merge(&detail, MergeMethod::Rebase).unwrap();
+    assert_eq!(
+        server.last("PUT", "/pulls/7/merge").body,
+        json!({ "merge_method": "rebase", "sha": "h".repeat(40) }),
+        "the head the user saw goes along, so GitHub refuses if it has moved"
+    );
+}
+
+#[test]
+fn a_refused_merge_carries_the_forges_reason() {
+    let mut routes = github_routes();
+    routes.push((
+        "PUT /repos/acme/app/pulls/7/merge",
+        405,
+        json!({ "message": "Pull Request is not mergeable" }).to_string(),
+    ));
+    let server = Server::start(routes);
+    let forge = GitHub::new(&server.base, "example.test", "t");
+    let detail = forge.detail(&id(ForgeKind::GitHub, "acme/app", 7)).unwrap();
+    let refused = forge.merge(&detail, MergeMethod::Merge).unwrap_err();
+    assert!(
+        refused
+            .to_string()
+            .contains("Pull Request is not mergeable"),
+        "{refused}"
+    );
+}
+
+#[test]
+fn github_holds_back_what_it_says_cannot_be_merged() {
+    let pull = |change: Value| {
+        let mut pull = github_pull();
+        for (key, value) in change.as_object().unwrap() {
+            pull[key] = value.clone();
+        }
+        pull.to_string()
+    };
+    let blocked = |change: Value| {
+        let mut routes = github_routes();
+        routes.push(("GET /repos/acme/app/pulls/7", 200, pull(change)));
+        let server = Server::start(routes);
+        let forge = GitHub::new(&server.base, "example.test", "t");
+        forge
+            .detail(&id(ForgeKind::GitHub, "acme/app", 7))
+            .unwrap()
+            .merge
+            .blocked
+    };
+    assert!(
+        blocked(json!({ "mergeable": false, "mergeable_state": "dirty" }))
+            .unwrap()
+            .contains("conflicts with main")
+    );
+    assert!(blocked(json!({ "draft": true })).unwrap().contains("draft"));
+    // Still being worked out by GitHub: nothing is claimed.
+    assert_eq!(
+        blocked(json!({ "mergeable": null, "mergeable_state": "unknown" })),
+        None
+    );
+
+    // Someone who may not push is offered no merge at all.
+    let mut routes = github_routes();
+    routes.push((
+        "GET /repos/acme/app",
+        200,
+        json!({ "permissions": { "push": false } }).to_string(),
+    ));
+    let server = Server::start(routes);
+    let forge = GitHub::new(&server.base, "example.test", "t");
+    let detail = forge.detail(&id(ForgeKind::GitHub, "acme/app", 7)).unwrap();
+    assert!(detail.merge.methods.is_empty());
+    assert!(!detail.merge.ready());
+}
+
+#[test]
+fn gitlab_merges_with_or_without_squashing_and_only_the_commit_shown() {
+    let server = Server::start(gitlab_routes());
+    let forge = GitLab::new(&server.base, "example.test", "t");
+    let detail = forge
+        .detail(&id(ForgeKind::GitLab, "group/sub/app", 2))
+        .unwrap();
+    assert_eq!(
+        detail.merge.methods,
+        [MergeMethod::Merge, MergeMethod::Squash]
+    );
+    assert_eq!(detail.merge.blocked, None);
+
+    forge.merge(&detail, MergeMethod::Squash).unwrap();
+    assert_eq!(
+        server.last("PUT", "/merge_requests/2/merge").body,
+        json!({ "sha": "h".repeat(40), "squash": true })
+    );
+    forge.merge(&detail, MergeMethod::Merge).unwrap();
+    assert_eq!(
+        server.last("PUT", "/merge_requests/2/merge").body["squash"],
+        json!(false)
+    );
+}
+
+#[test]
+fn bitbucket_merges_by_its_own_names_and_refuses_a_head_that_moved() {
+    let server = Server::start(bb_routes());
+    let forge = Bitbucket::new(&server.base, "example.test", "me", "t");
+    let detail = forge
+        .detail(&id(ForgeKind::Bitbucket, "acme/app", 7))
+        .unwrap();
+    assert_eq!(
+        detail.merge.methods,
+        [MergeMethod::Squash, MergeMethod::Merge, MergeMethod::Rebase],
+        "the branch's strategies, its default first"
+    );
+
+    // Bitbucket takes no commit to hold the merge to; the client checks.
+    let mut stale = detail.clone();
+    stale.head_sha = "an-older-head".to_string();
+    let refused = forge.merge(&stale, MergeMethod::Merge).unwrap_err();
+    assert!(refused.to_string().contains("new commits"), "{refused}");
+    assert!(
+        server
+            .sent()
+            .iter()
+            .all(|s| !(s.method == "POST" && s.target.ends_with("/merge"))),
+        "nothing was merged"
+    );
+
+    forge.merge(&detail, MergeMethod::Rebase).unwrap();
+    assert_eq!(
+        server.last("POST", "/pullrequests/7/merge").body,
+        json!({ "type": "pullrequest", "merge_strategy": "fast_forward" }),
+        "this branch has no rebase strategy, so its fast-forward stands in"
     );
 }

@@ -4,6 +4,19 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.19.0
+
+- Requests can be merged from the app. "Merge…" on an open pull or merge
+  request asks how — merge, squash or rebase, whichever the repository
+  allows, its preferred way first — and points out failing checks or a
+  missing approval before anything is sent. While the forge says the
+  request cannot be merged (conflicts, a draft, a required review), the
+  button waits and the reason is shown. The merge goes through only for
+  the commit you were shown; a merged request leaves the list. On GitHub,
+  GitLab and Bitbucket, for those who may merge there.
+- The guided tour keeps its spotlight in place even when the window is
+  covered or on another desktop.
+
 ## 0.18.2
 
 - Universal Git Desktop is now on Linux. The download is an AppImage: one

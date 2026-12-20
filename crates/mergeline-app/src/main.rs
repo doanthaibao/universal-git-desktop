@@ -190,6 +190,10 @@ async fn handle_window_event(
         "tour" => tour.start(state, reviews, None).await,
         "project" => platform::open_url(menu::PROJECT_URL),
         "issue" => platform::open_url(&format!("{}/issues/new", menu::PROJECT_URL)),
+        "escape" if *reviews.merge_open.peek() => {
+            let mut reviews = reviews;
+            reviews.merge_open.set(false);
+        }
         "escape" if *state.guide_open.peek() => state.guide_open.set(false),
         "escape" if *state.agent_open.peek() => state.agent_open.set(false),
         "escape" if *state.clone_open.peek() => state.clone_open.set(false),
@@ -286,6 +290,26 @@ fn App() -> Element {
             let mut state = state;
             state.agent_open.set(true);
             agents.ask(state, question);
+        }
+        // A request opened directly, by its label (`acme/app#7`), and with
+        // `MERGELINE_OPEN_MERGE` its merge dialog: for development and
+        // screenshots.
+        if let Ok(label) = std::env::var("MERGELINE_OPEN_REQUEST") {
+            let mut reviews = reviews;
+            reviews.open.set(true);
+            reviews.refresh().await;
+            let found = reviews
+                .requests
+                .peek()
+                .iter()
+                .find(|request| request.id.label() == label)
+                .map(|request| request.id.clone());
+            if let Some(id) = found {
+                reviews.select(id).await;
+                if std::env::var_os("MERGELINE_OPEN_MERGE").is_some() {
+                    reviews.merge_open.set(true);
+                }
+            }
         }
         // The tour, started at a given stop, for development and screenshots.
         if let Ok(stop) = std::env::var("MERGELINE_TOUR") {

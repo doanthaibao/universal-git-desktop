@@ -25,6 +25,19 @@ fn backdoor_url() -> String {
         + "/backdoor/sync"
 }
 
+/// The merges the mock forges were asked for, as they were told them.
+fn merges_asked() -> String {
+    let url = backdoor_url().replace("/backdoor/sync", "/backdoor/merges");
+    let mut command = std::process::Command::new("curl");
+    mergeline_core::programs::quiet(&mut command);
+    command
+        .args(["-s", &url])
+        .output()
+        .ok()
+        .map(|out| String::from_utf8_lossy(&out.stdout).to_string())
+        .unwrap_or_default()
+}
+
 /// What the backdoor answers, or nothing when curl or the mock fails.
 fn backdoor() -> String {
     let mut command = std::process::Command::new("curl");
@@ -550,6 +563,7 @@ async fn steps(repo: PathBuf, report: &mut impl FnMut(&str)) -> Step {
     settings_steps(report).await?;
     tour_steps(&repo, report).await?;
     review_steps(report).await?;
+    merge_steps(report).await?;
     clone_steps(report).await?;
     agent_steps(report).await?;
     chat_steps(report).await
@@ -2503,4 +2517,206 @@ pub async fn probe_window() {
         }
     }
     std::process::exit(0);
+}
+
+/// Merging from the review screen: asked about first, refused with the
+/// forge's reason, held back while the forge says it cannot be merged, and
+/// done by the method chosen — on each forge. Runs last among the review
+/// steps, since a merged request is gone.
+async fn merge_steps(report: &mut impl FnMut(&str)) -> Step {
+    let request = |label: &str| format!("[data-testid=request-row][data-id={label:?}]");
+    let merge_enabled = "document.querySelector('[data-testid=merge]')?.disabled === false";
+    let method = |id: &str| format!("[data-testid=merge-method][data-method={id}]");
+    let closed = format!("!{}", exists("[data-testid=request-title]"));
+
+    click("[data-testid=open-reviews]").await?;
+    click(&request("acme/app#7")).await?;
+    wait_for(
+        "the pull request",
+        &text_is("[data-testid=request-title]", "Add search"),
+    )
+    .await?;
+    wait_for("Merge offered", merge_enabled).await?;
+    click("[data-testid=merge]").await?;
+    wait_for("the merge dialog", &exists("[data-testid=merge-dialog]")).await?;
+    wait_for(
+        "the three ways this repository allows",
+        &count("[data-testid=merge-method]", 3),
+    )
+    .await?;
+    wait_for(
+        "the first way chosen",
+        &format!(
+            "document.querySelector({:?}).checked && {}",
+            method("merge"),
+            text_is("[data-testid=merge-confirm]", "Merge")
+        ),
+    )
+    .await?;
+    wait_for(
+        "what a careful person checks, said",
+        &text_has("[data-testid=merge-dialog]", "Nobody has approved it yet."),
+    )
+    .await?;
+    js("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return true;")
+        .await?;
+    wait_for(
+        "Escape to close the dialog",
+        &format!("!{}", exists("[data-testid=merge-dialog]")),
+    )
+    .await?;
+    wait_for(
+        "the request still open",
+        &text_is("[data-testid=request-title]", "Add search"),
+    )
+    .await?;
+    if merges_asked().trim() != "[]" {
+        return Err(format!(
+            "a merge was sent without being confirmed: {}",
+            merges_asked()
+        ));
+    }
+    report("Merge asks how first and says what it means; Escape merges nothing");
+
+    click("[data-testid=merge]").await?;
+    click(&method("rebase")).await?;
+    wait_for(
+        "the button to name the way chosen",
+        &text_is("[data-testid=merge-confirm]", "Rebase and merge"),
+    )
+    .await?;
+    click("[data-testid=merge-confirm]").await?;
+    wait_for(
+        "the forge's refusal, in its words",
+        &format!(
+            "{} && {}",
+            text_has("[data-testid=review-notice]", "The request was not merged."),
+            text_has(
+                "[data-testid=review-notice]",
+                "Rebase merges are not allowed"
+            )
+        ),
+    )
+    .await?;
+    wait_for(
+        "the request still open and listed",
+        &format!(
+            "{} && {}",
+            text_is("[data-testid=request-title]", "Add search"),
+            exists(&request("acme/app#7"))
+        ),
+    )
+    .await?;
+    report("a merge the forge refuses says why and leaves the request open");
+
+    wait_for("Merge offered again", merge_enabled).await?;
+    click("[data-testid=merge]").await?;
+    click(&method("squash")).await?;
+    click("[data-testid=merge-confirm]").await?;
+    wait_for(
+        "the merge said",
+        &text_has(
+            "[data-testid=review-notice]",
+            "Merged acme/app#7 into main.",
+        ),
+    )
+    .await?;
+    wait_for(
+        "the request gone from the list and the screen",
+        &format!("!{} && {closed}", exists(&request("acme/app#7"))),
+    )
+    .await?;
+    wait_until("GitHub told to squash the commit that was shown", || {
+        let asked = merges_asked();
+        asked.contains("\"forge\": \"github\"")
+            && asked.contains("\"method\": \"squash\"")
+            && asked.contains(&"a".repeat(40))
+    })
+    .await?;
+    report("merging a pull request on GitHub, by the way chosen, takes it off the list");
+
+    // GitLab: this project wants an approval before a merge.
+    click(&request("group/app!2")).await?;
+    wait_for(
+        "the merge request, approved",
+        &text_is("[data-testid=approve]", "Revoke my approval"),
+    )
+    .await?;
+    click("[data-testid=approve]").await?;
+    wait_for(
+        "without the approval, Merge held back with the reason",
+        &format!(
+            "document.querySelector('[data-testid=merge]')?.disabled === true && {}",
+            text_has("[data-testid=merge-note]", "approvals")
+        ),
+    )
+    .await?;
+    click("[data-testid=approve]").await?;
+    wait_for(
+        "approved again, Merge offered and the reason gone",
+        &format!("{merge_enabled} && !{}", exists("[data-testid=merge-note]")),
+    )
+    .await?;
+    click("[data-testid=merge]").await?;
+    wait_for("GitLab's two ways", &count("[data-testid=merge-method]", 2)).await?;
+    click("[data-testid=merge-confirm]").await?;
+    wait_for(
+        "the merge said",
+        &text_has(
+            "[data-testid=review-notice]",
+            "Merged group/app!2 into main.",
+        ),
+    )
+    .await?;
+    wait_for(
+        "the merge request gone",
+        &format!("!{} && {closed}", exists(&request("group/app!2"))),
+    )
+    .await?;
+    wait_until("GitLab told to merge without squashing", || {
+        let asked = merges_asked();
+        asked.contains("\"forge\": \"gitlab\"") && asked.contains("\"squash\": false")
+    })
+    .await?;
+    report("a merge request that lacks an approval says so, and merges once it has one");
+
+    // Bitbucket: the repository's default way comes first.
+    click(&request("team/mobile#3")).await?;
+    wait_for(
+        "the Bitbucket pull request",
+        &text_is("[data-testid=request-title]", "Dark mode"),
+    )
+    .await?;
+    wait_for("Merge offered", merge_enabled).await?;
+    click("[data-testid=merge]").await?;
+    wait_for(
+        "the repository's two ways, its default chosen",
+        &format!(
+            "{} && {}",
+            count("[data-testid=merge-method]", 2),
+            text_is("[data-testid=merge-confirm]", "Squash and merge")
+        ),
+    )
+    .await?;
+    click("[data-testid=merge-confirm]").await?;
+    wait_for(
+        "the merge said",
+        &text_has(
+            "[data-testid=review-notice]",
+            "Merged team/mobile#3 into main.",
+        ),
+    )
+    .await?;
+    wait_for(
+        "the pull request gone",
+        &format!("!{} && {closed}", exists(&request("team/mobile#3"))),
+    )
+    .await?;
+    wait_until("Bitbucket told its own name for a squash", || {
+        merges_asked().contains("\"strategy\": \"squash\"")
+    })
+    .await?;
+    click("[data-testid=rail-repo]").await?;
+    report("a Bitbucket pull request merges by the repository's default way");
+    Ok(())
 }

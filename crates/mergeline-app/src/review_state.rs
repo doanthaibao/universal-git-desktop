@@ -6,7 +6,8 @@ use std::sync::Arc;
 use dioxus::prelude::*;
 use mergeline_core::diff::LineKind;
 use mergeline_core::review::{
-    Anchor, ForgeKind, LineTarget, Request, RequestDetail, RequestId, Side, Thread, Version,
+    Anchor, ForgeKind, LineTarget, MergeMethod, Request, RequestDetail, RequestId, Side, Thread,
+    Version,
 };
 use mergeline_forge::{Account, Forge, ForgeResult, clean_host, connect, default_accounts};
 use mergeline_view::rows::Row;
@@ -225,6 +226,8 @@ pub struct ReviewState {
     pub fresh: Signal<Vec<Request>>,
     /// An approval or a comment is on its way to the forge.
     pub sending: Signal<bool>,
+    /// The dialog that asks how to merge the open request is showing.
+    pub merge_open: Signal<bool>,
     pub notice: Signal<Option<Notice>>,
 }
 
@@ -252,6 +255,7 @@ impl ReviewState {
             hosts: Signal::new(saved_hosts()),
             fresh: Signal::new(Vec::new()),
             sending: Signal::new(false),
+            merge_open: Signal::new(false),
             notice: Signal::new(None),
         }
     }
@@ -702,6 +706,51 @@ impl ReviewState {
                 forge.approve(&id)
             })
             .await;
+        }
+    }
+
+    /// Merges the open request by `method`. A merged request is no longer
+    /// open, so it leaves the list and the screen; a refused one stays,
+    /// with the forge's reason.
+    pub async fn merge(mut self, method: MergeMethod) {
+        self.merge_open.set(false);
+        let Some(detail) = self.detail.peek().clone() else {
+            return;
+        };
+        let id = detail.request.id.clone();
+        let Some(client) = self.client_for(&id) else {
+            return;
+        };
+        if !detail.merge.ready() || !detail.merge.methods.contains(&method) || *self.sending.peek()
+        {
+            return;
+        }
+        let done = format!("Merged {} into {}.", id.label(), detail.target_branch);
+        self.sending.set(true);
+        let result = blocking(move || client.merge(&detail, method)).await;
+        self.sending.set(false);
+        match result {
+            Ok(()) => {
+                bump(&mut self.generation);
+                self.selected.set(None);
+                self.detail.set(None);
+                self.threads.set(Vec::new());
+                self.diff.set(None);
+                self.versions.set(Vec::new());
+                self.since.set(None);
+                // Gone from the list at once, whatever the forge's search
+                // still says for a moment; then the list is read again.
+                self.requests.write().retain(|request| request.id != id);
+                self.refresh().await;
+                self.requests.write().retain(|request| request.id != id);
+                self.say(done);
+            }
+            Err(err) => {
+                self.fail(format!("The request was not merged. {err}"));
+                // What the forge says of it may have changed: new commits,
+                // a check that failed. Show that.
+                self.reload_open().await;
+            }
         }
     }
 

@@ -593,8 +593,11 @@ pub const TOUR_SCRIPT: &str = r#"
                 pointer.classList.add('pulse');
             }
         };
+        // Placed on the next frame — or shortly after, when no frame comes:
+        // a window that is covered or on another desktop is given none.
+        const due = () => { if (pending) place(); };
         const schedule = () => {
-            if (!pending) { pending = true; requestAnimationFrame(place); }
+            if (!pending) { pending = true; requestAnimationFrame(due); setTimeout(due, 120); }
         };
         new MutationObserver((changes) => {
             const tour = document.querySelector('.tour');

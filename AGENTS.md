@@ -69,7 +69,8 @@ Windows. A run's logs can be read only once every job in it has finished.
 `MERGELINE_CONFIG_DIR` (keep settings somewhere else), `MERGELINE_NO_KEYRING`
 (tokens in files under the config folder, for tests), `MERGELINE_TOOL_DIRS`
 (where to look for `gh`, `glab`, agents), `MERGELINE_OPEN_SETTINGS=<section>`,
-`MERGELINE_TOUR=<stop>`, `MERGELINE_AGENT_COMMAND` (a stand-in agent),
+`MERGELINE_TOUR=<stop>`, `MERGELINE_OPEN_REQUEST=<label>` (with
+`MERGELINE_OPEN_MERGE`, its merge dialog), `MERGELINE_AGENT_COMMAND` (a stand-in agent),
 `MERGELINE_GITHUB_API` / `MERGELINE_GITLAB_API` / `MERGELINE_BITBUCKET_API`
 (a stand-in forge: `scripts/mock_forge.py`).
 

@@ -44,6 +44,11 @@ fn read_everything(forge: &dyn Forge) {
         detail.approved_by_me,
         detail.approvers
     );
+    // Read only: whether it could be merged is looked at, never tried.
+    println!(
+        "  merge: methods {:?}, blocked {:?}",
+        detail.merge.methods, detail.merge.blocked
+    );
     assert_eq!(detail.request.id, first.id);
     assert_eq!(detail.head_sha.len(), 40);
     let diff = forge.diff(&first.id).expect("diff");

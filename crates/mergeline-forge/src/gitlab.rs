@@ -6,8 +6,8 @@ use std::sync::OnceLock;
 
 use mergeline_core::diff::DiffFile;
 use mergeline_core::review::{
-    Anchor, Checks, Comment, ForgeKind, LineTarget, Request, RequestCommit, RequestDetail,
-    RequestId, Resolution, Side, Thread, Version, parse_timestamp,
+    Anchor, Checks, Comment, ForgeKind, LineTarget, MergeMethod, MergeOffer, Request,
+    RequestCommit, RequestDetail, RequestId, Resolution, Side, Thread, Version, parse_timestamp,
 };
 use mergeline_core::unified;
 use serde::Deserialize;
@@ -60,6 +60,51 @@ struct MergeRequest {
     diff_refs: Option<DiffRefs>,
     #[serde(default)]
     head_pipeline: Option<Pipeline>,
+    /// Why it can or cannot be merged, on GitLab 15.6 and later.
+    #[serde(default)]
+    detailed_merge_status: Option<String>,
+    /// The older, coarser answer.
+    #[serde(default)]
+    merge_status: Option<String>,
+    /// Whether it is set to be squashed when merged.
+    #[serde(default)]
+    squash: bool,
+    #[serde(default)]
+    user: Option<MergeRights>,
+}
+
+/// What the signed-in user may do with a merge request.
+#[derive(Deserialize)]
+struct MergeRights {
+    #[serde(default)]
+    can_merge: bool,
+}
+
+/// Why GitLab will not merge the request now, from the status it gives. A
+/// status it is still working out is no obstacle yet.
+fn merge_block(detailed: Option<&str>, coarse: Option<&str>, target: &str) -> Option<String> {
+    let said = |text: &str| Some(text.to_string());
+    match detailed {
+        Some("mergeable" | "checking" | "unchecked" | "preparing" | "approvals_syncing") => None,
+        Some("conflict") => Some(format!("It has conflicts with {target}.")),
+        Some("draft_status") => said("It is still a draft."),
+        Some("not_approved") => said("It does not have the approvals it needs yet."),
+        Some("ci_must_pass") => said("Its pipeline must pass first."),
+        Some("ci_still_running") => said("Its pipeline is still running."),
+        Some("discussions_not_resolved") => said("Its threads must all be resolved first."),
+        Some("need_rebase") => Some(format!("It must be rebased on {target} first.")),
+        Some("not_open") => said("It is not open."),
+        Some(other) => Some(format!(
+            "GitLab says it cannot be merged yet ({}).",
+            other.replace('_', " ")
+        )),
+        None => match coarse {
+            Some("cannot_be_merged" | "cannot_be_merged_recheck") => {
+                Some(format!("It has conflicts with {target}."))
+            }
+            _ => None,
+        },
+    }
 }
 
 #[derive(Deserialize)]
@@ -342,6 +387,25 @@ impl Forge for GitLab {
             Some("failed" | "canceled") => checks.failed = 1,
             Some(_) => checks.pending = 1,
         }
+        let may_merge = mr.user.as_ref().is_some_and(|user| user.can_merge);
+        let merge = MergeOffer {
+            // GitLab merges by the project's own method; squashing is the
+            // one choice a merge request has, and its setting comes first.
+            methods: match (may_merge, mr.squash) {
+                (false, _) => Vec::new(),
+                (true, true) => vec![MergeMethod::Squash, MergeMethod::Merge],
+                (true, false) => vec![MergeMethod::Merge, MergeMethod::Squash],
+            },
+            blocked: if may_merge {
+                merge_block(
+                    mr.detailed_merge_status.as_deref(),
+                    mr.merge_status.as_deref(),
+                    &mr.target_branch,
+                )
+            } else {
+                Some("You do not have permission to merge into this project.".to_string())
+            },
+        };
         Ok(RequestDetail {
             request: self.to_request(&mr, &viewer, approvals.user_has_approved),
             body: mr.description.clone().unwrap_or_default(),
@@ -368,6 +432,7 @@ impl Forge for GitLab {
                 .map(|a| a.user.username)
                 .collect(),
             changes_requested_by: Vec::new(),
+            merge,
         })
     }
 
@@ -546,6 +611,14 @@ impl Forge for GitLab {
             })
     }
 
+    fn merge(&self, detail: &RequestDetail, method: MergeMethod) -> ForgeResult<()> {
+        self.http.put(
+            &format!("{}/merge", Self::request_path(&detail.request.id)),
+            // With `sha`, GitLab refuses if the branch has moved on since.
+            &json!({ "sha": detail.head_sha, "squash": method == MergeMethod::Squash }),
+        )
+    }
+
     fn revoke_approval(&self, id: &RequestId) -> ForgeResult<()> {
         self.http
             .post(&format!("{}/unapprove", Self::request_path(id)), None)
@@ -563,6 +636,39 @@ impl Forge for GitLab {
 mod tests {
     use super::*;
     use mergeline_core::diff::FileStatus;
+
+    #[test]
+    fn what_stands_in_the_way_of_a_merge_is_said_in_plain_words() {
+        let block = |detailed| merge_block(detailed, None, "main");
+        assert_eq!(block(Some("mergeable")), None);
+        // Still being worked out: no obstacle is claimed.
+        assert_eq!(block(Some("checking")), None);
+        assert!(
+            block(Some("conflict"))
+                .unwrap()
+                .contains("conflicts with main")
+        );
+        assert!(block(Some("draft_status")).unwrap().contains("draft"));
+        assert!(block(Some("not_approved")).unwrap().contains("approvals"));
+        assert!(
+            block(Some("discussions_not_resolved"))
+                .unwrap()
+                .contains("resolved")
+        );
+        // A status this app has no words for is passed on as GitLab's own.
+        assert_eq!(
+            block(Some("jira_association_missing")).unwrap(),
+            "GitLab says it cannot be merged yet (jira association missing)."
+        );
+        // Older GitLab gives only the coarse answer.
+        assert_eq!(merge_block(None, Some("can_be_merged"), "main"), None);
+        assert!(
+            merge_block(None, Some("cannot_be_merged"), "main")
+                .unwrap()
+                .contains("conflicts")
+        );
+        assert_eq!(merge_block(None, None, "main"), None);
+    }
 
     fn file(old: &str, new: &str, diff: &str) -> FileDiff {
         FileDiff {

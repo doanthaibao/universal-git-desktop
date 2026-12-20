@@ -98,6 +98,66 @@ impl Checks {
     }
 }
 
+/// How a request's commits land on its target branch.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MergeMethod {
+    /// Every commit is kept, the way the repository is set to merge them.
+    Merge,
+    /// The whole request becomes one commit.
+    Squash,
+    /// The commits are replayed on top of the target; no merge commit.
+    Rebase,
+}
+
+impl MergeMethod {
+    /// What to call it on a button.
+    pub fn name(self) -> &'static str {
+        match self {
+            MergeMethod::Merge => "Merge",
+            MergeMethod::Squash => "Squash and merge",
+            MergeMethod::Rebase => "Rebase and merge",
+        }
+    }
+
+    /// What it does, in a sentence.
+    pub fn explanation(self) -> &'static str {
+        match self {
+            MergeMethod::Merge => "Keeps every commit, joined the way this repository merges.",
+            MergeMethod::Squash => "Turns the whole request into one commit.",
+            MergeMethod::Rebase => {
+                "Replays the commits on top of the target, with no merge commit."
+            }
+        }
+    }
+
+    /// A short name for selectors.
+    pub fn id(self) -> &'static str {
+        match self {
+            MergeMethod::Merge => "merge",
+            MergeMethod::Squash => "squash",
+            MergeMethod::Rebase => "rebase",
+        }
+    }
+}
+
+/// Whether and how the open request can be merged from here.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct MergeOffer {
+    /// The ways this repository allows, the one it prefers first. Empty
+    /// when the signed-in user may not merge here.
+    pub methods: Vec<MergeMethod>,
+    /// Why the forge will not merge it right now, in plain words. `None`
+    /// when the forge has named no obstacle; it may still refuse.
+    pub blocked: Option<String>,
+}
+
+impl MergeOffer {
+    /// Whether to offer the merge at all.
+    pub fn ready(&self) -> bool {
+        self.blocked.is_none() && !self.methods.is_empty()
+    }
+}
+
 /// Everything shown when a request is open.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RequestDetail {
@@ -116,6 +176,7 @@ pub struct RequestDetail {
     pub approvers: Vec<String>,
     /// Everyone whose latest review asks for changes.
     pub changes_requested_by: Vec<String>,
+    pub merge: MergeOffer,
 }
 
 /// An earlier state of a request that its current state can be compared with:

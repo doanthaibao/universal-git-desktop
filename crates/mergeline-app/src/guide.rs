@@ -173,7 +173,8 @@ pub const GUIDE: &[Section] = &[
                 "On GitHub, \"Request changes\" beside Send turns what you typed into a review that asks for changes. It is not offered on your own pull request, or on GitLab.",
                 "\"Resolve thread\" on a line comment marks it settled; \"Reopen thread\" undoes that.",
                 "Descriptions and comments are shown formatted. Links open in your browser. Images are not loaded; each appears as a link to the image.",
-                "\"Open on GitHub\" — or GitLab, or Bitbucket — shows the request in your browser for anything the app does not do, such as merging.",
+                "\"Merge…\" merges the request, if you may merge in that repository. It first asks how — merge, squash or rebase, whichever the repository allows — and points out failing checks or a missing approval; nothing is sent until you confirm. While the forge says the request cannot be merged (conflicts, a draft, a required review), the button waits and the reason is shown under it. A merge is for everyone and cannot be undone from the app. If the request gained commits after you opened it, the forge refuses, so that nothing you have not seen is merged.",
+                "\"Open on GitHub\" — or GitLab, or Bitbucket — shows the request in your browser for anything the app does not do, such as editing a comment.",
             ]),
             Part::Text(
                 "Approvals and comments are sent to the forge straight away and are visible to everyone who can see the request.",
