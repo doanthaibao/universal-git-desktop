@@ -47,6 +47,9 @@ state = {
     "gh_merged": False,
     "gl_merged": False,
     "bb_merged": False,
+    # Each request the app asked a forge to close, and whether mine was.
+    "closes": [],
+    "gl_closed": False,
     "sync_created": False,
     "sync_content": None,   # decoded text of the settings file
     "sync_sha": "sha-0",
@@ -350,12 +353,32 @@ def gitlab(method, path, query, body):
         if int(query.get("page", ["1"])[0]) > 1:
             return []
         if "author_username" in query:
-            return [gl_mr(3, "me", "My change")]
+            return [] if state["gl_closed"] else [gl_mr(3, "me", "My change")]
         two = [] if state["gl_merged"] else [gl_mr(2, "bob", "Fix the log line")]
         if "reviewer_username" in query:
             return two
         if "approved_by_usernames[]" in query:
             return two if state["gl_approved"] else []
+        return []
+    # The signed-in user's own merge request: enough of it to open, and to close.
+    mine = "/projects/group%2Fapp/merge_requests/3"
+    if path == mine and method == "PUT":
+        if body.get("state_event") != "close":
+            return (400, {"message": "state_event is invalid"})
+        state["gl_closed"] = True
+        state["closes"].append({"forge": "gitlab", "request": "group/app!3"})
+        return gl_mr(3, "me", "My change")
+    if path == mine:
+        return gl_mr(3, "me", "My change")
+    if path == mine + "/approvals":
+        return {"user_has_approved": False, "approved_by": []}
+    if path == mine + "/commits":
+        return [{"id": SHA, "title": "My change", "author_name": "Me"}]
+    if path == mine + "/diffs":
+        return [{"old_path": "main.go", "new_path": "main.go",
+                 "diff": "@@ -1,2 +1,2 @@\n package main\n-// mine, before\n+// mine, after\n",
+                 "new_file": False, "renamed_file": False, "deleted_file": False}]
+    if path in (mine + "/versions", mine + "/discussions"):
         return []
     if path == mr:
         return gl_mr(2, "bob", "Fix the log line")
@@ -459,6 +482,9 @@ class Handler(BaseHTTPRequestHandler):
                            {"name": "Universal-Git-Desktop-99.0.0-windows.zip",
                             "browser_download_url": f"http://127.0.0.1:{port}/update.zip"}],
             }, 200
+        elif parsed.path == "/backdoor/closes":
+            # The test harness: which requests the forges were asked to close.
+            result, status = state["closes"], 200
         elif parsed.path == "/backdoor/merges":
             # The test harness: what merges the forges were asked for.
             result, status = state["merges"], 200

@@ -762,6 +762,11 @@ impl Forge for GitHub {
         )
     }
 
+    fn close(&self, id: &RequestId) -> ForgeResult<()> {
+        self.http
+            .patch(&Self::pull_path(id), &json!({ "state": "closed" }))
+    }
+
     fn merge(&self, detail: &RequestDetail, method: MergeMethod) -> ForgeResult<()> {
         self.http.put(
             &format!("{}/merge", Self::pull_path(&detail.request.id)),

@@ -708,6 +708,11 @@ impl Forge for Bitbucket {
             .post(&format!("{}/approve", Self::pull_path(id)), None)
     }
 
+    fn close(&self, id: &RequestId) -> ForgeResult<()> {
+        self.http
+            .post(&format!("{}/decline", Self::pull_path(id)), None)
+    }
+
     fn merge(&self, detail: &RequestDetail, method: MergeMethod) -> ForgeResult<()> {
         let id = &detail.request.id;
         // Bitbucket takes no commit to hold the merge to, so the head is

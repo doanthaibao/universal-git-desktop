@@ -174,6 +174,7 @@ pub const GUIDE: &[Section] = &[
                 "\"Resolve thread\" on a line comment marks it settled; \"Reopen thread\" undoes that.",
                 "Descriptions and comments are shown formatted. Links open in your browser. Images are not loaded; each appears as a link to the image.",
                 "\"Merge…\" merges the request, if you may merge in that repository. It first asks how — merge, squash or rebase, whichever the repository allows — and points out failing checks or a missing approval; nothing is sent until you confirm. While the forge says the request cannot be merged (conflicts, a draft, a required review), the button waits and the reason is shown under it. A merge is for everyone and cannot be undone from the app. If the request gained commits after you opened it, the forge refuses, so that nothing you have not seen is merged.",
+                "\"Close…\" ends a request you wrote without merging it; on Bitbucket it is \"Decline…\". It asks first. Nothing is deleted — the branch, its commits and the conversation stay — and on GitHub and GitLab the request can be opened again there; a declined Bitbucket pull request cannot. On someone else's request the button is greyed. The forges do not let an author delete a request, so the app does not offer it.",
                 "\"Open on GitHub\" — or GitLab, or Bitbucket — shows the request in your browser for anything the app does not do, such as editing a comment.",
             ]),
             Part::Text(

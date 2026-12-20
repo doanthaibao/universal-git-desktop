@@ -27,7 +27,17 @@ fn backdoor_url() -> String {
 
 /// The merges the mock forges were asked for, as they were told them.
 fn merges_asked() -> String {
-    let url = backdoor_url().replace("/backdoor/sync", "/backdoor/merges");
+    asked_of_the_forges("merges")
+}
+
+/// The requests the mock forges were asked to close.
+fn closes_asked() -> String {
+    asked_of_the_forges("closes")
+}
+
+/// One of the mock forges' records of what it was asked to do.
+fn asked_of_the_forges(what: &str) -> String {
+    let url = backdoor_url().replace("/backdoor/sync", &format!("/backdoor/{what}"));
     let mut command = std::process::Command::new("curl");
     mergeline_core::programs::quiet(&mut command);
     command
@@ -564,6 +574,7 @@ async fn steps(repo: PathBuf, report: &mut impl FnMut(&str)) -> Step {
     tour_steps(&repo, report).await?;
     review_steps(report).await?;
     merge_steps(report).await?;
+    close_steps(report).await?;
     clone_steps(report).await?;
     agent_steps(report).await?;
     chat_steps(report).await
@@ -2277,13 +2288,20 @@ pub async fn probe_sync() {
     std::process::exit(0);
 }
 
-/// The spotlight sits on the element with `testid`: it covers it, with no
-/// more than a few pixels of room around it.
+/// The spotlight is placed on the element with `testid`: it covers it, with
+/// no more than a few pixels of room around it. Where it is told to be is
+/// what is compared, not where its glide has got to: a window that is
+/// covered or on another desktop does not advance animations, and the check
+/// must not depend on being watched.
 fn spotlit(testid: &str) -> String {
     format!(
-        "(() => {{ const s = document.querySelector('[data-testid=tour-spot]')?.getBoundingClientRect(); \
+        "(() => {{ const spot = document.querySelector('[data-testid=tour-spot]'); \
          const r = [...document.querySelectorAll('[data-testid={testid}]')].find((e) => e.getBoundingClientRect().width > 0)?.getBoundingClientRect(); \
-         return !!s && !!r && s.left <= r.left + 3 && s.top <= r.top + 3 && s.right >= r.right - 3 && s.bottom >= r.bottom - 3 \
+         if (!spot || !r || !spot.style.width) return false; \
+         const s = {{ left: parseFloat(spot.style.left), top: parseFloat(spot.style.top), \
+           width: parseFloat(spot.style.width), height: parseFloat(spot.style.height) }}; \
+         return s.left <= r.left + 3 && s.top <= r.top + 3 \
+           && s.left + s.width >= r.right - 3 && s.top + s.height >= r.bottom - 3 \
            && s.width - r.width <= 14 && s.height - r.height <= 14; }})()"
     )
 }
@@ -2305,7 +2323,18 @@ async fn tour_steps(repo: &Path, report: &mut impl FnMut(&str)) -> Step {
         &text_is("[data-testid=tour-title]", "Everything starts on the left"),
     )
     .await?;
-    wait_for("the spotlight on the rail", &spotlit("rail")).await?;
+    if let Err(why) = wait_for("the spotlight on the rail", &spotlit("rail")).await {
+        // What the page says of itself, so a failure here explains itself.
+        let seen = js("const t = document.querySelector('.tour'); const s = t?.querySelector('.tour-spot'); \
+            const r = s?.getBoundingClientRect(); const rail = document.querySelector('[data-testid=rail]')?.getBoundingClientRect(); \
+            return JSON.stringify({ visibility: document.visibilityState, focus: document.hasFocus(), \
+              found: t?.dataset.found, seen: t?.dataset.seen, step: t?.dataset.step, \
+              style: s ? [s.style.left, s.style.top, s.style.width, s.style.height] : null, \
+              spot: r ? [r.left, r.top, r.width, r.height] : null, \
+              rail: rail ? [rail.left, rail.top, rail.width, rail.height] : null });")
+        .await?;
+        return Err(format!("{why}; the page says: {seen}"));
+    }
     wait_for("the count", &text_has("[data-testid=tour-count]", "1 of ")).await?;
     report("the tour starts from Help with the spotlight on the rail");
 
@@ -2537,6 +2566,13 @@ async fn merge_steps(report: &mut impl FnMut(&str)) -> Step {
     )
     .await?;
     wait_for("Merge offered", merge_enabled).await?;
+    // Closing is for the author alone: this one is ada's.
+    wait_for(
+        "Close greyed on someone else's request, saying whose it is",
+        "(() => { const b = document.querySelector('[data-testid=close-request]'); \
+          return !!b && b.disabled && b.title.includes('ada'); })()",
+    )
+    .await?;
     click("[data-testid=merge]").await?;
     wait_for("the merge dialog", &exists("[data-testid=merge-dialog]")).await?;
     wait_for(
@@ -2718,5 +2754,83 @@ async fn merge_steps(report: &mut impl FnMut(&str)) -> Step {
     .await?;
     click("[data-testid=rail-repo]").await?;
     report("a Bitbucket pull request merges by the repository's default way");
+    Ok(())
+}
+
+/// Closing a request without merging it: only the author's own, asked
+/// about first, and said in the forge's own terms. No forge lets an author
+/// delete a request; closing is what there is.
+async fn close_steps(report: &mut impl FnMut(&str)) -> Step {
+    let mine = "[data-testid=request-row][data-id=\"group/app!3\"]";
+    click("[data-testid=open-reviews]").await?;
+    click(mine).await?;
+    wait_for(
+        "my own merge request",
+        &text_is("[data-testid=request-title]", "My change"),
+    )
+    .await?;
+    wait_for(
+        "Close offered on a request I wrote",
+        "document.querySelector('[data-testid=close-request]')?.disabled === false",
+    )
+    .await?;
+    click("[data-testid=close-request]").await?;
+    wait_for(
+        "the dialog saying what closing does and does not do",
+        &format!(
+            "{} && {} && {}",
+            text_has("[data-testid=close-dialog]", "Close group/app!3?"),
+            text_has("[data-testid=close-dialog]", "Nothing is deleted"),
+            text_has("[data-testid=close-dialog]", "opened again on GitLab")
+        ),
+    )
+    .await?;
+    js("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return true;")
+        .await?;
+    wait_for(
+        "Escape to close the dialog",
+        &format!("!{}", exists("[data-testid=close-dialog]")),
+    )
+    .await?;
+    wait_for(
+        "the request still open",
+        &text_is("[data-testid=request-title]", "My change"),
+    )
+    .await?;
+    if closes_asked().trim() != "[]" {
+        return Err(format!(
+            "a request was closed without being confirmed: {}",
+            closes_asked()
+        ));
+    }
+    report("Close is offered only on my own requests, and asks first");
+
+    click("[data-testid=close-request]").await?;
+    wait_for(
+        "the button to say what it does",
+        &text_is("[data-testid=close-confirm]", "Close merge request"),
+    )
+    .await?;
+    click("[data-testid=close-confirm]").await?;
+    wait_for(
+        "the closing said",
+        &text_has("[data-testid=review-notice]", "Closed group/app!3."),
+    )
+    .await?;
+    wait_for(
+        "the request gone from the list and the screen",
+        &format!(
+            "!{} && !{}",
+            exists(mine),
+            exists("[data-testid=request-title]")
+        ),
+    )
+    .await?;
+    wait_until("GitLab asked to close it", || {
+        closes_asked().contains("group/app!3")
+    })
+    .await?;
+    click("[data-testid=rail-repo]").await?;
+    report("closing my merge request takes it off the list");
     Ok(())
 }

@@ -103,6 +103,7 @@ impl Http {
             _ => {
                 let mut request = match method {
                     "PUT" => self.agent.put(&url),
+                    "PATCH" => self.agent.patch(&url),
                     _ => self.agent.post(&url),
                 };
                 for (name, value) in &self.headers {
@@ -182,6 +183,10 @@ impl Http {
 
     pub fn put(&self, path: &str, body: &Value) -> ForgeResult<()> {
         self.send("PUT", path, None, Some(body)).map(drop)
+    }
+
+    pub fn patch(&self, path: &str, body: &Value) -> ForgeResult<()> {
+        self.send("PATCH", path, None, Some(body)).map(drop)
     }
 
     pub fn delete(&self, path: &str) -> ForgeResult<()> {

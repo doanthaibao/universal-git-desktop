@@ -26,6 +26,29 @@ impl ForgeKind {
         }
     }
 
+    /// What this forge calls ending a request without merging it. No forge
+    /// lets a request be deleted by its author; this is what there is.
+    pub fn close_verb(self) -> &'static str {
+        match self {
+            ForgeKind::GitHub | ForgeKind::GitLab => "Close",
+            ForgeKind::Bitbucket => "Decline",
+        }
+    }
+
+    /// Its past tense, for saying it was done.
+    pub fn closed_word(self) -> &'static str {
+        match self {
+            ForgeKind::GitHub | ForgeKind::GitLab => "Closed",
+            ForgeKind::Bitbucket => "Declined",
+        }
+    }
+
+    /// Whether a request ended that way can be opened again on the forge.
+    /// Bitbucket's declined pull requests cannot.
+    pub fn can_reopen(self) -> bool {
+        !matches!(self, ForgeKind::Bitbucket)
+    }
+
     /// Whether a review on this forge can ask for changes through its API.
     pub fn has_change_requests(self) -> bool {
         matches!(self, ForgeKind::GitHub | ForgeKind::Bitbucket)

@@ -377,6 +377,7 @@ fn RequestView() -> Element {
     let own_on_github = request.id.kind == mergeline_core::review::ForgeKind::GitHub
         && request.created_by_me
         && !detail.approved_by_me;
+    let close_verb = request.id.kind.close_verb();
     let approvers = if detail.approvers.is_empty() {
         "No approvals yet".to_string()
     } else {
@@ -435,6 +436,20 @@ fn RequestView() -> Element {
                     onclick: move |_| platform::open_url(&url),
                     "Open on {request.id.kind.name()}"
                 }
+                // For the author alone. Others see it greyed, with why.
+                button {
+                    class: "action quiet danger-text",
+                    "data-testid": "close-request",
+                    aria_haspopup: "dialog",
+                    disabled: sending || !request.created_by_me,
+                    title: if request.created_by_me {
+                        format!("{} this {} without merging it", close_verb, request.id.kind.request_word())
+                    } else {
+                        format!("Only its author, {}, can {} it from here.", request.author, close_verb.to_lowercase())
+                    },
+                    onclick: move |_| state.close_open.set(true),
+                    "{close_verb}…"
+                }
                 if own_on_github {
                     span { class: "request-meta", "data-testid": "own-note",
                         "This is your pull request, so GitHub will not take your approval."
@@ -471,9 +486,71 @@ fn RequestView() -> Element {
         if *state.merge_open.read() {
             MergeDialog { detail: detail.clone() }
         }
+        if *state.close_open.read() {
+            CloseDialog { detail: detail.clone() }
+        }
         match pane {
             Pane::Conversation => rsx! { Conversation { detail: detail.clone() } },
             Pane::Files => rsx! { Files {} },
+        }
+    }
+}
+
+/// Asks before closing the user's own request, and says what closing does
+/// and does not do on that forge: nothing is deleted, and whether it can be
+/// opened again differs.
+#[component]
+fn CloseDialog(detail: RequestDetail) -> Element {
+    let mut state = use_context::<ReviewState>();
+    let request = &detail.request;
+    let kind = request.id.kind;
+    let word = kind.request_word();
+    let verb = kind.close_verb();
+    let afterwards = if kind.can_reopen() {
+        format!("It can be opened again on {}.", kind.name())
+    } else {
+        format!(
+            "{} does not let a declined {word} be opened again; a new one would have to be made.",
+            kind.name()
+        )
+    };
+    rsx! {
+        div { class: "backdrop", onclick: move |_| state.close_open.set(false),
+            div {
+                class: "dialog",
+                role: "alertdialog",
+                aria_modal: "true",
+                aria_labelledby: "close-title",
+                aria_describedby: "close-body",
+                "data-testid": "close-dialog",
+                onclick: move |e| e.stop_propagation(),
+                h2 { id: "close-title", "{verb} {request.id.label()}?" }
+                p { id: "close-body",
+                    "{request.title} · from {detail.source_branch} into {detail.target_branch}. It ends without being merged, for everyone. Nothing is deleted: the branch, its commits and the conversation stay. {afterwards}"
+                }
+                div { class: "dialog-actions",
+                    // Focus starts on the safe choice.
+                    button {
+                        class: "action",
+                        "data-testid": "close-cancel",
+                        onmounted: move |e| async move {
+                            let _ = e.set_focus(true).await;
+                        },
+                        onclick: move |_| state.close_open.set(false),
+                        "Cancel"
+                    }
+                    button {
+                        class: "action danger",
+                        "data-testid": "close-confirm",
+                        // The request leaves the screen when it is closed,
+                        // so the work runs from the root.
+                        onclick: move |_| {
+                            dioxus::core::spawn_forever(state.close_request());
+                        },
+                        "{verb} {word}"
+                    }
+                }
+            }
         }
     }
 }

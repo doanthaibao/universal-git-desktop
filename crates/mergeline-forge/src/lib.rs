@@ -211,6 +211,10 @@ pub trait Forge: Send + Sync {
 
     fn approve(&self, id: &RequestId) -> ForgeResult<()>;
 
+    /// Ends the request without merging it: GitHub and GitLab close it,
+    /// Bitbucket declines it. Its branch and commits stay where they are.
+    fn close(&self, id: &RequestId) -> ForgeResult<()>;
+
     /// Merges the request into its target branch, by a method its
     /// [`RequestDetail::merge`] offers. Where the forge can check it, the
     /// merge goes through only if the request's head is still the commit

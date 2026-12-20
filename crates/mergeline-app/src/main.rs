@@ -190,9 +190,10 @@ async fn handle_window_event(
         "tour" => tour.start(state, reviews, None).await,
         "project" => platform::open_url(menu::PROJECT_URL),
         "issue" => platform::open_url(&format!("{}/issues/new", menu::PROJECT_URL)),
-        "escape" if *reviews.merge_open.peek() => {
+        "escape" if *reviews.merge_open.peek() || *reviews.close_open.peek() => {
             let mut reviews = reviews;
             reviews.merge_open.set(false);
+            reviews.close_open.set(false);
         }
         "escape" if *state.guide_open.peek() => state.guide_open.set(false),
         "escape" if *state.agent_open.peek() => state.agent_open.set(false),
@@ -292,8 +293,8 @@ fn App() -> Element {
             agents.ask(state, question);
         }
         // A request opened directly, by its label (`acme/app#7`), and with
-        // `MERGELINE_OPEN_MERGE` its merge dialog: for development and
-        // screenshots.
+        // `MERGELINE_OPEN_MERGE` or `MERGELINE_OPEN_CLOSE` the dialog that
+        // asks about merging or closing it: for development and screenshots.
         if let Ok(label) = std::env::var("MERGELINE_OPEN_REQUEST") {
             let mut reviews = reviews;
             reviews.open.set(true);
@@ -308,6 +309,9 @@ fn App() -> Element {
                 reviews.select(id).await;
                 if std::env::var_os("MERGELINE_OPEN_MERGE").is_some() {
                     reviews.merge_open.set(true);
+                }
+                if std::env::var_os("MERGELINE_OPEN_CLOSE").is_some() {
+                    reviews.close_open.set(true);
                 }
             }
         }

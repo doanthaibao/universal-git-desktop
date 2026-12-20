@@ -122,6 +122,7 @@ h1, h2, p { margin: 0; }
 }
 .mini:hover { border-color: var(--ink-faint); }
 .mini.danger { color: var(--del-mark); }
+.action.danger-text:not(:disabled) { color: var(--del-mark); }
 
 /* Toolbar */
 .toolbar {

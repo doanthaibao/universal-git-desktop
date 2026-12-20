@@ -228,6 +228,8 @@ pub struct ReviewState {
     pub sending: Signal<bool>,
     /// The dialog that asks how to merge the open request is showing.
     pub merge_open: Signal<bool>,
+    /// The dialog that asks whether to close the open request is showing.
+    pub close_open: Signal<bool>,
     pub notice: Signal<Option<Notice>>,
 }
 
@@ -256,6 +258,7 @@ impl ReviewState {
             fresh: Signal::new(Vec::new()),
             sending: Signal::new(false),
             merge_open: Signal::new(false),
+            close_open: Signal::new(false),
             notice: Signal::new(None),
         }
     }
@@ -730,25 +733,61 @@ impl ReviewState {
         let result = blocking(move || client.merge(&detail, method)).await;
         self.sending.set(false);
         match result {
-            Ok(()) => {
-                bump(&mut self.generation);
-                self.selected.set(None);
-                self.detail.set(None);
-                self.threads.set(Vec::new());
-                self.diff.set(None);
-                self.versions.set(Vec::new());
-                self.since.set(None);
-                // Gone from the list at once, whatever the forge's search
-                // still says for a moment; then the list is read again.
-                self.requests.write().retain(|request| request.id != id);
-                self.refresh().await;
-                self.requests.write().retain(|request| request.id != id);
-                self.say(done);
-            }
+            Ok(()) => self.leave(&id, done).await,
             Err(err) => {
                 self.fail(format!("The request was not merged. {err}"));
                 // What the forge says of it may have changed: new commits,
                 // a check that failed. Show that.
+                self.reload_open().await;
+            }
+        }
+    }
+
+    /// Takes a request that is no longer open — merged, closed — off the
+    /// screen and out of the list, and says what happened to it.
+    async fn leave(mut self, id: &RequestId, done: String) {
+        bump(&mut self.generation);
+        self.selected.set(None);
+        self.detail.set(None);
+        self.threads.set(Vec::new());
+        self.diff.set(None);
+        self.versions.set(Vec::new());
+        self.since.set(None);
+        // Gone from the list at once, whatever the forge's search still
+        // says for a moment; then the list is read again.
+        self.requests.write().retain(|request| request.id != *id);
+        self.refresh().await;
+        self.requests.write().retain(|request| request.id != *id);
+        self.say(done);
+    }
+
+    /// Closes the open request without merging it — declines it, on
+    /// Bitbucket. Only a request the signed-in user wrote: ending someone
+    /// else's work is theirs to do, or the forge's own page.
+    pub async fn close_request(mut self) {
+        self.close_open.set(false);
+        let Some(detail) = self.detail.peek().clone() else {
+            return;
+        };
+        let id = detail.request.id.clone();
+        if !detail.request.created_by_me || *self.sending.peek() {
+            return;
+        }
+        let Some(client) = self.client_for(&id) else {
+            return;
+        };
+        let done = format!("{} {}.", id.kind.closed_word(), id.label());
+        let for_close = id.clone();
+        self.sending.set(true);
+        let result = blocking(move || client.close(&for_close)).await;
+        self.sending.set(false);
+        match result {
+            Ok(()) => self.leave(&id, done).await,
+            Err(err) => {
+                self.fail(format!(
+                    "The request was not {}. {err}",
+                    id.kind.closed_word().to_lowercase()
+                ));
                 self.reload_open().await;
             }
         }

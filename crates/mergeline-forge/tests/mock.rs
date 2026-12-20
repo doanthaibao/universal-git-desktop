@@ -166,6 +166,7 @@ fn github_routes() -> Vec<(&'static str, u16, String)> {
             .to_string(),
         ),
         ("PUT /repos/acme/app/pulls/7/merge", 200, json!({ "merged": true }).to_string()),
+        ("PATCH /repos/acme/app/pulls/7", 200, github_pull().to_string()),
         (
             "GET /repos/acme/app/pulls/7/commits",
             200,
@@ -525,6 +526,7 @@ fn gitlab_routes() -> Vec<(&'static str, u16, String)> {
         (leak(format!("POST {project}/approve")), 201, "{}".to_string()),
         (leak(format!("POST {project}/unapprove")), 201, "{}".to_string()),
         (leak(format!("PUT {project}/merge")), 200, "{}".to_string()),
+        (leak(format!("PUT {project}")), 200, "{}".to_string()),
     ]
 }
 
@@ -1163,6 +1165,11 @@ fn bb_routes() -> Vec<(&'static str, u16, String)> {
             "{}".to_string(),
         ),
         (
+            "POST /repositories/acme/app/pullrequests/7/decline",
+            200,
+            "{}".to_string(),
+        ),
+        (
             "POST /repositories/acme/app/pullrequests/7/merge",
             200,
             "{}".to_string(),
@@ -1671,4 +1678,54 @@ fn bitbucket_merges_by_its_own_names_and_refuses_a_head_that_moved() {
         json!({ "type": "pullrequest", "merge_strategy": "fast_forward" }),
         "this branch has no rebase strategy, so its fast-forward stands in"
     );
+}
+
+#[test]
+fn closing_is_each_forges_own_way_of_ending_a_request() {
+    // GitHub closes; nothing in its API deletes a pull request.
+    let server = Server::start(github_routes());
+    let forge = GitHub::new(&server.base, "example.test", "t");
+    forge.close(&id(ForgeKind::GitHub, "acme/app", 7)).unwrap();
+    assert_eq!(
+        server.last("PATCH", "/pulls/7").body,
+        json!({ "state": "closed" })
+    );
+
+    let server = Server::start(gitlab_routes());
+    let forge = GitLab::new(&server.base, "example.test", "t");
+    forge
+        .close(&id(ForgeKind::GitLab, "group/sub/app", 2))
+        .unwrap();
+    assert_eq!(
+        server.last("PUT", "/merge_requests/2").body,
+        json!({ "state_event": "close" })
+    );
+
+    // Bitbucket declines, with nothing to say in the body.
+    let server = Server::start(bb_routes());
+    let forge = Bitbucket::new(&server.base, "example.test", "me", "t");
+    forge
+        .close(&id(ForgeKind::Bitbucket, "acme/app", 7))
+        .unwrap();
+    assert_eq!(
+        server.last("POST", "/pullrequests/7/decline").body,
+        Value::Null
+    );
+}
+
+#[test]
+fn a_refused_close_carries_the_forges_reason() {
+    let mut routes = github_routes();
+    routes.push((
+        "PATCH /repos/acme/app/pulls/7",
+        403,
+        json!({ "message": "Must have write access or be the author to close this pull request." })
+            .to_string(),
+    ));
+    let server = Server::start(routes);
+    let forge = GitHub::new(&server.base, "example.test", "t");
+    let refused = forge
+        .close(&id(ForgeKind::GitHub, "acme/app", 7))
+        .unwrap_err();
+    assert!(refused.to_string().contains("be the author"), "{refused}");
 }

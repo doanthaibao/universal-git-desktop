@@ -611,6 +611,11 @@ impl Forge for GitLab {
             })
     }
 
+    fn close(&self, id: &RequestId) -> ForgeResult<()> {
+        self.http
+            .put(&Self::request_path(id), &json!({ "state_event": "close" }))
+    }
+
     fn merge(&self, detail: &RequestDetail, method: MergeMethod) -> ForgeResult<()> {
         self.http.put(
             &format!("{}/merge", Self::request_path(&detail.request.id)),
