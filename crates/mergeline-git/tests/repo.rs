@@ -476,6 +476,83 @@ fn fetch_pull_and_push_against_a_local_remote() {
 }
 
 #[test]
+fn a_force_push_replaces_an_amended_commit_but_not_someone_elses_work() {
+    let tmp = TempDir::new().unwrap();
+    let origin = tmp.path().join("origin.git");
+    let ours = tmp.path().join("ours");
+    let theirs = tmp.path().join("theirs");
+    fs::create_dir_all(&ours).unwrap();
+    git(
+        tmp.path(),
+        &["init", "-q", "--bare", "-b", "main", "origin.git"],
+    );
+    let on_origin = || git(&origin, &["rev-parse", "main"]);
+    let repo = init(&ours);
+    write(&ours, "a.txt", "one\n");
+    commit_all(&ours, "first");
+    assert!(
+        repo.force_push(|_| {}).is_err(),
+        "nothing to force before the branch is published"
+    );
+    git(
+        &ours,
+        &["remote", "add", "origin", origin.to_str().unwrap()],
+    );
+    repo.push(|_| {}).unwrap();
+
+    // A commit is pushed, then amended: the branch and its upstream part.
+    write(&ours, "b.txt", "two\n");
+    commit_all(&ours, "second, with a typo");
+    repo.push(|_| {}).unwrap();
+    git(&ours, &["commit", "-q", "--amend", "-m", "second"]);
+    let head = repo.status().unwrap().head;
+    assert_eq!((head.ahead, head.behind), (1, 1));
+    assert!(repo.push(|_| {}).is_err(), "an ordinary push is rejected");
+    let replaced = repo.upstream_only(5).unwrap();
+    assert_eq!(replaced.len(), 1);
+    assert!(
+        replaced[0].ends_with(" second, with a typo"),
+        "what the force push takes off the upstream: {replaced:?}"
+    );
+
+    repo.force_push(|_| {}).unwrap();
+    assert_eq!(on_origin(), git(&ours, &["rev-parse", "HEAD"]));
+    let head = repo.status().unwrap().head;
+    assert_eq!((head.ahead, head.behind), (0, 0));
+    assert!(repo.upstream_only(5).unwrap().is_empty());
+
+    // Someone else pushes; we fetch it but never merge it, then rewrite our
+    // own last commit. Forcing now would throw their commit away — refused.
+    git(
+        tmp.path(),
+        &["clone", "-q", origin.to_str().unwrap(), "theirs"],
+    );
+    git(&theirs, &["config", "user.name", "Other"]);
+    git(&theirs, &["config", "user.email", "other@example.com"]);
+    write(&theirs, "c.txt", "theirs\n");
+    commit_all(&theirs, "from them");
+    git(&theirs, &["push", "-q"]);
+    let theirs_on_origin = on_origin();
+    repo.fetch(|_| {}).unwrap();
+    git(
+        &ours,
+        &["commit", "-q", "--amend", "-m", "second, reworded"],
+    );
+    assert!(
+        repo.upstream_only(5)
+            .unwrap()
+            .iter()
+            .any(|line| line.ends_with(" from them")),
+        "their commit is among what would go"
+    );
+    assert!(
+        repo.force_push(|_| {}).is_err(),
+        "their commit was never part of this branch"
+    );
+    assert_eq!(on_origin(), theirs_on_origin, "the upstream is untouched");
+}
+
+#[test]
 fn whitespace_only_changes_can_be_left_out_of_a_diff() {
     let tmp = TempDir::new().unwrap();
     let dir = tmp.path();

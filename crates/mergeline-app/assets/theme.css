@@ -618,3 +618,6 @@ kbd { padding: 1px 6px; border: 1px solid var(--rule); border-radius: 5px; backg
 .toolbar [data-tip]:first-child::after { left: 0; transform: translate(0, -4px); }
 .toolbar [data-tip]:first-child:hover::after, .toolbar [data-tip]:first-child:focus-visible::after { transform: none; }
 @media (prefers-reduced-motion: reduce) { [data-tip]::after { transition: none; } }
+
+/* A confirmation may list things, one to a line. */
+#confirm-body { white-space: pre-line; overflow-wrap: anywhere; }

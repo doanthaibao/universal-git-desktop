@@ -50,6 +50,16 @@ impl PartialEq for LoadedDiff {
 pub struct Notice {
     pub error: bool,
     pub text: String,
+    /// What the user can do about it, offered as a button beside it.
+    pub action: Option<NoticeAction>,
+}
+
+/// A way out of a problem, offered with the message that reports it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NoticeAction {
+    /// The push was refused because the branch and its upstream have
+    /// parted; replacing the upstream is the other way to push.
+    ForcePush,
 }
 
 /// Something that cannot be undone, waiting for the user's yes or no.
@@ -58,6 +68,8 @@ pub enum Pending {
     DiscardFile(StatusEntry),
     DiscardHunk(Box<(DiffFile, Hunk)>),
     ForceDeleteBranch(String),
+    /// Replace the upstream branch with the local one.
+    ForcePush,
 }
 
 #[derive(Clone, PartialEq)]
@@ -130,6 +142,8 @@ pub enum RemoteOp {
     Fetch,
     Pull,
     Push,
+    /// Push over the upstream, replacing what is there.
+    ForcePush,
 }
 
 impl RemoteOp {
@@ -138,6 +152,7 @@ impl RemoteOp {
             RemoteOp::Fetch => "Fetching",
             RemoteOp::Pull => "Pulling",
             RemoteOp::Push => "Pushing",
+            RemoteOp::ForcePush => "Force-pushing",
         }
     }
 
@@ -146,6 +161,7 @@ impl RemoteOp {
             RemoteOp::Fetch => "Fetched.",
             RemoteOp::Pull => "Pulled.",
             RemoteOp::Push => "Pushed.",
+            RemoteOp::ForcePush => "Force-pushed.",
         }
     }
 }
@@ -259,6 +275,7 @@ impl AppState {
         self.notice.set(Some(Notice {
             error: true,
             text: err.to_string(),
+            action: None,
         }));
     }
 
@@ -266,6 +283,7 @@ impl AppState {
         self.notice.set(Some(Notice {
             error: false,
             text: text.into(),
+            action: None,
         }));
     }
 
@@ -819,6 +837,7 @@ impl AppState {
                 self.change(move |repo| repo.discard_hunk(&file, &hunk))
                     .await;
             }
+            Pending::ForcePush => self.remote(RemoteOp::ForcePush).await,
             Pending::ForceDeleteBranch(name) => {
                 if self
                     .change(move |repo| repo.delete_branch(&name, true))
@@ -828,6 +847,60 @@ impl AppState {
                 }
             }
         }
+    }
+
+    /// Whether the branch and its upstream each have commits the other
+    /// lacks, so that an ordinary push is refused.
+    fn diverged(&self) -> bool {
+        let head = &self.status.peek().head;
+        head.upstream.is_some() && head.ahead > 0 && head.behind > 0
+    }
+
+    /// Asks before pushing over the upstream, naming the commits that
+    /// would go from it. Nothing is pushed until the user confirms.
+    pub async fn ask_force_push(mut self) {
+        let Some(repo) = self.current_repo() else {
+            return;
+        };
+        let head = self.status.peek().head.clone();
+        let Some(upstream) = head.upstream.clone() else {
+            return self.fail("This branch is not on a remote yet. Push publishes it.");
+        };
+        if head.behind == 0 {
+            return self.say(format!(
+                "Nothing to force: {upstream} has no commits your branch lacks. Push will do."
+            ));
+        }
+        const SHOWN: usize = 5;
+        let listed = match blocking(move || repo.upstream_only(SHOWN)).await {
+            Ok(listed) => listed,
+            Err(err) => return self.fail(err),
+        };
+        let behind = head.behind as usize;
+        let (count, them) = if behind == 1 {
+            ("1 commit".to_string(), "it")
+        } else {
+            (format!("{behind} commits"), "them")
+        };
+        let mut body = format!(
+            "{upstream} has {count} that your branch does not have. A force push takes {them} off {upstream}:\n"
+        );
+        for line in &listed {
+            body.push_str(&format!("\n• {line}"));
+        }
+        if behind > listed.len() {
+            body.push_str(&format!("\n• and {} more", behind - listed.len()));
+        }
+        body.push_str(&format!(
+            "\n\nGit is asked to refuse if {upstream} holds commits that were never part of your branch, so someone else's work is not overwritten."
+        ));
+        let branch = head.branch.unwrap_or_else(|| "this branch".to_string());
+        self.confirm.set(Some(Confirm {
+            title: format!("Force push {branch}?"),
+            body,
+            action_label: "Force push",
+            pending: Pending::ForcePush,
+        }));
     }
 
     // ---- Branches ----------------------------------------------------------
@@ -981,6 +1054,7 @@ impl AppState {
                 RemoteOp::Fetch => repo.fetch(report),
                 RemoteOp::Pull => repo.pull(report),
                 RemoteOp::Push => repo.push(report),
+                RemoteOp::ForcePush => repo.force_push(report),
             }
         });
         // The channel closes when the operation ends and drops its sender.
@@ -989,12 +1063,22 @@ impl AppState {
         }
         let result = task.await;
         self.busy.set(None);
+        let refused = matches!(result, Ok(Err(_)));
         match result {
             Ok(Ok(_)) => self.say(op.done()),
             Ok(Err(err)) => self.fail(err),
             Err(_) => self.fail("The operation stopped unexpectedly."),
         }
         self.refresh().await;
+        // A push refused because the branch and its upstream have parted —
+        // a commit amended after it was pushed, say — has another way.
+        if refused
+            && op == RemoteOp::Push
+            && self.diverged()
+            && let Some(notice) = self.notice.write().as_mut()
+        {
+            notice.action = Some(NoticeAction::ForcePush);
+        }
         if *self.branch_menu.peek() {
             self.load_branches().await;
         }

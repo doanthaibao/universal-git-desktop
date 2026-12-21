@@ -63,6 +63,9 @@ cargo run --release -p mergeline-app -- ~/code/project
 - Stage, unstage and discard by file or by single hunk. Anything that cannot
   be undone asks first.
 - Commit, or amend the last commit.
+- Force push a branch you rewrote, such as after amending a pushed commit.
+  It lists what would go from the remote, asks first, and refuses to
+  overwrite commits that were never part of your branch.
 - Switch, create and delete branches.
 - Browse history and see what each commit changed.
 ![The agent chat docked beside the changes](docs/screenshots/agent.png)
@@ -87,6 +90,7 @@ cargo run --release -p mergeline-app -- ~/code/project
   edit and send — it never posts anything itself.
 - A notification when a new request names you as reviewer; the count shows
   on the rail until you look.
+  Clicking the notification opens that request.
 - Open a request to read its description, commits, checks and conversation —
   formatted, not raw Markdown — and its diff, without cloning the
   repository.
@@ -206,8 +210,9 @@ under Settings > Accounts, then press "Sign in…" on its row.
   comparison always runs to the request's current head.
 - GitHub has no "unapprove": taking an approval back dismisses it, which
   GitHub allows only with write access to the repository.
-- Notifications arrive only while the app is running, and macOS lists them
-  under Script Editor rather than the app's name.
+- Notifications arrive only while the app is running. On Windows they are
+  listed under Windows PowerShell, and a click opens the request only for
+  about a minute after one appears.
 - The inbox reads up to 100 requests per GitHub search and 1,000 per GitLab
   list. On Bitbucket, reviewer requests are found by scanning each
   repository in your workspaces, which is slower the more you have.
@@ -232,7 +237,6 @@ cargo test -p mergeline-forge --test live -- --ignored --nocapture
 ## Where it is going
 
 - A signed and notarised build.
-- Native notifications under the app's own name.
 - Windows and Linux: the app builds and runs there now; integrations,
   installers and updates follow.
 

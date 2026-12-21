@@ -25,6 +25,7 @@ pub const ITEMS: &[(&str, &str, Option<&str>)] = &[
     ("fetch", "Fetch", None),
     ("pull", "Pull", None),
     ("push", "Push", None),
+    ("force-push", "Force Push…", None),
     ("guide", "User Guide", Some("CmdOrCtrl+/")),
     ("tour", "Take the Tour", None),
     ("shortcuts", "Keyboard Shortcuts", None),
@@ -124,6 +125,7 @@ pub fn build() -> Menu {
             &item("fetch"),
             &item("pull"),
             &item("push"),
+            &item("force-push"),
         ],
     );
     let window = Submenu::with_items(

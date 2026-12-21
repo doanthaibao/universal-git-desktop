@@ -137,7 +137,15 @@ pub fn run_in_terminal(name: &str, script: &str) -> std::io::Result<()> {
 /// variables, so nothing in them is ever read as script. The toast is
 /// attributed to PowerShell, not the app — naming the app needs the
 /// NotifyIcon call made in this process, and unsafe code is out.
-pub fn show_notification(title: &str, subtitle: &str, body: &str) -> Result<(), String> {
+///
+/// With `click`, the PowerShell stays for a minute to hear whether the
+/// toast is clicked, and then writes the request where the app looks.
+pub fn show_notification(
+    title: &str,
+    subtitle: &str,
+    body: &str,
+    click: Option<&super::Click>,
+) -> Result<(), String> {
     const SCRIPT: &str = concat!(
         "Add-Type -AssemblyName System.Windows.Forms; ",
         "Add-Type -AssemblyName System.Drawing; ",
@@ -147,12 +155,21 @@ pub fn show_notification(title: &str, subtitle: &str, body: &str) -> Result<(), 
         "$n.BalloonTipTitle = $env:MERGELINE_NOTIFY_TITLE; ",
         "$t = @(($env:MERGELINE_NOTIFY_SUB, $env:MERGELINE_NOTIFY_BODY) | Where-Object { $_ }) -join \"`n\"; ",
         "$n.BalloonTipText = $t.Substring(0, [Math]::Min($t.Length, 200)); ",
+        "$global:clicked = $false; ",
+        "$n.add_BalloonTipClicked({ ",
+        "if ($env:MERGELINE_NOTIFY_CLICK_FILE) { ",
+        "[System.IO.File]::WriteAllText($env:MERGELINE_NOTIFY_CLICK_FILE, $env:MERGELINE_NOTIFY_REQUEST) }; ",
+        "$global:clicked = $true }); ",
         "$n.Visible = $true; ",
         "$n.ShowBalloonTip(1); ",
-        "Start-Sleep -Seconds 8; ",
+        "$wait = if ($env:MERGELINE_NOTIFY_CLICK_FILE) { 60 } else { 8 }; ",
+        "$until = (Get-Date).AddSeconds($wait); ",
+        "while (-not $global:clicked -and (Get-Date) -lt $until) { ",
+        "[System.Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 100 }; ",
         "$n.Dispose()"
     );
-    Command::new("powershell")
+    let mut command = Command::new("powershell");
+    command
         .args([
             "-NoProfile",
             "-NonInteractive",
@@ -165,6 +182,14 @@ pub fn show_notification(title: &str, subtitle: &str, body: &str) -> Result<(), 
         .env("MERGELINE_NOTIFY_TITLE", title)
         .env("MERGELINE_NOTIFY_SUB", subtitle)
         .env("MERGELINE_NOTIFY_BODY", body)
+        .env_remove("MERGELINE_NOTIFY_CLICK_FILE")
+        .env_remove("MERGELINE_NOTIFY_REQUEST");
+    if let Some(click) = click {
+        command
+            .env("MERGELINE_NOTIFY_CLICK_FILE", click.file)
+            .env("MERGELINE_NOTIFY_REQUEST", click.request);
+    }
+    command
         .stdin(std::process::Stdio::null())
         .creation_flags(CREATE_NO_WINDOW)
         .spawn()

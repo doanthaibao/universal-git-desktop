@@ -448,6 +448,16 @@ async fn steps(repo: PathBuf, report: &mut impl FnMut(&str)) -> Step {
         "document.querySelector('[data-testid=commit-message]').value === 'E2E commit'",
     )
     .await?;
+    // The commit was pushed in the Publish step: amending it is said to
+    // need a force push afterwards.
+    wait_for(
+        "the warning that this commit is already on the remote",
+        &text_has(
+            "[data-testid=amend-pushed]",
+            "already on origin/feature/e2e",
+        ),
+    )
+    .await?;
     fill("[data-testid=commit-message]", "E2E commit, amended").await?;
     click("[data-testid=commit]").await?;
     wait_until("the amended commit", || {
@@ -471,6 +481,54 @@ async fn steps(repo: PathBuf, report: &mut impl FnMut(&str)) -> Step {
     )
     .await?;
     report("a push the remote rejects shows Git's reason");
+
+    // The amended commit had been pushed, so the branch and its upstream
+    // have parted. The way out is offered with the refusal, and asks first.
+    let on_remote = || git(&repo, &["rev-parse", "origin/feature/e2e"]);
+    let before = on_remote();
+    click("[data-testid=notice-force-push]").await?;
+    wait_for(
+        "the confirmation naming the commit that would go",
+        &format!(
+            "{} && {}",
+            text_has("[data-testid=confirm]", "Force push feature/e2e?"),
+            text_has("[data-testid=confirm]", "origin/feature/e2e has 1 commit")
+        ),
+    )
+    .await?;
+    click("[data-testid=confirm-cancel]").await?;
+    wait_for(
+        "Cancel to close it",
+        &format!("!{}", exists("[data-testid=confirm]")),
+    )
+    .await?;
+    if on_remote() != before {
+        return Err("a force push went out without being confirmed".to_string());
+    }
+    click("[data-testid=notice-force-push]").await?;
+    click("[data-testid=confirm-yes]").await?;
+    wait_for(
+        "the force push said",
+        "document.querySelector('[data-testid=notice]').textContent.includes('Force-pushed.')",
+    )
+    .await?;
+    wait_until("the remote branch replaced by the amended commit", || {
+        on_remote() == git(&repo, &["rev-parse", "HEAD"]) && on_remote() != before
+    })
+    .await?;
+    wait_for(
+        "nothing left to push or pull",
+        "!document.querySelector('[data-testid=push] .count') && !document.querySelector('[data-testid=pull] .count')",
+    )
+    .await?;
+    report("a refused push offers a force push, which asks first and replaces the amended commit");
+
+    // One more commit that stays local, so that the branch still holds work
+    // found nowhere else when it is deleted further on.
+    git(
+        &repo,
+        &["commit", "-q", "--allow-empty", "-m", "Kept local"],
+    );
 
     click("[data-testid=branch-button]").await?;
     wait_for("the branch menu", &exists("[data-testid=branch-menu]")).await?;
@@ -2138,6 +2196,41 @@ async fn review_steps(report: &mut impl FnMut(&str)) -> Step {
     report(
         "a new request naming me as reviewer is announced once and counted on the Reviews button",
     );
+
+    // The notification carries which request it is about, and a click on it
+    // leaves that word where the app looks: the app then opens the request.
+    if !notified().contains("Needs your eyes\tgithub.com/acme/app#11") {
+        return Err(format!(
+            "the notification does not say which request it is about: {}",
+            notified()
+        ));
+    }
+    let word = std::env::var_os("MERGELINE_CONFIG_DIR")
+        .map(|dir| Path::new(&dir).join("notification-click"))
+        .ok_or("MERGELINE_CONFIG_DIR is not set")?;
+    std::fs::write(&word, "github.com/acme/app#7").map_err(|e| e.to_string())?;
+    wait_for(
+        "the reviews, with the request the notification was about",
+        &format!(
+            "{} && {}",
+            exists("[data-testid=inbox]"),
+            text_is("[data-testid=request-title]", "Add search")
+        ),
+    )
+    .await?;
+    wait_until("the click acted on once, its word taken away", || {
+        !word.exists()
+    })
+    .await?;
+    // One for a request that is gone says so, and opens nothing else.
+    std::fs::write(&word, "github.com/acme/app#404").map_err(|e| e.to_string())?;
+    wait_for(
+        "word that the request is no longer open",
+        &text_has("[data-testid=review-notice]", "no longer open"),
+    )
+    .await?;
+    click("[data-testid=rail-repo]").await?;
+    report("a clicked notification opens the request it was about");
     Ok(())
 }
 
@@ -2238,6 +2331,8 @@ pub async fn probe_notify() {
         "Universal Git Desktop",
         "Review requested",
         "octocat asked you to review a request.",
+        // With a request named, a click on it should open that request.
+        std::env::var("MERGELINE_PROBE_REQUEST").ok().as_deref(),
     );
     println!("notify probe: {result:?}");
     std::process::exit(0);

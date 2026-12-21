@@ -47,7 +47,7 @@ The left side lists Staged files (what the next commit will contain) and Changes
 
 - Stage or unstage a file with its button, or select it and press Enter. "Stage all" and "Unstage all" do the whole list.
 - Stage part of a file with "Stage hunk" above a block of changes, or put the cursor in the block and press s.
-- Write a message and press "Commit" (⌘↩ in the message box). Tick "Amend the last commit" to change the previous commit instead. "Write with AI" has the agent draft the message from the staged changes — the AI agents chapter.
+- Write a message and press "Commit" (⌘↩ in the message box). Tick "Amend the last commit" to change the previous commit instead; if that commit is already on the remote, the app says the next push will have to be a force push. "Write with AI" has the agent draft the message from the staged changes — the AI agents chapter.
 - "Discard" throws a file's or a block's changes away. This cannot be undone, so the app always asks first.
 
 Single blocks can be staged only in files that were modified. A new, deleted or binary file is staged as a whole.
@@ -86,6 +86,7 @@ The History tab (⌘2) lists the commits of the current branch, newest first. Se
 - Fetch downloads what is new on the remote without changing your files.
 - Pull brings the remote's commits into your branch. The number beside it counts commits you do not have yet.
 - Push sends your commits. The number counts commits the remote does not have. On a branch the remote has never seen, the button reads Publish.
+- Force push replaces the branch on the remote with yours. It is for a branch whose history you rewrote, most often by amending a commit you had already pushed: Push is refused then, and "Force push…" appears beside the refusal. It is also in the Repository menu. The app first lists the commits that would go from the remote and asks. Git is told to refuse if the remote holds commits that were never part of your branch, so someone else's work is not overwritten; pull first in that case.
 
 Git cannot ask for a password inside the app. If a remote needs one, set up an SSH key with an agent, or a credential helper, in Terminal first.
 
@@ -130,12 +131,13 @@ If the file changes later, its mark clears by itself, so you know to look again.
 
 ## Notifications
 
-While the app is running it looks, every few minutes, for pull and merge requests that newly name you as reviewer. When it finds one it shows a macOS notification and puts a count on the Reviews button.
+While the app is running it looks, every few minutes, for pull and merge requests that newly name you as reviewer. When it finds one it shows a notification and puts a count on the Reviews button. Click the notification and the app comes forward with that request open.
 
 - The first look only takes note of the requests already waiting for you; you are told about the ones that arrive after it.
 - Requests you wrote yourself are never announced.
 - Settings > Notifications turns this off, sets how often to look, and sends a test notification.
-- macOS lists these notifications under Script Editor. If none appear, allow notifications for Script Editor in System Settings > Notifications.
+- On macOS the notifications come under the app's own name. The first one makes macOS ask whether to allow them; if none appear, allow them for Universal Git Desktop in System Settings > Notifications.
+- On Windows the notification is listed under Windows PowerShell, and a click on it works for about a minute after it appears. On Linux a click works where the desktop's notify-send can report it (libnotify 0.7.10 or later).
 
 ## Settings
 

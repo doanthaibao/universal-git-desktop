@@ -270,6 +270,7 @@ impl ReviewState {
         self.notice.set(Some(Notice {
             error: true,
             text: err.to_string(),
+            action: None,
         }));
     }
 
@@ -277,6 +278,7 @@ impl ReviewState {
         self.notice.set(Some(Notice {
             error: false,
             text: text.into(),
+            action: None,
         }));
     }
 
@@ -458,15 +460,27 @@ impl ReviewState {
         if new.is_empty() {
             return;
         }
-        for request in &new {
-            // The request is also counted on the Reviews button, so a
-            // notification that cannot be shown costs nothing else.
-            let _ = platform::notify(
-                "Review requested",
-                &format!("{} · {}", request.id.label(), request.author),
-                &request.title,
-            );
-        }
+        // Shown off this thread: the system may take its time, and on macOS
+        // may be asking the user whether the app may notify at all. A click
+        // on one leads back to its request.
+        let to_show: Vec<(String, String, String)> = new
+            .iter()
+            .map(|request| {
+                (
+                    format!("{} · {}", request.id.label(), request.author),
+                    request.title.clone(),
+                    store_key(&request.id),
+                )
+            })
+            .collect();
+        blocking(move || {
+            for (subtitle, title, request) in to_show {
+                // The request is also counted on the Reviews button, so a
+                // notification that cannot be shown costs nothing else.
+                let _ = platform::notify("Review requested", &subtitle, &title, Some(&request));
+            }
+        })
+        .await;
         let reviewing = *self.open.peek();
         if !reviewing {
             self.fresh.write().extend(new.iter().cloned());
@@ -743,6 +757,41 @@ impl ReviewState {
                 // a check that failed. Show that.
                 self.reload_open().await;
             }
+        }
+    }
+
+    /// Opens the request a clicked notification was about: the review
+    /// screen, with that request selected. `request` is the name the
+    /// notification carried. One that has since been merged or closed is
+    /// said to be gone.
+    pub async fn open_notified(mut self, request: &str) {
+        self.show();
+        let find = |state: &Self| {
+            state
+                .requests
+                .peek()
+                .iter()
+                .find(|listed| store_key(&listed.id) == request)
+                .map(|listed| listed.id.clone())
+        };
+        let mut found = find(&self);
+        if found.is_none() {
+            // The list may be on its way, or not yet read at all.
+            for _ in 0..200 {
+                if !*self.loading.peek() {
+                    break;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+            }
+            found = find(&self);
+        }
+        if found.is_none() {
+            self.refresh().await;
+            found = find(&self);
+        }
+        match found {
+            Some(id) => self.select(id).await,
+            None => self.say("The request that notification was about is no longer open."),
         }
     }
 

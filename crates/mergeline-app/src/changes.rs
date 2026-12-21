@@ -226,6 +226,19 @@ fn CommitBox() -> Element {
     let staged = state.status.read().staged().count();
     let has_commits = state.status.read().head.oid.is_some();
     let branch = state.status.read().head.branch.clone();
+    // The last commit is already on the remote: amending it parts the
+    // branch from its upstream, and the next push has to be a force push.
+    let amending_pushed = {
+        let status = state.status.read();
+        amend && status.head.ahead == 0 && status.head.upstream.is_some()
+    };
+    let upstream = state
+        .status
+        .read()
+        .head
+        .upstream
+        .clone()
+        .unwrap_or_default();
     let ready = !message.trim().is_empty() && (staged > 0 || amend);
     let label = match (&branch, amend) {
         (_, true) => "Amend last commit".to_string(),
@@ -263,6 +276,11 @@ fn CommitBox() -> Element {
                         onchange: move |e| async move { state.set_amend(e.checked()).await },
                     }
                     "Amend the last commit"
+                }
+                if amending_pushed {
+                    p { class: "hint", "data-testid": "amend-pushed",
+                        "This commit is already on {upstream}. After amending it, Push is refused; \"Force push…\" is offered then."
+                    }
                 }
             }
             div { class: "commit-actions",

@@ -4,6 +4,22 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.22.0
+
+- Force push. Amending a commit that was already pushed leaves a branch
+  that Push cannot send; the refusal now offers "Force push…", which is
+  also in the Repository menu. It lists the commits that would go from the
+  remote and asks first. Git is told to refuse if the remote holds commits
+  that were never part of your branch, so someone else's work is not
+  overwritten. Ticking "Amend" on a pushed commit says a force push will
+  be needed.
+- Clicking a notification about a review request opens that request. On
+  macOS notifications now come from the app itself, under its own name and
+  icon, instead of Script Editor — so macOS asks once whether to allow
+  them, and a click brings the app forward with the request open. On
+  Windows and Linux a click does the same where the system reports it.
+- Notifications no longer hold up the window while they are being shown.
+
 ## 0.21.0
 
 - A request you wrote can be closed from the app without merging it:

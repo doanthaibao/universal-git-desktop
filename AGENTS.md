@@ -51,6 +51,20 @@ Windows. A run's logs can be read only once every job in it has finished.
 - Anything not written yet on a system says so to the user; it never
   silently does nothing.
 
+## Notifications
+
+A click on a notification writes the request's key (`host/label`) into
+`notification-click` in the config folder; `main.rs` polls for it and
+`ReviewState::open_notified` opens the request. On macOS the notification
+is posted by a helper app inside the bundle (`macos/notifier.swift`, built
+by `bundle.sh` into `Contents/Helpers`), because macOS reports a click only
+to the app that posted. An unbundled build has no helper and falls back to
+AppleScript, whose clicks lead nowhere. The helper must be on the Launch
+Services list or macOS refuses it ("Notifications are not allowed for this
+application"); `os/macos.rs` registers it. After testing a build from
+`target/bundle`, unregister it (`lsregister -u`) so the installed app's
+helper is the one macOS starts for a click.
+
 ## Releasing
 
 - The version is in the root `Cargo.toml`; each version has a section in

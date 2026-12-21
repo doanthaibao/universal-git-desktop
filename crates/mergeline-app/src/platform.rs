@@ -430,10 +430,17 @@ pub fn save_hosts(hosts: &[SavedHost]) {
     }
 }
 
-/// Shows a notification, or says why it could not. With
+/// Shows a notification, or says why it could not. A click on it leads to
+/// `request` (see [`take_notification_click`]) when one is named. It may
+/// wait on the system, so call it off the interface's thread. With
 /// `MERGELINE_NOTIFY_LOG` set (tests), it is written to that file and
 /// nothing is shown.
-pub fn notify(title: &str, subtitle: &str, body: &str) -> Result<(), String> {
+pub fn notify(
+    title: &str,
+    subtitle: &str,
+    body: &str,
+    request: Option<&str>,
+) -> Result<(), String> {
     if let Some(log) = std::env::var_os("MERGELINE_NOTIFY_LOG") {
         use std::io::Write;
         let mut file = std::fs::OpenOptions::new()
@@ -441,9 +448,34 @@ pub fn notify(title: &str, subtitle: &str, body: &str) -> Result<(), String> {
             .append(true)
             .open(log)
             .map_err(|err| err.to_string())?;
-        return writeln!(file, "{title}\t{subtitle}\t{body}").map_err(|err| err.to_string());
+        return writeln!(
+            file,
+            "{title}\t{subtitle}\t{body}\t{}",
+            request.unwrap_or_default()
+        )
+        .map_err(|err| err.to_string());
     }
-    crate::os::show_notification(title, subtitle, body)
+    let file = click_file();
+    let click = match (request, file.as_deref()) {
+        (Some(request), Some(file)) => Some(crate::os::Click { request, file }),
+        _ => None,
+    };
+    crate::os::show_notification(title, subtitle, body, click.as_ref())
+}
+
+/// Where a clicked notification leaves word of the request it was about.
+fn click_file() -> Option<PathBuf> {
+    config_dir().map(|dir| dir.join("notification-click"))
+}
+
+/// The request a notification was clicked for, if one was since the last
+/// look. The word is taken away, so each click is acted on once.
+pub fn take_notification_click() -> Option<String> {
+    let file = click_file()?;
+    let text = std::fs::read_to_string(&file).ok()?;
+    let _ = std::fs::remove_file(&file);
+    let request = text.trim().trim_start_matches('\u{feff}').to_string();
+    (!request.is_empty()).then_some(request)
 }
 
 /// Which review requests the user has already been told about.

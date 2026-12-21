@@ -75,9 +75,80 @@ pub fn run_in_terminal(name: &str, script: &str) -> std::io::Result<()> {
     Command::new("open").arg(&path).spawn().map(drop)
 }
 
-/// Shows a notification. The texts are passed as arguments, never pasted
-/// into the script, so nothing in a request's title can run as AppleScript.
-pub fn show_notification(title: &str, subtitle: &str, body: &str) -> Result<(), String> {
+/// The helper that posts the app's notifications, when the app runs from
+/// its bundle: `<App>.app/Contents/Helpers/<Helper>.app`, built from
+/// `macos/notifier.swift`. A development build has none.
+fn notifier() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let contents = exe.parent()?.parent()?;
+    let helper = contents
+        .join("Helpers")
+        .join(format!("{} Notifications.app", crate::platform::APP_NAME));
+    helper
+        .join("Contents/MacOS/notifier")
+        .is_file()
+        .then_some(helper)
+}
+
+/// macOS takes notifications only from apps it has on its list of apps.
+/// One inside another's bundle is not always there, so it is put there;
+/// once a run is enough, and failing costs nothing.
+fn make_known(helper: &Path) {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        let _ = Command::new(
+            "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister",
+        )
+        .arg("-f")
+        .arg(helper)
+        .stdin(std::process::Stdio::null())
+        .output();
+    });
+}
+
+/// Shows a notification, and waits to hear how that went — so call it off
+/// the interface's thread. From the app's bundle it is posted by the
+/// helper, under the app's own name, and a click on it leads to `click`.
+/// A development build falls back to AppleScript, whose notifications
+/// belong to Script Editor and lead nowhere.
+pub fn show_notification(
+    title: &str,
+    subtitle: &str,
+    body: &str,
+    click: Option<&super::Click>,
+) -> Result<(), String> {
+    let Some(helper) = notifier() else {
+        return show_with_applescript(title, subtitle, body);
+    };
+    make_known(&helper);
+    let mut command = Command::new(helper.join("Contents/MacOS/notifier"));
+    command.args(["post", title, subtitle, body]);
+    if let Some(click) = click {
+        command.arg(click.request).arg(click.file);
+    }
+    let output = command
+        .stdin(std::process::Stdio::null())
+        .output()
+        .map_err(|err| format!("The notification could not be shown: {err}."))?;
+    let said = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    match said.split(':').next().unwrap_or_default() {
+        "posted" => Ok(()),
+        "denied" => Err(format!(
+            "Notifications are turned off for {name}. Allow them in System Settings > Notifications > {name}.",
+            name = crate::platform::APP_NAME
+        )),
+        "undecided" => Err(format!(
+            "macOS is asking whether {} may send notifications. Answer it, then try again.",
+            crate::platform::APP_NAME
+        )),
+        _ if said.is_empty() => Err("The notification could not be shown.".to_string()),
+        _ => Err(format!("The notification could not be shown: {said}.")),
+    }
+}
+
+/// The texts are passed as arguments, never pasted into the script, so
+/// nothing in a request's title can run as AppleScript.
+fn show_with_applescript(title: &str, subtitle: &str, body: &str) -> Result<(), String> {
     Command::new("osascript")
         .args([
             "-e",

@@ -562,10 +562,14 @@ pub fn SettingsScreen() -> Element {
                             button {
                                 class: "action",
                                 "data-testid": "notify-test",
-                                onclick: move |_| {
-                                    notify_problem.set(
-                                        platform::notify(platform::APP_NAME, "Test", "Notifications are working.").err(),
-                                    );
+                                // Off the interface's thread: macOS may be
+                                // asking whether the app may notify at all.
+                                onclick: move |_| async move {
+                                    let shown = crate::state::blocking(|| {
+                                        platform::notify(platform::APP_NAME, "Test", "Notifications are working.", None)
+                                    })
+                                    .await;
+                                    notify_problem.set(shown.err());
                                 },
                                 "Send a test notification"
                             }

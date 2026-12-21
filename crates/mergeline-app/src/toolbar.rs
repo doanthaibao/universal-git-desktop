@@ -166,6 +166,15 @@ pub fn NoticeBar() -> Element {
                     }
                     "{notice.text}"
                 }
+                if notice.action == Some(crate::state::NoticeAction::ForcePush) {
+                    button {
+                        class: "dismiss",
+                        "data-testid": "notice-force-push",
+                        title: "Replace the branch on the remote with yours; asks first",
+                        onclick: move |_| async move { state.ask_force_push().await },
+                        "Force push…"
+                    }
+                }
                 button {
                     class: "dismiss",
                     aria_label: "Dismiss message",

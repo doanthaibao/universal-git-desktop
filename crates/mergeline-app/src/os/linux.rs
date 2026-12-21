@@ -147,21 +147,75 @@ pub fn run_in_terminal(name: &str, script: &str) -> std::io::Result<()> {
         .map(drop)
 }
 
+/// The arguments for `notify-send`. With `wait_for_click` it stays until
+/// the notification is closed and prints `default` if it was clicked.
+fn notify_arguments(title: &str, subtitle: &str, body: &str, wait_for_click: bool) -> Vec<String> {
+    let mut arguments = vec![
+        "--app-name".to_string(),
+        crate::platform::APP_NAME.to_string(),
+    ];
+    if wait_for_click {
+        arguments.extend(["--action=default=Open".to_string(), "--wait".to_string()]);
+    }
+    arguments.extend([
+        "--".to_string(),
+        title.to_string(),
+        format!("{subtitle}\n{body}"),
+    ]);
+    arguments
+}
+
 /// Shows a notification through `notify-send`, which desktops ship with
 /// their notification service. The texts are arguments, never a script.
-pub fn show_notification(title: &str, subtitle: &str, body: &str) -> Result<(), String> {
+///
+/// With `click`, `notify-send` is asked to wait and say whether the
+/// notification was clicked (it can since libnotify 0.7.10); a thread
+/// waits with it and writes the request where the app looks. An older
+/// `notify-send` refuses those options, and the notification is shown
+/// without them.
+pub fn show_notification(
+    title: &str,
+    subtitle: &str,
+    body: &str,
+    click: Option<&super::Click>,
+) -> Result<(), String> {
     let send = on_path("notify-send")
         .ok_or("Notifications need notify-send (the libnotify tools), which is not installed.")?;
-    Command::new(send)
-        .arg("--app-name")
-        .arg(crate::platform::APP_NAME)
-        .arg("--")
-        .arg(title)
-        .arg(format!("{subtitle}\n{body}"))
-        .stdin(std::process::Stdio::null())
-        .spawn()
-        .map(drop)
-        .map_err(|err| format!("The notification could not be shown: {err}."))
+    let plain = {
+        let send = send.clone();
+        let arguments = notify_arguments(title, subtitle, body, false);
+        move || {
+            Command::new(send)
+                .args(arguments)
+                .stdin(std::process::Stdio::null())
+                .spawn()
+                .map(drop)
+                .map_err(|err| format!("The notification could not be shown: {err}."))
+        }
+    };
+    let Some(click) = click else {
+        return plain();
+    };
+    let arguments = notify_arguments(title, subtitle, body, true);
+    let (request, file) = (click.request.to_string(), click.file.to_path_buf());
+    std::thread::spawn(move || {
+        let waited = Command::new(send)
+            .args(arguments)
+            .stdin(std::process::Stdio::null())
+            .output();
+        match waited {
+            Ok(output) if output.status.success() => {
+                if String::from_utf8_lossy(&output.stdout).trim() == "default" {
+                    let _ = std::fs::write(file, request);
+                }
+            }
+            // An older notify-send, or one that could not wait: show it plainly.
+            _ => {
+                let _ = plain();
+            }
+        }
+    });
+    Ok(())
 }
 
 /// Installing an update from inside the app: not written yet, so the app
@@ -228,6 +282,19 @@ mod tests {
         let last = command("GNOME Terminal").pop().unwrap();
         assert!(last.contains("sh '/tmp/mergeline-sign-in-gh.sh'"), "{last}");
         assert!(last.contains("exec"), "{last}");
+    }
+
+    #[test]
+    fn a_notification_that_leads_somewhere_waits_to_hear_of_a_click() {
+        let plain = notify_arguments("Review requested", "acme/app#7", "Add search", false);
+        assert!(!plain.iter().any(|a| a == "--wait"));
+        let waiting = notify_arguments("Review requested", "acme/app#7", "Add search", true);
+        assert!(waiting.contains(&"--action=default=Open".to_string()));
+        assert!(waiting.contains(&"--wait".to_string()));
+        // The texts come after `--`, so a title starting with a dash is a title.
+        let dash = waiting.iter().position(|a| a == "--").unwrap();
+        assert_eq!(waiting[dash + 1], "Review requested");
+        assert_eq!(waiting[dash + 2], "acme/app#7\nAdd search");
     }
 
     #[test]

@@ -232,6 +232,7 @@ async fn handle_window_event(
         "fetch" => state.remote(RemoteOp::Fetch).await,
         "pull" => state.remote(RemoteOp::Pull).await,
         "push" => state.remote(RemoteOp::Push).await,
+        "force-push" => state.ask_force_push().await,
         "1" | "2" => {
             // Settings, the guide and Clone draw over the repository; a tab
             // chosen from the menu or keyboard is meant to be seen.
@@ -351,6 +352,31 @@ fn App() -> Element {
         let mut events = document::eval(WINDOW_EVENTS);
         while let Ok(event) = events.recv::<String>().await {
             handle_window_event(state, reviews, tour, &event).await;
+        }
+    });
+
+    // A clicked notification leaves word of the request it was about; the
+    // app opens that request and comes forward. Looked for often, since the
+    // click may come while the app is already in front.
+    use_future(move || async move {
+        loop {
+            if let Some(request) = platform::take_notification_click() {
+                let mut state = state;
+                state.settings_open.set(false);
+                state.guide_open.set(false);
+                state.clone_open.set(false);
+                state.account_menu.set(false);
+                // The end-to-end check runs beside someone's own work, and
+                // must not take the screen from it.
+                if std::env::var_os("MERGELINE_E2E").is_none() {
+                    let window = dioxus::desktop::window();
+                    window.set_minimized(false);
+                    window.set_visible(true);
+                    window.set_focus();
+                }
+                reviews.open_notified(&request).await;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(600)).await;
         }
     });
 

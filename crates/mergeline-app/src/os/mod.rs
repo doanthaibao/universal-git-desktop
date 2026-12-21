@@ -13,6 +13,16 @@ mod system;
 #[path = "linux.rs"]
 mod system;
 
+/// Where a click on a notification leads. Each system's notification
+/// writes `request` into `file` when it is clicked; the app watches for
+/// that file, opens the request it names, and comes forward.
+pub struct Click<'a> {
+    /// Which request the notification is about, as the app stores it.
+    pub request: &'a str,
+    /// The file the app watches for.
+    pub file: &'a std::path::Path,
+}
+
 pub use system::{
     EDITORS, FILE_MANAGER, TERMINALS, app_installed, launch_app, open_in_browser, reveal,
     run_in_terminal, shortcut, show_notification, update,
