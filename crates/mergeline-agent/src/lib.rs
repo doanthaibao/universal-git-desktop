@@ -69,7 +69,11 @@ pub struct AgentCommand {
 
 impl AgentCommand {
     pub(crate) fn acp_agent(&self) -> AcpAgent {
-        AcpAgent::new(AcpAgentConfig::new(&self.program).args(self.args.iter().cloned()))
+        let config = AcpAgentConfig::new(&self.program).args(self.args.iter().cloned());
+        match detect::child_path() {
+            Some(path) => AcpAgent::new(config.env("PATH", path)),
+            None => AcpAgent::new(config),
+        }
     }
 }
 

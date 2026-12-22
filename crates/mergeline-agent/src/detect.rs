@@ -61,13 +61,56 @@ pub struct AgentSetup {
     pub command: Option<AgentCommand>,
 }
 
+/// Folders that a desktop app's short PATH commonly leaves out.
+#[cfg(target_os = "macos")]
+const EXTRA_FOLDERS: &[&str] = &["/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin"];
+#[cfg(all(unix, not(target_os = "macos")))]
+const EXTRA_FOLDERS: &[&str] = &["/usr/local/bin", "/home/linuxbrew/.linuxbrew/bin"];
+#[cfg(windows)]
+const EXTRA_FOLDERS: &[&str] = &[];
+
+/// Directories checked for agents and their adapters. An explicit override
+/// replaces the list, which lets tests present a controlled machine.
+fn search_folders() -> Vec<PathBuf> {
+    if let Some(only) = std::env::var_os("MERGELINE_TOOL_DIRS") {
+        return std::env::split_paths(&only).collect();
+    }
+    let mut folders: Vec<PathBuf> = EXTRA_FOLDERS.iter().map(PathBuf::from).collect();
+    if let Some(home) = std::env::var_os("HOME") {
+        let home = PathBuf::from(home);
+        for folder in [
+            ".local/bin",
+            ".npm-global/bin",
+            ".volta/bin",
+            ".bun/bin",
+            ".cargo/bin",
+            ".asdf/shims",
+            ".local/share/mise/shims",
+        ] {
+            folders.push(home.join(folder));
+        }
+        // Node managers keep global npm tools under a version-specific bin.
+        if let Ok(versions) = std::fs::read_dir(home.join(".nvm/versions/node")) {
+            folders.extend(versions.flatten().map(|version| version.path().join("bin")));
+        }
+    }
+    if let Some(path) = std::env::var_os("PATH") {
+        folders.extend(std::env::split_paths(&path));
+    }
+    folders
+}
+
+/// The PATH to give an agent too: adapters such as Claude's need to find the
+/// signed-in CLI after the app has located the adapter itself.
+pub(crate) fn child_path() -> Option<String> {
+    std::env::join_paths(search_folders())
+        .ok()
+        .map(|path| path.to_string_lossy().into_owned())
+}
+
 /// Where a program was found, so overrides can point anywhere.
 fn on_path(program: &str) -> Option<PathBuf> {
-    // MERGELINE_TOOL_DIRS replaces the search path in tests, as it does for
-    // the forge tools.
-    let path = std::env::var_os("MERGELINE_TOOL_DIRS").or_else(|| std::env::var_os("PATH"))?;
-    mergeline_core::programs::candidates(std::env::split_paths(&path), program)
-        .find(|path| path.is_file())
+    mergeline_core::programs::candidates(search_folders(), program).find(|path| path.is_file())
 }
 
 /// How one agent is started. The adapter's own program comes first; when it

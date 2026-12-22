@@ -4,6 +4,13 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.22.2
+
+- AI agents are now found when Universal Git Desktop is launched from the
+  macOS desktop, even when their tools are installed in Homebrew, Node
+  manager or user bin folders outside the app's short PATH. The app passes
+  the expanded path to the agent so it can also find its signed-in CLI.
+
 ## 0.22.1
 
 - Recent repositories synced from another computer are skipped when their
