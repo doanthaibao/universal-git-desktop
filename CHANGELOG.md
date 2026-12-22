@@ -4,6 +4,12 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.22.1
+
+- Recent repositories synced from another computer are skipped when their
+  paths do not exist on this one. This prevents a Windows path such as
+  `C:\Work\project` from being opened on macOS at startup.
+
 ## 0.22.0
 
 - Force push. Amending a commit that was already pushed leaves a branch

@@ -56,10 +56,27 @@ pub(crate) fn config_dir() -> Option<PathBuf> {
 
 /// Recently opened repositories, most recent first.
 pub fn load_recent() -> Vec<PathBuf> {
-    config_dir()
-        .and_then(|dir| std::fs::read_to_string(dir.join("recent.json")).ok())
+    let Some(dir) = config_dir() else {
+        return Vec::new();
+    };
+    let file = dir.join("recent.json");
+    let Some(mut recent) = std::fs::read_to_string(&file)
+        .ok()
         .and_then(|text| serde_json::from_str::<Vec<PathBuf>>(&text).ok())
-        .unwrap_or_default()
+    else {
+        return Vec::new();
+    };
+    // Recent paths are synced between machines, but an absolute path from
+    // another OS (for example C:\\Work on macOS) cannot be opened here.
+    // Drop unavailable entries before startup can try to open one.
+    let previous_len = recent.len();
+    recent.retain(|path| path.is_dir());
+    if recent.len() != previous_len
+        && let Ok(text) = serde_json::to_string_pretty(&recent)
+    {
+        let _ = std::fs::write(file, text);
+    }
+    recent
 }
 
 /// Returns `recent` with `path` moved to the front, and saves the list.

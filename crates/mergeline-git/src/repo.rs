@@ -32,7 +32,13 @@ impl Repo {
         }
         let output =
             run(path, &["rev-parse", "--show-toplevel"], None, &[]).map_err(|err| match err {
-                GitError::Failed { .. } => not_a_repo(),
+                GitError::Failed { ref message, .. }
+                    if message
+                        .to_ascii_lowercase()
+                        .contains("not a git repository") =>
+                {
+                    not_a_repo()
+                }
                 other => other,
             })?;
         let root = output.stdout.trim_end_matches(['\n', '\r']);
