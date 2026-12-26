@@ -17,6 +17,16 @@ update.
   paths do not exist on this one. This prevents a Windows path such as
   `C:\Work\project` from being opened on macOS at startup.
 
+## 0.23.0
+
+- The app now notices changes made outside it — a file saved in an
+  editor, a checkout in a terminal — within a couple of seconds, without
+  needing the window to be refocused.
+- Merge conflicts can be resolved from the file's row: "Ours" keeps this
+  side, "Theirs" takes the incoming one, each after a confirmation that
+  says the merge can still be aborted. The file's diff pane explains the
+  choices. (A full three-way merge view is still to come.)
+
 ## 0.22.0
 
 - Force push. Amending a commit that was already pushed leaves a branch

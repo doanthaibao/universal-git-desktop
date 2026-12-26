@@ -115,6 +115,16 @@ impl Repo {
             .map(drop)
     }
 
+    /// Resolves one conflicted path with one side of the merge — "ours" is
+    /// the checked-out side's content, "theirs" the incoming one, as
+    /// `git checkout --ours|--theirs` names them — then marks it resolved.
+    /// During a rebase the names swap, as Git documents.
+    pub fn resolve_conflict(&self, entry: &StatusEntry, ours: bool) -> GitResult<()> {
+        let side = if ours { "--ours" } else { "--theirs" };
+        self.git(&["checkout", side, "--", &entry.path])?;
+        self.git(&["add", "--", &entry.path]).map(drop)
+    }
+
     /// Commits what is staged, or rewrites the last commit when `amend` is set.
     /// Returns the new commit's id.
     pub fn commit(&self, message: &str, amend: bool) -> GitResult<String> {

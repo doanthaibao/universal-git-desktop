@@ -28,6 +28,18 @@ fn git(dir: &Path, args: &[&str]) -> String {
 }
 
 /// A new repository on branch `main` with a committer identity.
+/// `git` for commands expected to fail, like a merge that conflicts.
+fn git_any(dir: &Path, args: &[&str]) {
+    let output = Command::new("git")
+        .current_dir(dir)
+        .args(args)
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_SYSTEM", "/dev/null")
+        .output()
+        .expect("git runs");
+    assert!(!output.status.success(), "git {args:?} should have failed");
+}
+
 fn init(dir: &Path) -> Repo {
     git(dir, &["init", "-q", "-b", "main"]);
     git(dir, &["config", "user.name", "Test User"]);
@@ -550,6 +562,65 @@ fn a_force_push_replaces_an_amended_commit_but_not_someone_elses_work() {
         "their commit was never part of this branch"
     );
     assert_eq!(on_origin(), theirs_on_origin, "the upstream is untouched");
+}
+
+#[test]
+fn a_conflict_is_resolved_with_either_side() {
+    let tmp = TempDir::new().unwrap();
+    let dir = tmp.path();
+    let repo = init(dir);
+    write(dir, "f.txt", "base\n");
+    commit_all(dir, "base");
+    git(dir, &["checkout", "-qb", "theirs"]);
+    write(dir, "f.txt", "theirs\n");
+    commit_all(dir, "their side");
+    git(dir, &["checkout", "-q", "-"]);
+    write(dir, "f.txt", "ours\n");
+    commit_all(dir, "our side");
+    git_any(dir, &["merge", "theirs"]);
+
+    let status = repo.status().unwrap();
+    let entry = status
+        .entries
+        .iter()
+        .find(|entry| entry.conflicted)
+        .expect("the merge left a conflict")
+        .clone();
+    assert_eq!(entry.path, "f.txt");
+    assert!(
+        std::fs::read_to_string(dir.join("f.txt"))
+            .unwrap()
+            .contains("<<<<<<<"),
+        "the markers are in the file until it is resolved"
+    );
+
+    // Ours keeps this branch's side and marks the file resolved.
+    repo.resolve_conflict(&entry, true).unwrap();
+    assert_eq!(
+        std::fs::read_to_string(dir.join("f.txt")).unwrap(),
+        "ours\n"
+    );
+    // Ours is this branch's own commit, so once resolved the file is
+    // simply clean; theirs leaves a staged change against it.
+    let status = repo.status().unwrap();
+    assert!(!status.entries.iter().any(|entry| entry.conflicted));
+    assert!(!status.entries.iter().any(|entry| entry.path == "f.txt"));
+
+    // The merge can still be aborted; then theirs is tried the same way.
+    git(dir, &["merge", "--abort"]);
+    git_any(dir, &["merge", "theirs"]);
+    let entry = repo
+        .status()
+        .unwrap()
+        .entries
+        .into_iter()
+        .find(|entry| entry.conflicted)
+        .unwrap();
+    repo.resolve_conflict(&entry, false).unwrap();
+    assert_eq!(
+        std::fs::read_to_string(dir.join("f.txt")).unwrap(),
+        "theirs\n"
+    );
 }
 
 #[test]

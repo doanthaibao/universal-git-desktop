@@ -162,6 +162,8 @@ fn FileRow(entry: StatusEntry, side: DiffSide, is_selected: bool) -> Element {
     };
     let for_toggle = entry.clone();
     let for_discard = entry.clone();
+    let for_ours = entry.clone();
+    let for_theirs = entry.clone();
     rsx! {
         div {
             class: if is_selected { "change selected" } else { "change" },
@@ -180,7 +182,33 @@ fn FileRow(entry: StatusEntry, side: DiffSide, is_selected: bool) -> Element {
                 "{name}"
             }
             span { class: "row-actions",
-                if side == DiffSide::Unstaged {
+                if entry.conflicted {
+                    button {
+                        class: "mini",
+                        tabindex: "-1",
+                        "data-testid": "resolve-ours",
+                        title: "Keep this side of the conflict and mark the file resolved",
+                        aria_label: "Resolve {entry.path} with ours",
+                        onclick: move |e| {
+                            e.stop_propagation();
+                            state.ask_resolve(for_ours.clone(), true);
+                        },
+                        "Ours"
+                    }
+                    button {
+                        class: "mini",
+                        tabindex: "-1",
+                        "data-testid": "resolve-theirs",
+                        title: "Take the incoming side of the conflict and mark the file resolved",
+                        aria_label: "Resolve {entry.path} with theirs",
+                        onclick: move |e| {
+                            e.stop_propagation();
+                            state.ask_resolve(for_theirs.clone(), false);
+                        },
+                        "Theirs"
+                    }
+                }
+                if side == DiffSide::Unstaged && !entry.conflicted {
                     button {
                         class: "mini danger",
                         tabindex: "-1",
@@ -384,6 +412,11 @@ fn DiffPane() -> Element {
                 if let Some(diff) = &diff {
                     span { class: "plus", "+{diff.model.added}" }
                     span { class: "minus", "−{diff.model.removed}" }
+                }
+            }
+            if state.status.read().entries.iter().any(|e| e.path == selected.path && e.conflicted) {
+                p { class: "hint", "data-testid": "conflict-hint",
+                    "This file is in a merge conflict. Pick Ours or Theirs beside its name, or edit it and Stage to mark it resolved."
                 }
             }
             match diff {

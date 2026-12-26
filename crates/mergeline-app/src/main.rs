@@ -270,6 +270,7 @@ fn App() -> Element {
 
     use_future(move || async move {
         agents.refresh();
+        state.watch_repo();
         if let Some(path) = startup_repo(&state) {
             state.open(path).await;
         }

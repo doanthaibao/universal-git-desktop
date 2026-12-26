@@ -186,11 +186,16 @@ under Settings > Accounts, then press "Sign in…" on its row.
 
 ## Limits to know about
 
-- Single hunks can be staged only in modified text files. New, deleted and
-  binary files are staged whole.
-- The app re-reads the repository when its window gets focus and after each
-  action. It does not watch files while in the background.
-- Conflicted files are listed, but there is no conflict resolution view.
+- Single hunks can be staged only in modified text files. A new or
+  deleted file is a single hunk — the whole file — by definition, so
+  staging it whole is the same thing; binary files cannot be split.
+- The app re-reads the repository when its window gets focus, after each
+  action, and every couple of seconds while a repository is open, so
+  changes made in another program appear on their own.
+- A conflicted file can be resolved with "Ours" or "Theirs" beside its
+  name, which asks first; editing it and staging marks it resolved too.
+  There is no three-way merge view — for that, open the file in your
+  editor or resolve on the command line.
 - Git is never given a terminal, so it cannot ask for a password or
   passphrase. Remotes need a credential helper or an SSH agent.
 - Images in descriptions and comments are not loaded; each is shown as a

@@ -442,6 +442,15 @@ async fn steps(repo: PathBuf, report: &mut impl FnMut(&str)) -> Step {
     .await?;
     report("returning to the window picks up changes made elsewhere");
 
+    // This time nothing is dispatched: the watcher itself sees the file.
+    std::fs::write(repo.join("watched.txt"), "appeared on its own\n").map_err(|e| e.to_string())?;
+    wait_for(
+        "the file the watcher found",
+        &exists(&row("watched.txt", "unstaged")),
+    )
+    .await?;
+    report("the app notices changes made while it is open, without being refocused");
+
     click("[data-testid=amend]").await?;
     wait_for(
         "the last message filled in",
@@ -574,6 +583,66 @@ async fn steps(repo: PathBuf, report: &mut impl FnMut(&str)) -> Step {
     )
     .await?;
     report("Fetch completes and says so");
+
+    // A merge conflict: either side can be kept from the file's row, and
+    // the merge can still be aborted afterwards.
+    std::fs::write(repo.join("clash.txt"), "base\n").map_err(|e| e.to_string())?;
+    git(&repo, &["add", "clash.txt"]);
+    git(&repo, &["commit", "-qm", "base clash"]);
+    git(&repo, &["checkout", "-qb", "clash-theirs"]);
+    std::fs::write(repo.join("clash.txt"), "theirs\n").map_err(|e| e.to_string())?;
+    git(&repo, &["add", "clash.txt"]);
+    git(&repo, &["commit", "-qm", "their side"]);
+    git(&repo, &["checkout", "-q", "main"]);
+    std::fs::write(repo.join("clash.txt"), "ours\n").map_err(|e| e.to_string())?;
+    git(&repo, &["add", "clash.txt"]);
+    git(&repo, &["commit", "-qm", "our side"]);
+    git(&repo, &["merge", "clash-theirs"]);
+    wait_for(
+        "the conflict offered on the file's row",
+        &exists("[data-testid=resolve-ours]"),
+    )
+    .await?;
+    click(&row("clash.txt", "unstaged")).await?;
+    wait_for(
+        "the hint saying how a conflict is resolved",
+        &exists("[data-testid=conflict-hint]"),
+    )
+    .await?;
+    click(&format!(
+        "{} [data-testid=resolve-ours]",
+        row("clash.txt", "unstaged")
+    ))
+    .await?;
+    wait_for("the confirmation", &exists("[data-testid=confirm]")).await?;
+    click("[data-testid=confirm-yes]").await?;
+    wait_until("the conflict resolved with our side", || {
+        git(&repo, &["diff", "--name-only", "--diff-filter=U"]).is_empty()
+            && std::fs::read_to_string(repo.join("clash.txt"))
+                .ok()
+                .as_deref()
+                == Some("ours\n")
+    })
+    .await?;
+    // Ours is this branch's own commit, so the resolved file is simply
+    // clean: the conflict row is gone.
+    wait_for(
+        "the conflict row gone",
+        &format!("!{}", exists("[data-testid=resolve-ours]")),
+    )
+    .await?;
+    report("a conflicted file is resolved with ours, after asking first");
+
+    // The merge is still open; aborting brings the conflict back.
+    git(&repo, &["merge", "--abort"]);
+    wait_until("the merge aborted", || {
+        git(&repo, &["status", "--porcelain"])
+            .lines()
+            .all(|l| !l.starts_with("UU "))
+    })
+    .await?;
+    git(&repo, &["branch", "-qD", "clash-theirs"]);
+    report("the merge could still be aborted after resolving");
 
     click("[data-testid=rail-home]").await?;
     wait_for("Home", &exists("[data-testid=welcome]")).await?;

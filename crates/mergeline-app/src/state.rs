@@ -67,6 +67,11 @@ pub enum NoticeAction {
 pub enum Pending {
     DiscardFile(StatusEntry),
     DiscardHunk(Box<(DiffFile, Hunk)>),
+    /// Resolve a conflicted file with one side of the merge.
+    ResolveConflict {
+        entry: StatusEntry,
+        ours: bool,
+    },
     ForceDeleteBranch(String),
     /// Replace the upstream branch with the local one.
     ForcePush,
@@ -165,6 +170,38 @@ impl RemoteOp {
         }
     }
 }
+
+/// What the file watcher compares between polls: the status Git reports,
+/// plus each changed file's size and modification time. `git status` sees
+/// only that a file changed, not that its content did; the stamps can.
+#[derive(PartialEq)]
+struct WatchFingerprint {
+    status: Status,
+    stamps: Vec<(u64, u64)>,
+}
+
+fn fingerprint(repo: &Repo) -> GitResult<WatchFingerprint> {
+    let status = repo.status()?;
+    let mut stamps = Vec::with_capacity(status.entries.len());
+    for entry in &status.entries {
+        let stamp = std::fs::metadata(repo.root().join(&entry.path))
+            .ok()
+            .and_then(|meta| meta.modified().ok().map(|time| (time, meta.len())))
+            .map(|(time, len)| {
+                let nanos = time
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|since| since.as_nanos() as u64)
+                    .unwrap_or(0);
+                (nanos, len)
+            })
+            .unwrap_or((0, 0));
+        stamps.push(stamp);
+    }
+    Ok(WatchFingerprint { status, stamps })
+}
+
+/// How often the repository is checked for changes made outside the app.
+const WATCH_EVERY: std::time::Duration = std::time::Duration::from_secs(2);
 
 /// Runs `work` on a background thread so the interface stays responsive.
 pub(crate) async fn blocking<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> T {
@@ -644,6 +681,34 @@ impl AppState {
         self.commit_diff.set(None);
     }
 
+    /// Watches the repository for changes made outside the app — a file
+    /// saved in an editor, a checkout in a terminal — and refreshes when it
+    /// sees one. The poll is `git status` plus a stat per changed file.
+    /// Runs for the life of the app; with no repository open it idles.
+    pub fn watch_repo(self) {
+        dioxus::core::spawn_forever(async move {
+            let mut last: Option<WatchFingerprint> = None;
+            loop {
+                tokio::time::sleep(WATCH_EVERY).await;
+                let Some(repo) = self.current_repo() else {
+                    last = None;
+                    continue;
+                };
+                let seen = blocking({
+                    let repo = repo.clone();
+                    move || fingerprint(&repo)
+                })
+                .await;
+                let Ok(seen) = seen else { continue };
+                if last.as_ref() == Some(&seen) {
+                    continue;
+                }
+                last = Some(seen);
+                self.refresh().await;
+            }
+        });
+    }
+
     /// Re-reads the status and whatever the visible tab shows.
     pub async fn refresh(mut self) {
         let Some(repo) = self.current_repo() else {
@@ -730,6 +795,25 @@ impl AppState {
 
     pub async fn unstage_all(self) {
         self.change(|repo| repo.unstage_all()).await;
+    }
+
+    /// Asks before resolving a conflicted file with one side of the merge.
+    /// The other side's lines leave the file; until the merge is committed
+    /// the conflict can still be brought back in Terminal.
+    pub fn ask_resolve(mut self, entry: StatusEntry, ours: bool) {
+        let (side, other) = if ours {
+            ("ours", "theirs")
+        } else {
+            ("theirs", "ours")
+        };
+        self.confirm.set(Some(Confirm {
+            title: format!("Resolve {} with {side}?", entry.path),
+            body: format!(
+                "The file keeps the {side} side; the {other} side's lines are discarded.                  Until the merge is committed, the conflict can still be brought back with                  \"git merge --abort\" in Terminal."
+            ),
+            action_label: "Resolve",
+            pending: Pending::ResolveConflict { entry, ours },
+        }));
     }
 
     /// Asks before discarding a file's unstaged changes.
@@ -831,6 +915,10 @@ impl AppState {
         match confirm.pending {
             Pending::DiscardFile(entry) => {
                 self.change(move |repo| repo.discard(&entry)).await;
+            }
+            Pending::ResolveConflict { entry, ours } => {
+                self.change(move |repo| repo.resolve_conflict(&entry, ours))
+                    .await;
             }
             Pending::DiscardHunk(target) => {
                 let (file, hunk) = *target;

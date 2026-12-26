@@ -49,8 +49,9 @@ The left side lists Staged files (what the next commit will contain) and Changes
 - Stage part of a file with "Stage hunk" above a block of changes, or put the cursor in the block and press s.
 - Write a message and press "Commit" (⌘↩ in the message box). Tick "Amend the last commit" to change the previous commit instead; if that commit is already on the remote, the app says the next push will have to be a force push. "Write with AI" has the agent draft the message from the staged changes — the AI agents chapter.
 - "Discard" throws a file's or a block's changes away. This cannot be undone, so the app always asks first.
+- A file in a merge conflict shows "Ours" and "Theirs" beside its name; each asks before it resolves the file, and says the merge can still be aborted. Editing the file and staging it marks it resolved too.
 
-Single blocks can be staged only in files that were modified. A new, deleted or binary file is staged as a whole.
+Single blocks can be staged only in modified text files. A new or deleted file is one block — the whole file — by definition, and a binary file cannot be split.
 
 ## AI agents
 
