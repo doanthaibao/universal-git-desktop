@@ -109,7 +109,7 @@ cargo run --release -p mergeline-app -- ~/code/project
   version on GitLab (one per push), an earlier commit on GitHub and
   Bitbucket.
 - Mark files of a request as viewed. A file whose diff changes afterwards
-  shows as unviewed again. The marks are kept on this Mac only.
+  shows as unviewed again. The marks are kept on this computer only.
 
 ![Settings in the light theme](docs/screenshots/settings.png)
 
@@ -224,11 +224,12 @@ under Settings > Accounts, then press "Sign in…" on its row.
   listed under Windows PowerShell, and a click opens the request only for
   about a minute after one appears.
 - The inbox reads up to 1,000 requests per GitHub search — the search
-  API's own cap — and 1,000 per GitLab list. On Bitbucket, reviewer
-  requests are found by scanning each repository in your workspaces,
-  which is slower the more you have.
-- Released for macOS only so far. The app also builds and opens on Windows
-  and Linux, where several parts are not written yet; see
+  API's own cap — and 5,000 per GitLab or Bitbucket list. On Bitbucket,
+  reviewer requests are found by scanning each repository in your
+  workspaces, asked a few at a time; there is no endpoint that lists them
+  across repositories, so it is slower the more you have.
+- Released for macOS, Windows and Linux. On Linux the `.deb` package and
+  updating from inside the app are not written yet; see
   [docs/PLAN.md](docs/PLAN.md).
 
 ## Checks

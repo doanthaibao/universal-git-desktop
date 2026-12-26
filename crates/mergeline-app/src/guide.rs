@@ -203,7 +203,7 @@ pub const GUIDE: &[Section] = &[
                 "In a request's Files, tick the box beside a file, or press v with the cursor in that file, once you have read it. The count at the top shows how far you are.",
             ),
             Part::Text(
-                "If the file changes later, its mark clears by itself, so you know to look again. Marks are kept on this Mac only.",
+                "If the file changes later, its mark clears by itself, so you know to look again. Marks are kept on this computer only.",
             ),
         ],
     },

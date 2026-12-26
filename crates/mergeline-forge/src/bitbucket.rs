@@ -23,9 +23,11 @@ use crate::http::{Http, encode};
 use crate::{Forge, ForgeError, ForgeResult, RepoSummary};
 
 /// The most pages read for one list; Bitbucket pages hold up to 100 items.
-const MAX_PAGES: usize = 10;
+const MAX_PAGES: usize = 50;
 /// The most repositories of one workspace searched for review requests.
 const REPO_LIMIT: usize = 100;
+/// How many repositories are asked for review requests at once.
+const REVIEW_PARALLEL: usize = 8;
 
 pub struct Bitbucket {
     http: Http,
@@ -359,20 +361,49 @@ impl Bitbucket {
             ))?;
             pulls.extend(authored);
         }
-        // Reviewing, per repository: the only route the API offers.
+        // Reviewing, per repository: the only route the API offers. The
+        // repositories are asked a few at a time, since what takes long is
+        // the number of round trips, not the work.
         let query = encode(&format!("reviewers.uuid=\"{}\"", viewer.uuid));
+        let mut repos = Vec::new();
         for workspace in &workspaces {
-            let repos: Vec<Repo> = self.get_all(&format!(
+            let listed: Vec<Repo> = self.get_all(&format!(
                 "repositories/{}?role=member",
                 encode(&workspace.slug)
             ))?;
-            for repo in repos.iter().take(REPO_LIMIT) {
-                let reviewing: Vec<Pull> = self.get_all(&format!(
-                    "repositories/{}/{}/pullrequests?state=OPEN&q={query}&fields={fields}",
-                    encode(&workspace.slug),
-                    encode(&repo.slug),
-                ))?;
-                pulls.extend(reviewing);
+            repos.extend(
+                listed
+                    .iter()
+                    .take(REPO_LIMIT)
+                    .map(|repo| (workspace.slug.clone(), repo.slug.clone())),
+            );
+        }
+        for chunk in repos.chunks(REVIEW_PARALLEL) {
+            let answers = std::thread::scope(|scope| {
+                chunk
+                    .iter()
+                    .map(|(workspace, slug)| {
+                        scope.spawn(|| {
+                            self.get_all::<Pull>(&format!(
+                                "repositories/{}/{}/pullrequests?state=OPEN&q={query}&fields={fields}",
+                                encode(workspace),
+                                encode(slug),
+                            ))
+                        })
+                    })
+                    .collect::<Vec<_>>()
+                    .into_iter()
+                    .map(|handle| {
+                        handle.join().unwrap_or_else(|_| {
+                            Err(ForgeError::Unexpected {
+                                detail: "a repository scan did not finish".to_string(),
+                            })
+                        })
+                    })
+                    .collect::<Vec<_>>()
+            });
+            for answer in answers {
+                pulls.extend(answer?);
             }
         }
         let mut seen = HashSet::new();

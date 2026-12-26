@@ -12,7 +12,7 @@ use crate::{ForgeError, ForgeResult};
 
 /// Items asked for per page, and the most pages read for one list.
 const PAGE_SIZE: usize = 100;
-const MAX_PAGES: usize = 10;
+const MAX_PAGES: usize = 50;
 /// The largest answer read, so a huge diff cannot exhaust memory.
 const MAX_BODY_BYTES: u64 = 64 * 1024 * 1024;
 /// The largest image read for showing in a description or comment.

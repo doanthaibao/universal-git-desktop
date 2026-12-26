@@ -14,7 +14,7 @@ import sys
 # The port this server was started on, so a body can point an image back
 # at it.
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 0
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
 SHA = "a" * 40
@@ -567,4 +567,6 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    HTTPServer(("127.0.0.1", int(sys.argv[1])), Handler).serve_forever()
+    # Threaded: the app asks Bitbucket's repositories for review requests a
+    # few at a time, and one connection at a time would starve the rest.
+    ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), Handler).serve_forever()
