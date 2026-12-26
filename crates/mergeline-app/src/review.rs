@@ -14,7 +14,7 @@ use crate::diff_view::{DiffView, ROW_HEIGHT, scroll_to};
 use crate::platform;
 use crate::review_state::{
     AuthorFilter, Pane, ReviewFilter, ReviewState, file_at, filtered, line_target, reviewed_word,
-    thread_rows,
+    since_threads, thread_rows,
 };
 
 /// Everything the agent needs to know about the open request, as prompt
@@ -1033,7 +1033,7 @@ fn FilesBar(total: usize, viewed: usize) -> Element {
                 span { class: "request-meta", "data-testid": "viewed-count", "{viewed} / {total} files viewed" }
             } else {
                 span { class: "request-meta", "data-testid": "viewed-count",
-                    "Comparing with an earlier version. Comments and viewed marks are on All changes."
+                    "Comparing with an earlier version. Comments are read-only; viewed marks are on All changes."
                 }
             }
         }
@@ -1063,10 +1063,10 @@ fn Files() -> Element {
             }
         };
     }
-    // While comparing, line numbers belong to another diff, so threads and
-    // the comment box are left out.
+    // While comparing, only threads on the head side still land on the right
+    // lines; the panel shows them read-only, with no comment box.
     let threads = if comparing {
-        Vec::new()
+        since_threads(&state.threads.read())
     } else {
         state.threads.read().clone()
     };
@@ -1172,8 +1172,22 @@ fn Files() -> Element {
                     }
                 }
             }
-            if !comparing {
-                section { class: "line-panel", aria_label: "Comments on the selected line", "data-testid": "line-panel",
+            section { class: "line-panel", aria_label: "Comments on the selected line", "data-testid": "line-panel",
+                if comparing {
+                    // Threads on the head side still land on their lines, but
+                    // a comment written here would carry the comparison's
+                    // numbers to the forge, so the box stays on All changes.
+                    for thread in here.iter().cloned() {
+                        ThreadView { key: "{thread.id}", thread }
+                    }
+                    p { class: "hint",
+                        if here.is_empty() {
+                            "Select a line to read its comments. Commenting is on All changes."
+                        } else {
+                            "Read-only while comparing. Commenting is on All changes."
+                        }
+                    }
+                } else {
                     match target.as_ref().and_then(|target| target.anchor()) {
                         Some(anchor) => rsx! {
                             p { class: "thread-place", "data-testid": "line-place",

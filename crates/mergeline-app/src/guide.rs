@@ -192,7 +192,7 @@ pub const GUIDE: &[Section] = &[
                 "After a request is updated, you usually want to see only what is new. In Files, the Showing menu narrows the diff to what changed since an earlier point: a stored version on GitLab (one per push), or an earlier commit on GitHub and Bitbucket.",
             ),
             Part::Text(
-                "While comparing, comments and viewed marks are hidden, because they belong to the whole diff. Choose \"All changes\" to get them back.",
+                "While comparing, comments on the request's head still mark their lines and open read-only in the side panel — replying works, but a new comment would carry the comparison's line numbers to the forge, so the comment box waits for \"All changes\". Viewed marks belong to the whole diff and are hidden while comparing too.",
             ),
         ],
     },

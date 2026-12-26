@@ -148,6 +148,27 @@ pub fn thread_rows(diff: &LoadedDiff, threads: &[Thread]) -> HashMap<usize, Vec<
     rows
 }
 
+/// The threads that can be shown against a "since" diff. Both diffs count
+/// the new side in the request's head, so new-side anchors land on the same
+/// lines. Old-side anchors count lines of the request's base instead, which
+/// the comparison's old side — an earlier version — does not have, so they
+/// would land on the wrong rows and are left out.
+pub fn since_threads(threads: &[Thread]) -> Vec<Thread> {
+    threads
+        .iter()
+        .filter(|thread| {
+            matches!(
+                thread.anchor,
+                Some(Anchor {
+                    side: Side::New,
+                    ..
+                })
+            )
+        })
+        .cloned()
+        .collect()
+}
+
 /// Decides which requests to announce, and records what was seen.
 ///
 /// `answers` holds, for each host that answered, the requests now asking for
@@ -1168,6 +1189,31 @@ rename to new.rs
             "an unchanged line answers to both sides"
         );
         assert_eq!(rows.len(), 3, "a line outside the diff has no row");
+    }
+
+    #[test]
+    fn a_comparison_keeps_only_the_threads_on_the_head_side() {
+        let thread = |line, side| Thread {
+            id: String::new(),
+            anchor: Some(Anchor {
+                path: "a.rs".into(),
+                line,
+                side,
+            }),
+            comments: Vec::new(),
+            can_reply: true,
+            resolution: None,
+        };
+        let kept = since_threads(&[
+            thread(2, Side::New),
+            thread(2, Side::Old),
+            Thread {
+                anchor: None,
+                ..thread(1, Side::New)
+            },
+        ]);
+        assert_eq!(kept.len(), 1);
+        assert_eq!(kept[0].anchor.as_ref().unwrap().side, Side::New);
     }
 }
 

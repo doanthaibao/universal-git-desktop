@@ -1989,10 +1989,17 @@ async fn review_steps(report: &mut impl FnMut(&str)) -> Step {
     )
     .await?;
     wait_for(
-        "comments set aside while comparing",
-        &format!("!{}", exists("[data-testid=line-panel]")),
+        "the comments still on their lines while comparing",
+        &text_is(".diff-window .row.added [data-testid=thread-mark]", "3"),
     )
     .await?;
+    click(".diff-window .row.added").await?;
+    wait_for("the line's threads readable", &count(panel_threads, 2)).await?;
+    if js("return !!document.querySelector('[data-testid=line-comment-box]');").await?
+        == Value::Bool(true)
+    {
+        return Err("a comment box while comparing: its numbers are not the forge's".to_string());
+    }
     wait_for(
         "the reason shown",
         &text_has(
@@ -2110,6 +2117,11 @@ async fn review_steps(report: &mut impl FnMut(&str)) -> Step {
         &text_has(".diff-window .row.removed .code", "newer log"),
     )
     .await?;
+    wait_for(
+        "the old-side comment kept off the comparison",
+        &format!("!{}", exists(".diff-window [data-testid=thread-mark]")),
+    )
+    .await?;
     choose("[data-testid=showing]", "").await?;
     wait_for(
         "the whole merge request again",
@@ -2216,6 +2228,11 @@ async fn review_steps(report: &mut impl FnMut(&str)) -> Step {
     wait_for(
         "what changed since that commit",
         &text_has(".diff-window .row.removed .code", "dark = false"),
+    )
+    .await?;
+    wait_for(
+        "the comment still on its line, reply counted",
+        &text_is(".diff-window .row.added [data-testid=thread-mark]", "2"),
     )
     .await?;
     choose("[data-testid=showing]", "").await?;

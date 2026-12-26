@@ -212,9 +212,12 @@ under Settings > Accounts, then press "Sign in…" on its row.
   squashing by the project's own method; on Bitbucket, no word on conflicts
   before the merge is tried. A merged request cannot be reverted from the
   app.
-- While a diff is compared with an earlier version, comments and viewed
-  marks are set aside; they belong to the request's whole diff. The
-  comparison always runs to the request's current head.
+- While a diff is compared with an earlier version, comments on the
+  request's head still mark their lines and can be read, but replying is
+  the only writing offered — a new comment would carry the comparison's
+  line numbers to the forge. Viewed marks belong to the whole diff and
+  stay on "All changes". The comparison always runs to the request's
+  current head.
 - GitHub has no "unapprove": taking an approval back dismisses it, which
   GitHub allows only with write access to the repository.
 - Notifications arrive only while the app is running. On Windows they are
