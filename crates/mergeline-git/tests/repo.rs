@@ -27,8 +27,6 @@ fn git(dir: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&output.stdout).into_owned()
 }
 
-/// A new repository on branch `main` with a committer identity.
-
 /// File text with line endings normalized: Git for Windows checks files
 /// out with CRLF, so tests must not assume `\n`.
 fn text(dir: &Path, name: &str) -> String {
@@ -36,6 +34,8 @@ fn text(dir: &Path, name: &str) -> String {
         .unwrap()
         .replace("\r\n", "\n")
 }
+
+/// A new repository on branch `main` with a committer identity.
 
 /// `git` for commands expected to fail, like a merge that conflicts.
 fn git_any(dir: &Path, args: &[&str]) {

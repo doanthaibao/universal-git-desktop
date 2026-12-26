@@ -218,9 +218,10 @@ under Settings > Accounts, then press "Sign in…" on its row.
 - Notifications arrive only while the app is running. On Windows they are
   listed under Windows PowerShell, and a click opens the request only for
   about a minute after one appears.
-- The inbox reads up to 100 requests per GitHub search and 1,000 per GitLab
-  list. On Bitbucket, reviewer requests are found by scanning each
-  repository in your workspaces, which is slower the more you have.
+- The inbox reads up to 1,000 requests per GitHub search — the search
+  API's own cap — and 1,000 per GitLab list. On Bitbucket, reviewer
+  requests are found by scanning each repository in your workspaces,
+  which is slower the more you have.
 - Released for macOS only so far. The app also builds and opens on Windows
   and Linux, where several parts are not written yet; see
   [docs/PLAN.md](docs/PLAN.md).

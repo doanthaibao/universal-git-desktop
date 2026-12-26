@@ -281,10 +281,21 @@ impl GitHub {
     }
 
     fn search(&self, query: &str) -> ForgeResult<Vec<SearchItem>> {
-        let page: SearchPage = self
-            .http
-            .get(&format!("search/issues?q={}&per_page=100", encode(query)))?;
-        Ok(page.items)
+        // The search API returns at most 100 results a page and 1000 in
+        // all, so ten pages is the whole of what it will ever give.
+        let mut items = Vec::new();
+        for page in 1..=10 {
+            let batch: SearchPage = self.http.get(&format!(
+                "search/issues?q={}&per_page=100&page={page}",
+                encode(query)
+            ))?;
+            let last = batch.items.len() < 100;
+            items.extend(batch.items);
+            if last {
+                break;
+            }
+        }
+        Ok(items)
     }
 
     fn to_request(&self, item: SearchItem, viewer: &str, reviewed: bool) -> Request {

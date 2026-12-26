@@ -138,18 +138,18 @@ fn github_routes() -> Vec<(&'static str, u16, String)> {
     vec![
         ("GET /user", 200, json!({ "login": "Me" }).to_string()),
         (
-            "GET /search/issues?q=is%3Apr%20is%3Aopen%20involves%3AMe&per_page=100",
+            "GET /search/issues?q=is%3Apr%20is%3Aopen%20involves%3AMe&per_page=100&page=1",
             200,
             json!({ "items": [item(7, "ada", "Add search"), item(8, "me", "My own")] }).to_string(),
         ),
         (
-            "GET /search/issues?q=is%3Apr%20is%3Aopen%20review-requested%3AMe&per_page=100",
+            "GET /search/issues?q=is%3Apr%20is%3Aopen%20review-requested%3AMe&per_page=100&page=1",
             200,
             json!({ "items": [item(9, "bob", "Draft work"), item(7, "ada", "Add search")] })
                 .to_string(),
         ),
         (
-            "GET /search/issues?q=is%3Apr%20is%3Aopen%20reviewed-by%3AMe&per_page=100",
+            "GET /search/issues?q=is%3Apr%20is%3Aopen%20reviewed-by%3AMe&per_page=100&page=1",
             200,
             json!({ "items": [item(7, "ada", "Add search"), item(10, "cy", "Approved silently")] })
                 .to_string(),
@@ -712,6 +712,39 @@ fn long_lists_are_read_page_by_page() {
     ]);
     let forge = GitLab::new(&server.base, "example.test", "t");
     assert_eq!(forge.inbox().unwrap().len(), 130);
+}
+
+#[test]
+fn github_search_reads_every_page_the_api_will_give() {
+    let page = |from: u64, count: u64| {
+        json!({
+            "items": (from..from + count)
+                .map(|n| json!({
+                    "number": n, "title": format!("PR {n}"), "draft": false,
+                    "user": { "login": "ada" },
+                    "repository_url": "https://example.test/api/repos/acme/app",
+                    "html_url": format!("https://example.test/acme/app/pull/{n}"),
+                    "updated_at": "2026-01-02T03:04:05Z"
+                }))
+                .collect::<Vec<_>>()
+        })
+        .to_string()
+    };
+    let server = Server::start(vec![
+        ("GET /user", 200, json!({ "login": "me" }).to_string()),
+        (
+            "GET /search/issues?q=is%3Apr%20is%3Aopen%20review-requested%3Ame&per_page=100&page=1",
+            200,
+            page(1, 100),
+        ),
+        (
+            "GET /search/issues?q=is%3Apr%20is%3Aopen%20review-requested%3Ame&per_page=100&page=2",
+            200,
+            page(101, 30),
+        ),
+    ]);
+    let forge = GitHub::new(&server.base, "example.test", "t");
+    assert_eq!(forge.review_requests().unwrap().len(), 130);
 }
 
 // ---- Comparing versions ----------------------------------------------------
