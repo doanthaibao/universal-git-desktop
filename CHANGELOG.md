@@ -17,7 +17,7 @@ update.
   paths do not exist on this one. This prevents a Windows path such as
   `C:\Work\project` from being opened on macOS at startup.
 
-## 0.24.0
+## 0.24.1
 
 - The app now notices changes made outside it — a file saved in an
   editor, a checkout in a terminal — within a couple of seconds, without
