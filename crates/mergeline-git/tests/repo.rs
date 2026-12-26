@@ -613,7 +613,10 @@ fn a_conflict_is_resolved_with_either_side() {
     assert!(!status.entries.iter().any(|entry| entry.path == "f.txt"));
 
     // The merge can still be aborted; then theirs is tried the same way.
+    // The hard reset makes sure no stat-dirty file is in the way — on
+    // Windows a just-aborted tree can look modified to the next merge.
     git(dir, &["merge", "--abort"]);
+    git(dir, &["reset", "--hard", "-q", "HEAD"]);
     git_any(dir, &["merge", "theirs"]);
     let entry = repo
         .status()
