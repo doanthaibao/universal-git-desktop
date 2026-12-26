@@ -19,16 +19,6 @@ update.
 
 ## 0.24.0
 
-- The GitHub inbox now reads every page of its searches, up to the search
-  API's own cap of 1,000 requests, where it stopped at the first 100.
-  (GitLab and Bitbucket already read all their pages.)
-- Images in descriptions and comments load only when clicked — loading
-  one tells its server who is reading, so nothing loads on its own.
-  Addresses on the forge's own host are read with your sign-in;
-  anything else anonymously. Until then each image is a marked link.
-
-## 0.23.0
-
 - The app now notices changes made outside it — a file saved in an
   editor, a checkout in a terminal — within a couple of seconds, without
   needing the window to be refocused.
@@ -36,6 +26,13 @@ update.
   side, "Theirs" takes the incoming one, each after a confirmation that
   says the merge can still be aborted. The file's diff pane explains the
   choices. (A full three-way merge view is still to come.)
+- The GitHub inbox now reads every page of its searches, up to the search
+  API's own cap of 1,000 requests, where it stopped at the first 100.
+  (GitLab and Bitbucket already read all their pages.)
+- Images in descriptions and comments load only when clicked — loading
+  one tells its server who is reading, so nothing loads on its own.
+  Addresses on the forge's own host are read with your sign-in;
+  anything else anonymously. Until then each image is a marked link.
 
 ## 0.22.0
 
