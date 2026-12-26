@@ -675,6 +675,10 @@ impl Forge for GitLab {
         )
     }
 
+    fn image(&self, url: &str) -> ForgeResult<(String, Vec<u8>)> {
+        self.http.image(url)
+    }
+
     fn revoke_approval(&self, id: &RequestId) -> ForgeResult<()> {
         self.http
             .post(&format!("{}/unapprove", Self::request_path(id)), None)

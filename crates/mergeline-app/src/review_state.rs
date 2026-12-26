@@ -506,6 +506,54 @@ impl ReviewState {
         Some(client)
     }
 
+    /// Fetches an image a description or comment points at and swaps it
+    /// into the page. The click is the consent: nothing loads on its own.
+    /// The client whose forge the address belongs to reads it with its
+    /// credentials; any other reads it anonymously.
+    pub async fn load_image(self, url: String) {
+        let clients = self.clients.peek().clone();
+        let client = clients
+            .values()
+            .find(|client| mergeline_forge::on_forge_host(client.host(), &url))
+            .or_else(|| clients.values().next())
+            .cloned();
+        let Some(client) = client else { return };
+        let fetched = tokio::task::spawn_blocking({
+            let url = url.clone();
+            move || client.image(&url)
+        })
+        .await;
+        let outcome = match fetched {
+            Ok(Ok((mime, bytes))) if mime.starts_with("image/") => {
+                use base64::Engine;
+                let data = format!(
+                    "data:{mime};base64,{}",
+                    base64::engine::general_purpose::STANDARD.encode(&bytes)
+                );
+                Ok(data)
+            }
+            Ok(Ok(_)) => Err("the address did not answer with an image".to_string()),
+            Ok(Err(err)) => Err(err.to_string()),
+            Err(_) => Err("the image could not be read".to_string()),
+        };
+        let quoted = serde_json::to_string(&url).unwrap_or_default();
+        let script = match outcome {
+            Ok(data) => {
+                let image = serde_json::to_string(&data).unwrap_or_default();
+                format!(
+                    "document.querySelectorAll('a.md-image').forEach(a => {{ if (a.dataset.src === {quoted}) {{ const img = document.createElement('img'); img.className = 'md-image-loaded'; img.src = {image}; img.alt = a.textContent; a.replaceWith(img); }} }});"
+                )
+            }
+            Err(why) => {
+                let why = serde_json::to_string(&why).unwrap_or_default();
+                format!(
+                    "document.querySelectorAll('a.md-image').forEach(a => {{ if (a.dataset.src === {quoted}) {{ a.classList.remove('md-image'); a.title = 'Image unavailable'; a.textContent = a.textContent + ' (' + {why} + ')'; }} }});"
+                )
+            }
+        };
+        dioxus::document::eval(&script);
+    }
+
     fn client_for(&self, id: &RequestId) -> Option<Arc<dyn Forge>> {
         let account = Account {
             kind: id.kind,

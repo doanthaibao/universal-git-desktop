@@ -3,10 +3,19 @@
 //!
 //! The text comes from a forge and may be written by anyone, so nothing in it
 //! is trusted: raw HTML is shown as text, links keep only web and mail
-//! addresses, and images are not loaded (they would tell their server who is
-//! reading); each becomes a link to the image instead.
+//! addresses, and images are never loaded on their own (they would tell
+//! their server who is reading). Each becomes a marked link the app turns
+//! into a picture only when the reader clicks it.
 
-use pulldown_cmark::{CowStr, Event, LinkType, Options, Parser, Tag, TagEnd, html};
+use pulldown_cmark::{CowStr, Event, Options, Parser, Tag, TagEnd, html};
+
+/// Escapes text for use inside an HTML attribute the renderer writes.
+fn escape_attr(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('"', "&quot;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+}
 
 /// Whether a link may be followed: web and mail addresses only.
 fn safe(url: &str) -> bool {
@@ -21,8 +30,9 @@ pub fn to_html(markdown: &str) -> String {
     options.insert(Options::ENABLE_STRIKETHROUGH);
     options.insert(Options::ENABLE_TASKLISTS);
 
-    // One entry per open link or image: whether its closing tag is written.
-    let mut open: Vec<bool> = Vec::new();
+    // One entry per open link or image: whether its closing tag is written
+    // and whether it is the marked link an image becomes.
+    let mut open: Vec<(bool, bool)> = Vec::new();
     let mut events: Vec<Event> = Vec::new();
     for event in Parser::new_ext(markdown, options) {
         match event {
@@ -35,7 +45,7 @@ pub fn to_html(markdown: &str) -> String {
                 link_type,
             }) => {
                 let keep = safe(&dest_url);
-                open.push(keep);
+                open.push((keep, false));
                 if keep {
                     events.push(Event::Start(Tag::Link {
                         dest_url,
@@ -47,20 +57,28 @@ pub fn to_html(markdown: &str) -> String {
             }
             Event::Start(Tag::Image { dest_url, .. }) => {
                 let keep = safe(&dest_url);
-                open.push(keep);
+                open.push((keep, true));
                 if keep {
-                    events.push(Event::Start(Tag::Link {
-                        link_type: LinkType::Inline,
-                        dest_url,
-                        title: CowStr::Borrowed("An image; opens in your browser"),
-                        id: CowStr::Borrowed(""),
-                    }));
+                    // The app's click listener finds this marker, fetches
+                    // the picture and swaps it in; until then it reads as
+                    // a link, so the image is never loaded unasked.
+                    events.push(Event::Html(CowStr::from(format!(
+                        "<a class=\"md-image\" data-src=\"{}\" href=\"{}\" title=\"Load this image\">",
+                        escape_attr(&dest_url),
+                        escape_attr(&dest_url)
+                    ))));
                 }
                 events.push(Event::Text(CowStr::Borrowed("Image: ")));
             }
             Event::End(TagEnd::Link | TagEnd::Image) => {
-                if open.pop() == Some(true) {
-                    events.push(Event::End(TagEnd::Link));
+                if let Some((keep, image)) = open.pop()
+                    && keep
+                {
+                    if image {
+                        events.push(Event::Html(CowStr::Borrowed("</a>")));
+                    } else {
+                        events.push(Event::End(TagEnd::Link));
+                    }
                 }
             }
             other => events.push(other),
@@ -123,11 +141,13 @@ mod tests {
     }
 
     #[test]
-    fn images_are_not_loaded_but_linked() {
+    fn images_are_marked_for_a_click_and_never_loaded() {
         let html =
             to_html("![a chart](https://example.com/c.png) ![x](data:image/png;base64,AAAA)");
         assert!(!html.contains("<img"));
-        assert!(html.contains(r#"<a href="https://example.com/c.png""#));
+        assert!(html.contains(
+            r#"<a class="md-image" data-src="https://example.com/c.png" href="https://example.com/c.png""#
+        ));
         assert!(html.contains("Image: a chart</a>"));
         assert!(
             html.contains("Image: x") && !html.contains("data:image"),

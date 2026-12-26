@@ -10,6 +10,10 @@ Usage: mock_forge.py PORT
 import json
 import os
 import sys
+
+# The port this server was started on, so a body can point an image back
+# at it.
+PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 0
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
@@ -275,7 +279,7 @@ def github(method, path, query, body, accept):
     if path == pull and method == "GET":
         if "diff" in accept:
             return GH_DIFF
-        return {**gh_item(7, "ada", "Add search"), "body": "Adds a **search** helper.\n\n- [docs](https://example.test/docs)\n- <img src=x onerror=\"document.title='pwned'\">\n- [bad](javascript:document.title='pwned')",
+        return {**gh_item(7, "ada", "Add search"), "body": f"Adds a **search** helper.\n\n- [docs](https://example.test/docs)\n- ![shot](http://127.0.0.1:{PORT}/img.png)\n- <img src=x onerror=\"document.title='pwned'\">\n- [bad](javascript:document.title='pwned')",
                 "head": {"ref": "search", "sha": SHA}, "base": {"ref": "main", "sha": "b" * 40},
                 "mergeable": True, "mergeable_state": "clean"}
     if path == pull + "/commits":
@@ -456,6 +460,21 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(length) if length else b""
         body = json.loads(raw) if raw else {}
+        if parsed.path == "/img.png":
+            # An image a request's description points at, for the
+            # click-to-load check. Served before the sign-in check: the
+            # app asks for it anonymously, the way it would for any
+            # address outside the forge's own host.
+            data = bytes.fromhex(
+                "89504e470d0a1a0a0000000d494844520000000100000001080600000"
+                "01f15c4890000000d49444154789c626001000000ffff030000060005"
+                "57bfabd40000000049454e44ae426082")
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if parsed.path == "/update.dmg" and os.environ.get("MOCK_UPDATE_DMG"):
             # The self-update download: a real disk image, made by the harness.
             with open(os.environ["MOCK_UPDATE_DMG"], "rb") as held:

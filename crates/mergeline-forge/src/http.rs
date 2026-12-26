@@ -15,6 +15,8 @@ const PAGE_SIZE: usize = 100;
 const MAX_PAGES: usize = 10;
 /// The largest answer read, so a huge diff cannot exhaust memory.
 const MAX_BODY_BYTES: u64 = 64 * 1024 * 1024;
+/// The largest image read for showing in a description or comment.
+const MAX_IMAGE_BYTES: u64 = 8 * 1024 * 1024;
 
 pub(crate) struct Http {
     agent: Agent,
@@ -22,6 +24,29 @@ pub(crate) struct Http {
     host: String,
     base: String,
     headers: Vec<(&'static str, String)>,
+}
+
+/// The host an http(s) address points at, without its port.
+pub(crate) fn url_host(url: &str) -> Option<String> {
+    let rest = url
+        .strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))?;
+    let authority = rest.split(['/', '?', '#']).next()?;
+    let host = authority.rsplit('@').next()?.split(':').next()?;
+    (!host.is_empty()).then(|| host.to_ascii_lowercase())
+}
+
+/// Whether `url` is on `forge_host` or one of its subdomains — the only
+/// addresses a forge's credentials may be sent to.
+pub fn on_forge_host(forge_host: &str, url: &str) -> bool {
+    let Some(host) = url_host(url) else {
+        return false;
+    };
+    let forge = forge_host.to_ascii_lowercase();
+    host == forge
+        || host
+            .strip_suffix(&forge)
+            .is_some_and(|prefix| prefix.ends_with('.'))
 }
 
 /// Percent-encodes `text` for use as one path segment or query value.
@@ -169,6 +194,61 @@ impl Http {
 
     pub fn get_text(&self, path: &str, accept: &str) -> ForgeResult<String> {
         self.send("GET", path, Some(accept), None)
+    }
+
+    /// Reads an image a description or comment points at, as bytes with
+    /// its content type. An address on the forge's own host is read with
+    /// this client's credentials; anything else anonymously, so a token
+    /// never leaves the forge it belongs to.
+    pub fn image(&self, url: &str) -> ForgeResult<(String, Vec<u8>)> {
+        let network = |err: ureq::Error| ForgeError::Network {
+            host: self.host.clone(),
+            detail: err.to_string(),
+        };
+        let mut request = self.agent.get(url);
+        if on_forge_host(&self.host, url) {
+            for (name, value) in &self.headers {
+                request = request.header(*name, value);
+            }
+        }
+        let mut response = request.call().map_err(network)?;
+        let status = response.status().as_u16();
+        let content_type = response
+            .headers()
+            .get("content-type")
+            .and_then(|value| value.to_str().ok())
+            .map(|value| {
+                value
+                    .split(';')
+                    .next()
+                    .unwrap_or(value)
+                    .trim()
+                    .to_ascii_lowercase()
+            })
+            .filter(|value| {
+                value.starts_with("image/")
+                    && value
+                        .chars()
+                        .all(|c| c.is_ascii_alphanumeric() || "+/-._".contains(c))
+            })
+            .unwrap_or_else(|| "application/octet-stream".to_string());
+        let bytes = response
+            .body_mut()
+            .with_config()
+            .limit(MAX_IMAGE_BYTES)
+            .read_to_vec()
+            .map_err(network)?;
+        match status {
+            200..=299 => Ok((content_type, bytes)),
+            401 | 403 => Err(ForgeError::Unauthorized {
+                kind: self.kind,
+                host: self.host.clone(),
+            }),
+            _ => Err(ForgeError::Api {
+                status,
+                message: error_message(&String::from_utf8_lossy(&bytes)),
+            }),
+        }
     }
 
     /// Posts `body` (or nothing) and ignores what comes back.

@@ -3342,6 +3342,7 @@ dependencies = [
 name = "mergeline-app"
 version = "0.22.2"
 dependencies = [
+ "base64 0.22.1",
  "dioxus",
  "dirs 7.0.0",
  "embed-resource",

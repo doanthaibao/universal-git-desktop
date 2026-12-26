@@ -17,6 +17,16 @@ update.
   paths do not exist on this one. This prevents a Windows path such as
   `C:\Work\project` from being opened on macOS at startup.
 
+## 0.24.0
+
+- The GitHub inbox now reads every page of its searches, up to the search
+  API's own cap of 1,000 requests, where it stopped at the first 100.
+  (GitLab and Bitbucket already read all their pages.)
+- Images in descriptions and comments load only when clicked — loading
+  one tells its server who is reading, so nothing loads on its own.
+  Addresses on the forge's own host are read with your sign-in;
+  anything else anonymously. Until then each image is a marked link.
+
 ## 0.23.0
 
 - The app now notices changes made outside it — a file saved in an

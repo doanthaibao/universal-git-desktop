@@ -1708,7 +1708,7 @@ async fn review_steps(report: &mut impl FnMut(&str)) -> Step {
     wait_for(
         "only that one link",
         &count(
-            "[data-testid=conversation] .card:first-child [data-testid=prose] a",
+            "[data-testid=conversation] .card:first-child [data-testid=prose] a:not(.md-image)",
             1,
         ),
     )
@@ -1718,6 +1718,30 @@ async fn review_steps(report: &mut impl FnMut(&str)) -> Step {
         return Err("HTML from a description ran in the page".to_string());
     }
     report("opening a pull request shows its details, checks and conversation");
+
+    // The image is a marked link until it is clicked; the click fetches it
+    // and swaps the picture in.
+    wait_for(
+        "the image as a marked link, not yet loaded",
+        &exists("[data-testid=prose] a.md-image[data-src^='http://127.0.0.1']"),
+    )
+    .await?;
+    if js("return !!document.querySelector('[data-testid=prose] img')").await? == Value::Bool(true)
+    {
+        return Err("an image loaded without being clicked".to_string());
+    }
+    click("[data-testid=prose] a.md-image").await?;
+    wait_for(
+        "the clicked image swapped in",
+        &exists("[data-testid=prose] img.md-image-loaded"),
+    )
+    .await?;
+    wait_for(
+        "the picture itself",
+        "document.querySelector('[data-testid=prose] img.md-image-loaded')?.src.startsWith('data:image/png;base64,')",
+    )
+    .await?;
+    report("an image in a description loads only when clicked");
 
     wait_for(
         "an Approve button",

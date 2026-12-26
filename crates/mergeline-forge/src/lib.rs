@@ -20,6 +20,7 @@ use mergeline_core::review::{
 pub use bitbucket::Bitbucket;
 pub use github::GitHub;
 pub use gitlab::GitLab;
+pub use http::on_forge_host;
 
 /// Why a forge operation did not succeed.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -225,6 +226,12 @@ pub trait Forge: Send + Sync {
     /// merge goes through only if the request's head is still the commit
     /// `detail` shows, so nothing the user has not seen is merged.
     fn merge(&self, detail: &RequestDetail, method: MergeMethod) -> ForgeResult<()>;
+
+    /// Reads an image a description or comment points at, for showing it
+    /// inline once the user asks for it. Addresses on this forge's own
+    /// host are read with its credentials; anything else anonymously.
+    /// Answers the image's content type and bytes.
+    fn image(&self, url: &str) -> ForgeResult<(String, Vec<u8>)>;
 
     fn revoke_approval(&self, id: &RequestId) -> ForgeResult<()>;
 }

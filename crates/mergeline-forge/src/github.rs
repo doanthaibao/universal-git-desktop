@@ -795,6 +795,10 @@ impl Forge for GitHub {
     }
 
     /// GitHub has no "unapprove": the approving review is dismissed instead.
+    fn image(&self, url: &str) -> ForgeResult<(String, Vec<u8>)> {
+        self.http.image(url)
+    }
+
     fn revoke_approval(&self, id: &RequestId) -> ForgeResult<()> {
         let viewer = self.viewer()?.to_lowercase();
         let reviews = self.reviews(id)?;

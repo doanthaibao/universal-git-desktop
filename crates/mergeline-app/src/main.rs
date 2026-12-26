@@ -149,6 +149,15 @@ const WINDOW_EVENTS: &str = r#"
             dioxus.send(e.key.toLowerCase());
         }
     });
+    // An image in a description or comment loads only when clicked; the
+    // marked link keeps the browser from opening it first.
+    document.addEventListener('click', (e) => {
+        const a = e.target instanceof Element ? e.target.closest('a.md-image') : null;
+        if (!a) return;
+        e.preventDefault();
+        e.stopPropagation();
+        dioxus.send('img:' + a.dataset.src);
+    });
     await new Promise(() => {});
 "#;
 
@@ -158,6 +167,12 @@ async fn handle_window_event(
     tour: tour::TourState,
     event: &str,
 ) {
+    // A click on an image in a description or comment asks for the
+    // picture; it is fetched and swapped in, never loaded silently.
+    if let Some(url) = event.strip_prefix("img:") {
+        spawn(reviews.load_image(url.to_string()));
+        return;
+    }
     // While the tour shows, Escape ends it and nothing else reaches the app.
     if *tour.active.peek() {
         if event == "escape" {

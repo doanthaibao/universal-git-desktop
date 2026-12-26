@@ -198,8 +198,10 @@ under Settings > Accounts, then press "Sign in…" on its row.
   editor or resolve on the command line.
 - Git is never given a terminal, so it cannot ask for a password or
   passphrase. Remotes need a credential helper or an SSH agent.
-- Images in descriptions and comments are not loaded; each is shown as a
-  link. Loading one would tell its server who is reading.
+- Images in descriptions and comments are shown as links and load only
+  when clicked — loading one tells its server who is reading, so it waits
+  for you. Addresses on the forge's own host are read with your
+  sign-in; anything else anonymously.
 - Asking for changes works on GitHub and Bitbucket; GitLab's API has no
   such review. Editing and deleting comments is done on the forge.
 - A pull request cannot be deleted: GitHub and Bitbucket have no way to.

@@ -744,6 +744,10 @@ impl Forge for Bitbucket {
         )
     }
 
+    fn image(&self, url: &str) -> ForgeResult<(String, Vec<u8>)> {
+        self.http.image(url)
+    }
+
     fn revoke_approval(&self, id: &RequestId) -> ForgeResult<()> {
         self.http
             .delete(&format!("{}/approve", Self::pull_path(id)))
