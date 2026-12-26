@@ -4,19 +4,6 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
-## 0.22.2
-
-- AI agents are now found when Universal Git Desktop is launched from the
-  macOS desktop, even when their tools are installed in Homebrew, Node
-  manager or user bin folders outside the app's short PATH. The app passes
-  the expanded path to the agent so it can also find its signed-in CLI.
-
-## 0.22.1
-
-- Recent repositories synced from another computer are skipped when their
-  paths do not exist on this one. This prevents a Windows path such as
-  `C:\Work\project` from being opened on macOS at startup.
-
 ## 0.24.1
 
 - The app now notices changes made outside it — a file saved in an
@@ -33,6 +20,19 @@ update.
   one tells its server who is reading, so nothing loads on its own.
   Addresses on the forge's own host are read with your sign-in;
   anything else anonymously. Until then each image is a marked link.
+
+## 0.22.2
+
+- AI agents are now found when Universal Git Desktop is launched from the
+  macOS desktop, even when their tools are installed in Homebrew, Node
+  manager or user bin folders outside the app's short PATH. The app passes
+  the expanded path to the agent so it can also find its signed-in CLI.
+
+## 0.22.1
+
+- Recent repositories synced from another computer are skipped when their
+  paths do not exist on this one. This prevents a Windows path such as
+  `C:\Work\project` from being opened on macOS at startup.
 
 ## 0.22.0
 
