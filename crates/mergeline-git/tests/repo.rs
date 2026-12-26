@@ -35,8 +35,6 @@ fn text(dir: &Path, name: &str) -> String {
         .replace("\r\n", "\n")
 }
 
-/// A new repository on branch `main` with a committer identity.
-
 /// `git` for commands expected to fail, like a merge that conflicts.
 fn git_any(dir: &Path, args: &[&str]) {
     let output = Command::new("git")
@@ -49,6 +47,7 @@ fn git_any(dir: &Path, args: &[&str]) {
     assert!(!output.status.success(), "git {args:?} should have failed");
 }
 
+/// A new repository on branch `main` with a committer identity.
 fn init(dir: &Path) -> Repo {
     git(dir, &["init", "-q", "-b", "main"]);
     git(dir, &["config", "user.name", "Test User"]);
