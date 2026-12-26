@@ -605,10 +605,7 @@ fn a_conflict_is_resolved_with_either_side() {
 
     // Ours keeps this branch's side and marks the file resolved.
     repo.resolve_conflict(&entry, true).unwrap();
-    assert_eq!(
-        std::fs::read_to_string(dir.join("f.txt")).unwrap(),
-        "ours\n"
-    );
+    assert_eq!(text(dir, "f.txt"), "ours\n");
     // Ours is this branch's own commit, so once resolved the file is
     // simply clean; theirs leaves a staged change against it.
     let status = repo.status().unwrap();
