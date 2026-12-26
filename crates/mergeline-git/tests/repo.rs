@@ -28,6 +28,15 @@ fn git(dir: &Path, args: &[&str]) -> String {
 }
 
 /// A new repository on branch `main` with a committer identity.
+
+/// File text with line endings normalized: Git for Windows checks files
+/// out with CRLF, so tests must not assume `\n`.
+fn text(dir: &Path, name: &str) -> String {
+    std::fs::read_to_string(dir.join(name))
+        .unwrap()
+        .replace("\r\n", "\n")
+}
+
 /// `git` for commands expected to fail, like a merge that conflicts.
 fn git_any(dir: &Path, args: &[&str]) {
     let output = Command::new("git")
@@ -590,6 +599,7 @@ fn a_conflict_is_resolved_with_either_side() {
     assert!(
         std::fs::read_to_string(dir.join("f.txt"))
             .unwrap()
+            .replace("\r\n", "\n")
             .contains("<<<<<<<"),
         "the markers are in the file until it is resolved"
     );
@@ -617,10 +627,7 @@ fn a_conflict_is_resolved_with_either_side() {
         .find(|entry| entry.conflicted)
         .unwrap();
     repo.resolve_conflict(&entry, false).unwrap();
-    assert_eq!(
-        std::fs::read_to_string(dir.join("f.txt")).unwrap(),
-        "theirs\n"
-    );
+    assert_eq!(text(dir, "f.txt"), "theirs\n");
 }
 
 #[test]
