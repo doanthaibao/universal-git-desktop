@@ -4,6 +4,18 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## 0.24.2
+
+- Comparing a request's diff with an earlier version no longer hides its
+  comments: threads on the request's head still mark their lines and open
+  in the side panel, where they can be read and answered. A new comment
+  still waits for "All changes", because the comparison's line numbers are
+  not the forge's.
+- The Bitbucket inbox asks its repositories for review requests a few at
+  a time instead of one after another, so it answers sooner the more
+  repositories you have. Lists on GitLab and Bitbucket are read up to
+  5,000 entries instead of 1,000.
+
 ## 0.24.1
 
 - The app now notices changes made outside it — a file saved in an
