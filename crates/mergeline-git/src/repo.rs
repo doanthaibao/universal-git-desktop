@@ -83,6 +83,7 @@ impl Repo {
                 "status",
                 "--porcelain=v2",
                 "--branch",
+                "--show-stash",
                 "-z",
                 "--untracked-files=all",
             ],

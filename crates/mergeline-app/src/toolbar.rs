@@ -23,6 +23,7 @@ pub fn Toolbar() -> Element {
         (None, None) => "no branch".to_string(),
     };
     let changes = state.status.read().entries.len();
+    let stashes = state.stashes.read().len();
     let tab = *state.tab.read();
     let busy = state.busy.read().is_some();
     let menu_open = *state.branch_menu.read();
@@ -70,6 +71,18 @@ pub fn Toolbar() -> Element {
                     "data-tip": crate::os::shortcut("History  ⌘2"),
                     onclick: move |_| async move { state.show_tab(Tab::History).await },
                     "History"
+                }
+                button {
+                    class: "tab",
+                    role: "tab",
+                    "data-testid": "tab-stashes",
+                    aria_selected: "{tab == Tab::Stashes}",
+                    "data-tip": crate::os::shortcut("Changes set aside  ⌘4"),
+                    onclick: move |_| async move { state.show_tab(Tab::Stashes).await },
+                    "Stashes"
+                    if stashes > 0 {
+                        span { class: "count", "{stashes}" }
+                    }
                 }
             }
             button {

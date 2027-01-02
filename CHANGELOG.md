@@ -4,6 +4,16 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## Unreleased
+
+- Stashes. The new Stashes tab (⌘4) sets every uncommitted change aside,
+  new files too, under a name if you give one. It shows what each stash
+  holds and restores it, with what was staged staged again when that still
+  fits. If a restored stash conflicts with newer commits, the files are
+  marked and the stash is kept.
+- Switching branches with uncommitted changes in the way no longer ends at
+  Git's refusal: the app names the files and offers "Stash and switch".
+
 ## 0.24.2
 
 - Comparing a request's diff with an earlier version no longer hides its

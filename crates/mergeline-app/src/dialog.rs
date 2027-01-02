@@ -1,4 +1,5 @@
-//! The yes-or-no dialog shown before anything that cannot be undone.
+//! The yes-or-no dialog shown before anything that cannot be undone, or
+//! that does more than was clicked.
 
 use dioxus::prelude::*;
 
@@ -34,7 +35,7 @@ pub fn ConfirmDialog() -> Element {
                         "Cancel"
                     }
                     button {
-                        class: "action danger",
+                        class: if confirm.pending.destroys() { "action danger" } else { "action primary" },
                         "data-testid": "confirm-yes",
                         onclick: move |_| async move { state.confirm_yes().await },
                         {confirm.action_label}

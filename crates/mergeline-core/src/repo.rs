@@ -70,6 +70,34 @@ pub struct Head {
 pub struct Status {
     pub head: Head,
     pub entries: Vec<StatusEntry>,
+    /// How many stashes there are, where Git says so (2.35 and later); zero
+    /// before that. It lets a poll of the status notice a new stash.
+    pub stashes: u32,
+}
+
+/// Uncommitted changes that were set aside.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Stash {
+    /// The commit Git keeps the changes in. Unlike the position in the list,
+    /// it stays the same when other stashes come and go.
+    pub oid: String,
+    /// When it was made, in seconds since the Unix epoch.
+    pub time: i64,
+    /// The branch it was made on; `None` when `HEAD` was detached.
+    pub branch: Option<String>,
+    /// What the user called it, if anything.
+    pub message: Option<String>,
+}
+
+impl Stash {
+    /// What to call it in the interface.
+    pub fn title(&self) -> String {
+        match (&self.message, &self.branch) {
+            (Some(message), _) => message.clone(),
+            (None, Some(branch)) => format!("Changes on {branch}"),
+            (None, None) => "Changes on no branch".to_string(),
+        }
+    }
 }
 
 impl Status {

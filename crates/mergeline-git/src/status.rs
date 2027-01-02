@@ -20,7 +20,10 @@ pub(crate) fn parse(output: &str) -> Status {
     let mut records = output.split('\0');
     while let Some(record) = records.next() {
         if let Some(header) = record.strip_prefix("# ") {
-            read_header(&mut status.head, header);
+            match header.strip_prefix("stash ") {
+                Some(count) => status.stashes = count.parse().unwrap_or(0),
+                None => read_header(&mut status.head, header),
+            }
             continue;
         }
         let Some((kind, rest)) = record.split_once(' ') else {

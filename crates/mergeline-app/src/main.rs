@@ -23,6 +23,7 @@ mod rail;
 mod review;
 mod review_state;
 mod settings;
+mod stashes;
 mod state;
 mod sync_state;
 mod toolbar;
@@ -45,6 +46,7 @@ use crate::rail::Rail;
 use crate::review::ReviewScreen;
 use crate::review_state::ReviewState;
 use crate::settings::{Section, SettingsScreen};
+use crate::stashes::StashesTab;
 use crate::state::{AppState, RemoteOp, Tab};
 use crate::toolbar::Toolbar;
 use crate::welcome::Welcome;
@@ -144,7 +146,7 @@ const WINDOW_EVENTS: &str = r#"
     window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             dioxus.send('escape');
-        } else if ((e.metaKey || e.ctrlKey) && ['o', 'r', 'b', '1', '2', '3', ',', '/'].includes(e.key.toLowerCase())) {
+        } else if ((e.metaKey || e.ctrlKey) && ['o', 'r', 'b', '1', '2', '3', '4', ',', '/'].includes(e.key.toLowerCase())) {
             e.preventDefault();
             dioxus.send(e.key.toLowerCase());
         }
@@ -248,7 +250,8 @@ async fn handle_window_event(
         "pull" => state.remote(RemoteOp::Pull).await,
         "push" => state.remote(RemoteOp::Push).await,
         "force-push" => state.ask_force_push().await,
-        "1" | "2" => {
+        "stash" if !reviewing => state.stash().await,
+        "1" | "2" | "4" => {
             // Settings, the guide and Clone draw over the repository; a tab
             // chosen from the menu or keyboard is meant to be seen.
             state.settings_open.set(false);
@@ -256,10 +259,10 @@ async fn handle_window_event(
             state.clone_open.set(false);
             reviews.hide();
             state.home_open.set(false);
-            let tab = if event == "1" {
-                Tab::Changes
-            } else {
-                Tab::History
+            let tab = match event {
+                "1" => Tab::Changes,
+                "2" => Tab::History,
+                _ => Tab::Stashes,
             };
             state.show_tab(tab).await;
         }
@@ -445,6 +448,7 @@ fn App() -> Element {
                         match tab {
                             Tab::Changes => rsx! { ChangesTab {} },
                             Tab::History => rsx! { HistoryTab {} },
+                            Tab::Stashes => rsx! { StashesTab {} },
                         }
                         if *state.agent_open.read() {
                             agent_screen::AgentScreen {}
