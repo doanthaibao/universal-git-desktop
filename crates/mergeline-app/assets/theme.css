@@ -238,6 +238,9 @@ h1, h2, p { margin: 0; }
 .dialog p { margin: 10px 0 18px; color: var(--ink-soft); }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .dialog.wide { width: 560px; }
+.ignore-rules { display: grid; gap: 8px; max-height: 40vh; margin-bottom: 18px; overflow-y: auto; }
+.ignore-rule { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; height: auto; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.ignore-rule code { color: var(--ink-soft); font-size: 12px; }
 .merge-methods { margin: 0 0 14px; padding: 0; border: 0; display: grid; gap: 8px; }
 .merge-methods legend { padding: 0; margin-bottom: 6px; color: var(--ink-faint); font-size: 12px; font-weight: 600; }
 .merge-method { display: flex; align-items: baseline; gap: 8px; }

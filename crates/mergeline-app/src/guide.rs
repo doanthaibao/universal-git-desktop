@@ -86,6 +86,7 @@ pub const GUIDE: &[Section] = &[
                 "Stage part of a file with \"Stage hunk\" above a block of changes, or put the cursor in the block and press s.",
                 "Write a message and press \"Commit\" (⌘↩ in the message box). Tick \"Amend the last commit\" to change the previous commit instead; if that commit is already on the remote, the app says the next push will have to be a force push. \"Write with AI\" has the agent draft the message from the staged changes — the AI agents chapter.",
                 "\"Discard\" throws a file's or a block's changes away. This cannot be undone, so the app always asks first.",
+                "\"Ignore\" (or i in the file list) adds a rule to .gitignore: for only this file, a folder it is in, or every file of its type. A file Git already tracks also stops being tracked. It stays on your disk, and the next commit removes it from the repository.",
                 "A file in a merge conflict shows \"Ours\" and \"Theirs\" beside its name; each asks before it resolves the file, and says the merge can still be aborted. Editing the file and staging it marks it resolved too.",
             ]),
             Part::Text(

@@ -285,6 +285,47 @@ async fn steps(repo: PathBuf, report: &mut impl FnMut(&str)) -> Step {
     .await?;
     report("discard asks first, Cancel keeps the file, confirming restores it");
 
+    std::fs::create_dir_all(repo.join("cache")).map_err(|e| e.to_string())?;
+    std::fs::write(repo.join("cache/junk.tmp"), "junk\n").map_err(|e| e.to_string())?;
+    let junk = row("cache/junk.tmp", "unstaged");
+    wait_for("the new file in the list", &exists(&junk)).await?;
+    click(&format!("{junk} [data-testid=ignore-file]")).await?;
+    wait_for(
+        "rules for the file, its folder and its type",
+        &count("[data-testid=ignore-rule]", 3),
+    )
+    .await?;
+    click("[data-testid=ignore-cancel]").await?;
+    wait_for(
+        "the ignore options to close",
+        &format!("!{}", exists("[data-testid=ignore]")),
+    )
+    .await?;
+    if repo.join(".gitignore").exists() {
+        return Err("cancelling still wrote a rule".to_string());
+    }
+    click(&format!("{junk} [data-testid=ignore-file]")).await?;
+    wait_for("the ignore options again", &exists("[data-testid=ignore]")).await?;
+    click("[data-testid=ignore-rule][data-pattern=\"/cache/\"]").await?;
+    wait_until("the rule in .gitignore", || {
+        std::fs::read_to_string(repo.join(".gitignore")).is_ok_and(|text| text == "/cache/\n")
+    })
+    .await?;
+    wait_for(
+        "the file gone from the list",
+        &format!("!{}", exists(&junk)),
+    )
+    .await?;
+    // The steps after this one count files, so leave none behind.
+    std::fs::remove_dir_all(repo.join("cache")).map_err(|e| e.to_string())?;
+    std::fs::remove_file(repo.join(".gitignore")).map_err(|e| e.to_string())?;
+    wait_for(
+        ".gitignore gone from the list",
+        &format!("!{}", exists(&row(".gitignore", "unstaged"))),
+    )
+    .await?;
+    report("Ignore offers the file, its folder and its type, and writes the rule picked");
+
     fill("[data-testid=commit-message]", "E2E commit").await?;
     wait_for(
         "the commit button to enable",

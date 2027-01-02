@@ -62,6 +62,8 @@ cargo run --release -p mergeline-app -- ~/code/project
 - See staged and unstaged files, with a syntax-highlighted diff of each.
 - Stage, unstage and discard by file or by single hunk. Anything that cannot
   be undone asks first.
+- Ignore a changed file, its folder or every file of its type. The rule goes
+  into `.gitignore`.
 - Commit, or amend the last commit.
 - Force push a branch you rewrote, such as after amending a pushed commit.
   It lists what would go from the remote, asks first, and refuses to
@@ -175,6 +177,7 @@ under Settings > Accounts, then press "Sign in…" on its row.
 | File list | ↑ ↓ | Select a file |
 | | Enter | Stage or unstage it |
 | | Delete | Discard its changes (asks first) |
+| | i | Ignore it, its folder or its type |
 | Commit message | ⌘↩ | Commit |
 | Diff | ↑ ↓, j k, Page Up/Down | Move by line or page |
 | | n / p | Next or previous file |

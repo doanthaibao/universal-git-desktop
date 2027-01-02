@@ -13,6 +13,10 @@ update.
   marked and the stash is kept.
 - Switching branches with uncommitted changes in the way no longer ends at
   Git's refusal: the app names the files and offers "Stash and switch".
+- Changed files can be ignored from the list: "Ignore" on a file's row, or
+  i, adds a rule to `.gitignore` for that file, a folder it is in, or every
+  file of its type. For a file Git already tracks, the app explains that
+  ignoring it also stops tracking it, and keeps the file on disk.
 
 ## 0.24.2
 
