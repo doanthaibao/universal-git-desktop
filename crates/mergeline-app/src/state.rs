@@ -8,9 +8,9 @@ use std::sync::Arc;
 
 use dioxus::prelude::*;
 use mergeline_core::diff::{DiffFile, Hunk};
-use mergeline_core::repo::{Branch, Commit, Status, StatusEntry};
+use mergeline_core::repo::{Branch, Commit, Stash, Status, StatusEntry};
 use mergeline_forge::updates::{Release, is_newer};
-use mergeline_git::{DiffSide, GitResult, Repo};
+use mergeline_git::{DiffSide, GitResult, Repo, Restored};
 use mergeline_view::rows::{self, DiffModel, Highlight};
 
 use crate::platform;
@@ -24,6 +24,7 @@ const PLAIN_FIRST_LINES: usize = 1500;
 pub enum Tab {
     Changes,
     History,
+    Stashes,
 }
 
 /// The file whose diff is shown on the Changes tab.
@@ -62,7 +63,7 @@ pub enum NoticeAction {
     ForcePush,
 }
 
-/// Something that cannot be undone, waiting for the user's yes or no.
+/// Something that cannot be undone, or that needs a word first, waiting for the user's yes or no.
 #[derive(Clone, PartialEq)]
 pub enum Pending {
     DiscardFile(StatusEntry),
@@ -75,6 +76,18 @@ pub enum Pending {
     ForceDeleteBranch(String),
     /// Replace the upstream branch with the local one.
     ForcePush,
+    /// Delete the stash with this id.
+    DropStash(String),
+    /// Set the uncommitted changes aside, then switch to the branch. This
+    /// loses nothing; it asks because it does more than was clicked.
+    StashAndSwitch(Branch),
+}
+
+impl Pending {
+    /// Whether saying yes takes something away for good.
+    pub fn destroys(&self) -> bool {
+        !matches!(self, Pending::StashAndSwitch(_))
+    }
 }
 
 #[derive(Clone, PartialEq)]
@@ -256,6 +269,14 @@ pub struct AppState {
     pub commit_message: Signal<String>,
     pub commit_diff: Signal<Option<LoadedDiff>>,
     commit_generation: Signal<u64>,
+    pub stashes: Signal<Vec<Stash>>,
+    pub selected_stash: Signal<Option<String>>,
+    pub stash_diff: Signal<Option<LoadedDiff>>,
+    stash_generation: Signal<u64>,
+    /// The name typed for the next stash.
+    pub stash_message: Signal<String>,
+    /// A stash is being made or restored; a second click must wait.
+    pub stashing: Signal<bool>,
 }
 
 impl AppState {
@@ -301,6 +322,12 @@ impl AppState {
             commit_message: Signal::new(String::new()),
             commit_diff: Signal::new(None),
             commit_generation: Signal::new(0),
+            stashes: Signal::new(Vec::new()),
+            selected_stash: Signal::new(None),
+            stash_diff: Signal::new(None),
+            stash_generation: Signal::new(0),
+            stash_message: Signal::new(String::new()),
+            stashing: Signal::new(false),
         }
     }
 
@@ -463,6 +490,8 @@ impl AppState {
                 if let Some(oid) = self.selected_commit.peek().clone() {
                     self.select_commit(oid).await;
                 }
+                self.stash_diff.set(None);
+                self.load_stashes().await;
             });
         }
     }
@@ -679,6 +708,10 @@ impl AppState {
         self.selected_commit.set(None);
         self.commit_message.set(String::new());
         self.commit_diff.set(None);
+        self.stashes.set(Vec::new());
+        self.selected_stash.set(None);
+        self.stash_diff.set(None);
+        self.stash_message.set(String::new());
     }
 
     /// Watches the repository for changes made outside the app — a file
@@ -728,6 +761,7 @@ impl AppState {
         if *self.tab.peek() == Tab::History {
             self.load_commits(true).await;
         }
+        self.load_stashes().await;
     }
 
     // ---- The Changes tab ---------------------------------------------------
@@ -798,9 +832,17 @@ impl AppState {
     }
 
     /// Asks before resolving a conflicted file with one side of the merge.
-    /// The other side's lines leave the file; until the merge is committed
-    /// the conflict can still be brought back in Terminal.
-    pub fn ask_resolve(mut self, entry: StatusEntry, ours: bool) {
+    /// The other side's lines leave the file; until a merge is committed
+    /// the conflict can still be brought back in Terminal. Restoring a stash
+    /// makes conflicts too, with no merge to abort.
+    pub async fn ask_resolve(mut self, entry: StatusEntry, ours: bool) {
+        let Some(repo) = self.current_repo() else {
+            return;
+        };
+        let merging = match blocking(move || repo.merging()).await {
+            Ok(merging) => merging,
+            Err(err) => return self.fail(err),
+        };
         let (side, other) = if ours {
             ("ours", "theirs")
         } else {
@@ -809,7 +851,12 @@ impl AppState {
         self.confirm.set(Some(Confirm {
             title: format!("Resolve {} with {side}?", entry.path),
             body: format!(
-                "The file keeps the {side} side; the {other} side's lines are discarded.                  Until the merge is committed, the conflict can still be brought back with                  \"git merge --abort\" in Terminal."
+                "The file keeps the {side} side; the {other} side's lines are discarded. {}",
+                if merging {
+                    "Until the merge is committed, the conflict can still be brought back with \"git merge --abort\" in Terminal."
+                } else {
+                    "If the conflict came from restoring a stash, \"ours\" is what was here, \"theirs\" is the stash, and the stash itself is kept."
+                }
             ),
             action_label: "Resolve",
             pending: Pending::ResolveConflict { entry, ours },
@@ -926,6 +973,12 @@ impl AppState {
                     .await;
             }
             Pending::ForcePush => self.remote(RemoteOp::ForcePush).await,
+            Pending::DropStash(oid) => {
+                if self.change(move |repo| repo.drop_stash(&oid)).await {
+                    self.say("Deleted the stash.");
+                }
+            }
+            Pending::StashAndSwitch(branch) => self.stash_and_switch(branch).await,
             Pending::ForceDeleteBranch(name) => {
                 if self
                     .change(move |repo| repo.delete_branch(&name, true))
@@ -1017,11 +1070,61 @@ impl AppState {
     }
 
     pub async fn switch_branch(mut self, branch: Branch) {
+        let Some(repo) = self.current_repo() else {
+            return;
+        };
         let label = branch.name.clone();
-        if self.change(move |repo| repo.switch_branch(&branch)).await {
-            self.branch_menu.set(false);
-            self.say(format!("Switched to {label}."));
+        let target = branch.clone();
+        match blocking(move || repo.switch_branch(&target)).await {
+            Ok(()) => {
+                self.branch_menu.set(false);
+                self.say(format!("Switched to {label}."));
+            }
+            Err(err) if err.blocked_by_changes() => self.offer_stash(branch, &err.named_files()),
+            Err(err) => self.fail(err),
         }
+        self.refresh().await;
+    }
+
+    /// Git refused to switch because the files named have uncommitted
+    /// changes: offers to set the changes aside and switch.
+    fn offer_stash(&mut self, branch: Branch, files: &[String]) {
+        const SHOWN: usize = 5;
+        let label = &branch.name;
+        let mut body = format!("Switching to {label} would overwrite uncommitted changes in:\n");
+        for file in files.iter().take(SHOWN) {
+            body.push_str(&format!("\n• {file}"));
+        }
+        if files.len() > SHOWN {
+            body.push_str(&format!("\n• and {} more", files.len() - SHOWN));
+        }
+        body.push_str(
+            "\n\nAll your uncommitted changes, new files too, can be set aside in a stash first. Bring them back from the Stashes tab whenever you like.",
+        );
+        self.confirm.set(Some(Confirm {
+            title: format!("Stash your changes and switch to {label}?"),
+            body,
+            action_label: "Stash and switch",
+            pending: Pending::StashAndSwitch(branch),
+        }));
+    }
+
+    async fn stash_and_switch(mut self, branch: Branch) {
+        if *self.stashing.peek() {
+            return;
+        }
+        self.stashing.set(true);
+        let label = branch.name.clone();
+        if self
+            .change(move |repo| repo.stash_and_switch(&branch))
+            .await
+        {
+            self.branch_menu.set(false);
+            self.say(format!(
+                "Switched to {label}. Your changes are in the Stashes tab."
+            ));
+        }
+        self.stashing.set(false);
     }
 
     /// Deletes a local branch. If Git refuses because the branch holds
@@ -1052,8 +1155,10 @@ impl AppState {
 
     pub async fn show_tab(mut self, tab: Tab) {
         self.tab.set(tab);
-        if tab == Tab::History {
-            self.load_commits(true).await;
+        match tab {
+            Tab::Changes => {}
+            Tab::History => self.load_commits(true).await,
+            Tab::Stashes => self.load_stashes().await,
         }
     }
 
@@ -1119,6 +1224,119 @@ impl AppState {
             }
             Err(err) => self.fail(err),
         }
+    }
+
+    // ---- Stashes -----------------------------------------------------------
+
+    /// Re-reads the stashes. The selected one stays selected while it is
+    /// there; then the newest is. Its diff is read only when it can be seen.
+    pub async fn load_stashes(mut self) {
+        let Some(repo) = self.current_repo() else {
+            return;
+        };
+        match blocking(move || repo.stashes()).await {
+            Ok(stashes) => {
+                if *self.stashes.peek() != stashes {
+                    self.stashes.set(stashes);
+                }
+            }
+            Err(err) => return self.fail(err),
+        }
+        let selected = self.selected_stash.peek().clone();
+        let still_there = selected
+            .as_ref()
+            .is_some_and(|oid| self.stashes.peek().iter().any(|s| s.oid == *oid));
+        if !still_there {
+            let first = self.stashes.peek().first().map(|s| s.oid.clone());
+            bump(&mut self.stash_generation);
+            self.selected_stash.set(first);
+            self.stash_diff.set(None);
+        }
+        let wanted = self.selected_stash.peek().clone();
+        if *self.tab.peek() == Tab::Stashes
+            && self.stash_diff.peek().is_none()
+            && let Some(oid) = wanted
+        {
+            self.select_stash(oid).await;
+        }
+    }
+
+    pub async fn select_stash(mut self, oid: String) {
+        let Some(repo) = self.current_repo() else {
+            return;
+        };
+        let generation = bump(&mut self.stash_generation);
+        self.selected_stash.set(Some(oid.clone()));
+        self.stash_diff.set(None);
+        let quiet = platform::prefs().hide_whitespace;
+        let loaded = blocking(move || repo.stash_diff(&oid, quiet)).await;
+        if generation != *self.stash_generation.peek() {
+            return;
+        }
+        match loaded {
+            Ok(files) => present(self.stash_diff, self.stash_generation, generation, files).await,
+            Err(err) => self.fail(err),
+        }
+    }
+
+    /// Sets every uncommitted change aside, under the name typed for it.
+    pub async fn stash(mut self) {
+        let Some(repo) = self.current_repo() else {
+            return;
+        };
+        if *self.stashing.peek() {
+            return;
+        }
+        self.stashing.set(true);
+        let message = self.stash_message.peek().clone();
+        match blocking(move || repo.stash(&message)).await {
+            Ok(Some(oid)) => {
+                self.stash_message.set(String::new());
+                // The new one is what the tab shows next.
+                self.selected_stash.set(Some(oid));
+                self.stash_diff.set(None);
+                self.say("Stashed your changes. They are in the Stashes tab.");
+            }
+            Ok(None) => self.say("There are no changes to stash."),
+            Err(err) => self.fail(err),
+        }
+        self.refresh().await;
+        self.stashing.set(false);
+    }
+
+    /// Brings a stash back, and shows the files it brought.
+    pub async fn restore_stash(mut self, oid: String, keep: bool) {
+        let Some(repo) = self.current_repo() else {
+            return;
+        };
+        if *self.stashing.peek() {
+            return;
+        }
+        self.stashing.set(true);
+        let outcome = blocking(move || repo.restore_stash(&oid, keep)).await;
+        match &outcome {
+            Ok(Restored::Cleanly) if keep => self.say("Restored the stash, and kept it."),
+            Ok(Restored::Cleanly) => self.say("Restored the stash."),
+            Ok(Restored::WithConflicts) => self.fail(
+                "Some of the stash's changes conflict with what is here now. Resolve the files marked \"!\"; the stash is kept until you delete it.",
+            ),
+            Err(err) => self.fail(err),
+        }
+        if outcome.is_ok() {
+            self.tab.set(Tab::Changes);
+        }
+        self.refresh().await;
+        self.stashing.set(false);
+    }
+
+    /// Asks before deleting a stash.
+    pub fn ask_drop_stash(mut self, stash: &Stash) {
+        self.confirm.set(Some(Confirm {
+            title: format!("Delete the stash \"{}\"?", stash.title()),
+            body: "The changes in it are in no commit. This cannot be undone.".to_string(),
+            action_label: "Delete stash",
+            pending: Pending::DropStash(stash.oid.clone()),
+        }));
     }
 
     // ---- Remotes -----------------------------------------------------------
