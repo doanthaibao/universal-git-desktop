@@ -22,6 +22,7 @@ pub const SHORTCUTS: &[(&str, &str, &str)] = &[
     ),
     ("Anywhere", "⌘1  ⌘2", "Changes and History"),
     ("Anywhere", "⌘3", "Reviews"),
+    ("Anywhere", "⌘4", "Stashes"),
     ("Anywhere", "⌘B", "Branch menu"),
     ("Anywhere", "⇧⌘E", "Open the repository in your editor"),
     (
@@ -62,7 +63,11 @@ pub const SHORTCUTS: &[(&str, &str, &str)] = &[
         "↑  ↓  Enter",
         "Pick a branch; a new name creates one",
     ),
-    ("History, Reviews", "↑  ↓", "Select a commit or a request"),
+    (
+        "History, Stashes, Reviews",
+        "↑  ↓",
+        "Select a commit, a stash or a request",
+    ),
 ];
 
 /// The pages of Settings, in the order the left panel lists them.

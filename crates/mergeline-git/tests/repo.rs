@@ -7,7 +7,7 @@ use std::process::Command;
 use mergeline_core::diff::{FileStatus, LineKind};
 use mergeline_core::repo::{Change, StatusEntry};
 use mergeline_git::config::{GitConfig, PullMode};
-use mergeline_git::{DiffSide, GitError, Repo, ignore_rules, supports_hunk_actions};
+use mergeline_git::{DiffSide, GitError, Repo, Restored, ignore_rules, supports_hunk_actions};
 use tempfile::TempDir;
 
 /// Runs plain `git` for test setup and returns its stdout.
@@ -873,4 +873,160 @@ fn an_ignore_that_cannot_work_changes_nothing() {
     assert!(ignore(&repo, "half.txt", 0).is_err());
     assert_eq!(listed(&repo, "half.txt"), before);
     assert!(!dir.join(".gitignore").exists());
+}
+
+#[test]
+fn a_stash_takes_everything_and_gives_it_back_as_it_was() {
+    let tmp = TempDir::new().unwrap();
+    let dir = tmp.path();
+    let repo = init(dir);
+    write(dir, "staged.txt", "one\n");
+    write(dir, "edited.txt", "one\n");
+    commit_all(dir, "first");
+    assert_eq!(repo.stash("").unwrap(), None, "nothing to stash");
+
+    write(dir, "staged.txt", "two\n");
+    git(dir, &["add", "staged.txt"]);
+    write(dir, "edited.txt", "two\n");
+    write(dir, "new file.txt", "new\n");
+    let before = repo.status().unwrap();
+    let oid = repo.stash("  half an idea ").unwrap().expect("stashed");
+
+    let clean = repo.status().unwrap();
+    assert!(clean.entries.is_empty(), "{:?}", clean.entries);
+    assert!(!dir.join("new file.txt").exists());
+    let listed = repo.stashes().unwrap();
+    assert_eq!(listed.len(), 1);
+    assert_eq!(listed[0].oid, oid);
+    assert_eq!(listed[0].title(), "half an idea");
+    assert_eq!(listed[0].branch.as_deref(), Some("main"));
+    let mut names: Vec<String> = repo
+        .stash_diff(&oid, false)
+        .unwrap()
+        .iter()
+        .map(|file| file.display_path().to_string())
+        .collect();
+    names.sort();
+    assert_eq!(names, ["edited.txt", "new file.txt", "staged.txt"]);
+
+    assert_eq!(repo.restore_stash(&oid, true).unwrap(), Restored::Cleanly);
+    assert_eq!(repo.status().unwrap().entries, before.entries);
+    assert_eq!(repo.stashes().unwrap().len(), 1, "kept when asked to");
+
+    git(dir, &["reset", "-q", "--hard"]);
+    fs::remove_file(dir.join("new file.txt")).unwrap();
+    assert_eq!(repo.restore_stash(&oid, false).unwrap(), Restored::Cleanly);
+    assert_eq!(repo.status().unwrap().entries, before.entries);
+    assert!(repo.stashes().unwrap().is_empty());
+    assert!(repo.drop_stash(&oid).is_err(), "already gone");
+}
+
+#[test]
+fn a_stash_is_dropped_by_identity_not_position() {
+    let tmp = TempDir::new().unwrap();
+    let dir = tmp.path();
+    let repo = init(dir);
+    write(dir, "a.txt", "one\n");
+    commit_all(dir, "first");
+    write(dir, "a.txt", "two\n");
+    let older = repo.stash("older").unwrap().unwrap();
+    write(dir, "a.txt", "three\n");
+    // Made elsewhere, after the app read its list: the older one moves down.
+    git(dir, &["stash", "push", "-q", "-m", "newer"]);
+    repo.drop_stash(&older).unwrap();
+    let left: Vec<String> = repo.stashes().unwrap().iter().map(|s| s.title()).collect();
+    assert_eq!(left, ["newer"]);
+}
+
+#[test]
+fn restoring_a_stash_reports_conflicts_and_keeps_it() {
+    let tmp = TempDir::new().unwrap();
+    let dir = tmp.path();
+    let repo = init(dir);
+    write(dir, "a.txt", "one\n");
+    commit_all(dir, "first");
+    write(dir, "a.txt", "stashed\n");
+    git(dir, &["add", "a.txt"]);
+    let oid = repo.stash("").unwrap().unwrap();
+    assert_eq!(repo.stashes().unwrap()[0].title(), "Changes on main");
+
+    // An uncommitted edit in the way is a refusal that changes nothing.
+    write(dir, "a.txt", "editing\n");
+    assert!(repo.restore_stash(&oid, false).is_err());
+    assert_eq!(text(dir, "a.txt"), "editing\n");
+
+    write(dir, "a.txt", "committed\n");
+    commit_all(dir, "second");
+    assert_eq!(
+        repo.restore_stash(&oid, false).unwrap(),
+        Restored::WithConflicts
+    );
+    assert!(repo.status().unwrap().entries[0].conflicted);
+    assert!(!repo.merging().unwrap());
+    assert_eq!(repo.stashes().unwrap().len(), 1, "kept after a conflict");
+    assert!(repo.restore_stash(&oid, false).is_err(), "resolve first");
+}
+
+#[test]
+fn a_new_file_in_the_way_stops_a_restore_before_it_starts() {
+    let tmp = TempDir::new().unwrap();
+    let dir = tmp.path();
+    let repo = init(dir);
+    write(dir, "a.txt", "one\n");
+    commit_all(dir, "first");
+    write(dir, "a.txt", "two\n");
+    write(dir, "new.txt", "stashed\n");
+    let oid = repo.stash("").unwrap().unwrap();
+    write(dir, "new.txt", "here already\n");
+    let err = repo.restore_stash(&oid, false).unwrap_err().to_string();
+    assert!(err.contains("new.txt"), "{err}");
+    assert_eq!(text(dir, "a.txt"), "one\n", "nothing half restored");
+    assert_eq!(text(dir, "new.txt"), "here already\n");
+}
+
+#[test]
+fn stashing_is_refused_in_the_middle_of_a_merge() {
+    let tmp = TempDir::new().unwrap();
+    let dir = tmp.path();
+    let repo = init(dir);
+    write(dir, "a.txt", "one\n");
+    commit_all(dir, "first");
+    git(dir, &["switch", "-q", "-c", "other"]);
+    write(dir, "b.txt", "b\n");
+    commit_all(dir, "other side");
+    git(dir, &["switch", "-q", "main"]);
+    git(dir, &["merge", "-q", "--no-ff", "--no-commit", "other"]);
+    assert!(repo.stash("").is_err());
+    assert!(repo.merging().unwrap(), "the merge is still going on");
+}
+
+#[test]
+fn stash_and_switch_gets_past_changes_in_the_way() {
+    let tmp = TempDir::new().unwrap();
+    let dir = tmp.path();
+    let repo = init(dir);
+    write(dir, "a.txt", "one\n");
+    commit_all(dir, "first");
+    git(dir, &["switch", "-q", "-c", "other"]);
+    write(dir, "a.txt", "other\n");
+    commit_all(dir, "other side");
+    git(dir, &["switch", "-q", "main"]);
+    write(dir, "a.txt", "editing\n");
+    let branches = repo.branches().unwrap();
+    let other = branches.iter().find(|b| b.name == "other").unwrap();
+
+    let refused = repo.switch_branch(other).unwrap_err();
+    assert!(refused.blocked_by_changes(), "{refused}");
+    assert_eq!(refused.named_files(), ["a.txt"]);
+    repo.stash_and_switch(other).unwrap();
+    assert_eq!(text(dir, "a.txt"), "other\n");
+    assert_eq!(repo.stashes().unwrap()[0].title(), "Changes on main");
+
+    // A switch that fails anyway gives the changes back.
+    write(dir, "a.txt", "more\n");
+    let mut missing = other.clone();
+    missing.name = "no-such-branch".to_string();
+    assert!(repo.stash_and_switch(&missing).is_err());
+    assert_eq!(text(dir, "a.txt"), "more\n");
+    assert_eq!(repo.stashes().unwrap().len(), 1, "only the first is left");
 }

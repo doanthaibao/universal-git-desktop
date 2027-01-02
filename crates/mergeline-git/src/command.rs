@@ -38,6 +38,27 @@ impl fmt::Display for GitError {
 
 impl std::error::Error for GitError {}
 
+impl GitError {
+    /// A branch switch was refused because it would overwrite uncommitted
+    /// changes or untracked files: setting them aside is a way through.
+    pub fn blocked_by_changes(&self) -> bool {
+        matches!(self, GitError::Failed { message, .. }
+            if message.contains("would be overwritten by checkout"))
+    }
+
+    /// The files Git names in its explanation, one to an indented line.
+    pub fn named_files(&self) -> Vec<String> {
+        let GitError::Failed { message, .. } = self else {
+            return Vec::new();
+        };
+        message
+            .lines()
+            .filter_map(|line| line.strip_prefix('\t'))
+            .map(str::to_string)
+            .collect()
+    }
+}
+
 pub type GitResult<T> = Result<T, GitError>;
 
 /// What a finished `git` process printed.

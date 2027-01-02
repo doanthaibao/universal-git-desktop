@@ -68,7 +68,10 @@ cargo run --release -p mergeline-app -- ~/code/project
 - Force push a branch you rewrote, such as after amending a pushed commit.
   It lists what would go from the remote, asks first, and refuses to
   overwrite commits that were never part of your branch.
-- Switch, create and delete branches.
+- Switch, create and delete branches. When uncommitted changes are in the
+  way of a switch, "Stash and switch" sets them aside first.
+- Stash everything that is not committed, new files too, under a name if
+  you like. The Stashes tab shows what each stash holds and restores it.
 - Browse history and see what each commit changed.
 ![The agent chat docked beside the changes](docs/screenshots/agent.png)
 
@@ -165,6 +168,7 @@ under Settings > Accounts, then press "Sign in…" on its row.
 | | ⌘R | Re-read the repository, or the review inbox |
 | | ⌘1 / ⌘2 | Changes / History |
 | | ⌘3 | Reviews |
+| | ⌘4 | Stashes |
 | | ⌘B | Branch menu |
 | | ⇧⌘E / ⇧⌘T | Open in your editor / terminal |
 | | ⌘, | Settings |
@@ -180,7 +184,7 @@ under Settings > Accounts, then press "Sign in…" on its row.
 | | s | Stage or unstage the hunk under the cursor |
 | | d | Discard that hunk (asks first) |
 | Branch menu | ↑ ↓, Enter | Pick a branch; a new name creates one |
-| History, Reviews | ↑ ↓ | Select a commit or a request |
+| History, Stashes, Reviews | ↑ ↓ | Select a commit, a stash or a request |
 | Request diff | c | Comment on the line under the cursor |
 | | v | Mark the file under the cursor as viewed, or clear the mark |
 | Comment box | ⌘↩ | Send |

@@ -6,6 +6,13 @@ update.
 
 ## Unreleased
 
+- Stashes. The new Stashes tab (⌘4) sets every uncommitted change aside,
+  new files too, under a name if you give one. It shows what each stash
+  holds and restores it, with what was staged staged again when that still
+  fits. If a restored stash conflicts with newer commits, the files are
+  marked and the stash is kept.
+- Switching branches with uncommitted changes in the way no longer ends at
+  Git's refusal: the app names the files and offers "Stash and switch".
 - Changed files can be ignored from the list: "Ignore" on a file's row, or
   i, adds a rule to `.gitignore` for that file, a folder it is in, or every
   file of its type. For a file Git already tracks, the app explains that

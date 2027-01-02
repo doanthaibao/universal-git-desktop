@@ -18,6 +18,7 @@ pub const ITEMS: &[(&str, &str, Option<&str>)] = &[
     ("1", "Changes", Some("CmdOrCtrl+1")),
     ("2", "History", Some("CmdOrCtrl+2")),
     ("3", "Reviews", Some("CmdOrCtrl+3")),
+    ("4", "Stashes", Some("CmdOrCtrl+4")),
     ("r", "Refresh", Some("CmdOrCtrl+R")),
     ("b", "Branches…", Some("CmdOrCtrl+B")),
     ("editor", "Open in Editor", Some("CmdOrCtrl+Shift+E")),
@@ -26,6 +27,7 @@ pub const ITEMS: &[(&str, &str, Option<&str>)] = &[
     ("pull", "Pull", None),
     ("push", "Push", None),
     ("force-push", "Force Push…", None),
+    ("stash", "Stash Changes", None),
     ("guide", "User Guide", Some("CmdOrCtrl+/")),
     ("tour", "Take the Tour", None),
     ("shortcuts", "Keyboard Shortcuts", None),
@@ -111,7 +113,14 @@ pub fn build() -> Menu {
     let view = Submenu::with_items(
         "View",
         true,
-        &[&item("1"), &item("2"), &item("3"), &separator(), &item("r")],
+        &[
+            &item("1"),
+            &item("2"),
+            &item("3"),
+            &item("4"),
+            &separator(),
+            &item("r"),
+        ],
     );
     let repository = Submenu::with_items(
         "Repository",
@@ -126,6 +135,8 @@ pub fn build() -> Menu {
             &item("pull"),
             &item("push"),
             &item("force-push"),
+            &separator(),
+            &item("stash"),
         ],
     );
     let window = Submenu::with_items(

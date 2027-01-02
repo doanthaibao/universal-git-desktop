@@ -685,6 +685,8 @@ async fn steps(repo: PathBuf, report: &mut impl FnMut(&str)) -> Step {
     git(&repo, &["branch", "-qD", "clash-theirs"]);
     report("the merge could still be aborted after resolving");
 
+    stash_steps(&repo, report).await?;
+
     click("[data-testid=rail-home]").await?;
     wait_for("Home", &exists("[data-testid=welcome]")).await?;
     wait_for(
@@ -755,6 +757,107 @@ async fn steps(repo: PathBuf, report: &mut impl FnMut(&str)) -> Step {
     clone_steps(report).await?;
     agent_steps(report).await?;
     chat_steps(report).await
+}
+
+/// Stashing: made by hand, offered when a switch is refused, restored,
+/// and deleted after asking. Leaves the repository as it found it.
+async fn stash_steps(repo: &Path, report: &mut impl FnMut(&str)) -> Step {
+    let stashes = || git(repo, &["stash", "list", "--format=%gs"]);
+    let clash = || std::fs::read_to_string(repo.join("clash.txt")).unwrap_or_default();
+    let before = git(repo, &["status", "--porcelain"]);
+    if before.is_empty() {
+        return Err("the stash steps need uncommitted changes to start from".to_string());
+    }
+
+    click("[data-testid=tab-stashes]").await?;
+    fill("[data-testid=stash-message]", "half an idea").await?;
+    click("[data-testid=stash-changes]").await?;
+    wait_until("a stash with its name and a clean tree", || {
+        stashes() == "On main: half an idea" && git(repo, &["status", "--porcelain"]).is_empty()
+    })
+    .await?;
+    wait_for(
+        "the stash listed",
+        &text_has("[data-testid=stash-row]", "half an idea"),
+    )
+    .await?;
+    wait_for("what it holds", &exists(".diff-window .row")).await?;
+    click("[data-testid=stash-restore]:not(:disabled)").await?;
+    wait_until("the changes back and the stash gone", || {
+        stashes().is_empty() && git(repo, &["status", "--porcelain"]) == before
+    })
+    .await?;
+    wait_for(
+        "the Changes tab to show them",
+        &exists("[data-testid=file-lists]"),
+    )
+    .await?;
+    report("stashing sets every change aside, and restoring brings them back");
+
+    git(repo, &["checkout", "-qb", "stash-other"]);
+    std::fs::write(repo.join("clash.txt"), "other\n").map_err(|e| e.to_string())?;
+    git(repo, &["commit", "-qam", "other side"]);
+    git(repo, &["checkout", "-q", "main"]);
+    std::fs::write(repo.join("clash.txt"), "editing\n").map_err(|e| e.to_string())?;
+    click("[data-testid=branch-button]").await?;
+    click("[data-testid=branch-row][data-branch=\"stash-other\"]").await?;
+    wait_for(
+        "the offer naming the file in the way",
+        &format!(
+            "{} && {}",
+            text_has("[data-testid=confirm]", "Stash your changes and switch"),
+            text_has("[data-testid=confirm]", "clash.txt")
+        ),
+    )
+    .await?;
+    if !stashes().is_empty() || clash() != "editing\n" {
+        return Err("something was stashed before the offer was taken".to_string());
+    }
+    click("[data-testid=confirm-yes]").await?;
+    wait_until("the other branch, with the changes stashed", || {
+        git(repo, &["branch", "--show-current"]) == "stash-other"
+            && clash() == "other\n"
+            && stashes().starts_with("WIP on main")
+    })
+    .await?;
+    report("a switch blocked by changes offers to stash them, and then switches");
+
+    // Here the file says something else, so restoring conflicts.
+    click("[data-testid=tab-stashes]").await?;
+    click("[data-testid=stash-restore]:not(:disabled)").await?;
+    wait_for(
+        "the conflict on the file's row",
+        &exists("[data-testid=resolve-ours]"),
+    )
+    .await?;
+    if stashes().is_empty() {
+        return Err("the stash was dropped although it met a conflict".to_string());
+    }
+    report("a stash that conflicts marks the file and is kept");
+    git(repo, &["reset", "-q", "--hard"]);
+    git(repo, &["clean", "-fdq"]);
+    git(repo, &["checkout", "-q", "main"]);
+    git(repo, &["branch", "-qD", "stash-other"]);
+
+    click("[data-testid=tab-stashes]").await?;
+    click("[data-testid=stash-apply]:not(:disabled)").await?;
+    wait_until("the changes back with the stash kept", || {
+        clash() == "editing\n" && !stashes().is_empty()
+    })
+    .await?;
+    click("[data-testid=tab-stashes]").await?;
+    click("[data-testid=stash-delete]:not(:disabled)").await?;
+    wait_for("the confirmation", &exists("[data-testid=confirm]")).await?;
+    if stashes().is_empty() {
+        return Err("the stash was deleted before it was confirmed".to_string());
+    }
+    click("[data-testid=confirm-yes]").await?;
+    wait_until("the stash deleted", || stashes().is_empty()).await?;
+    wait_for("an empty list", &count("[data-testid=stash-row]", 0)).await?;
+    git(repo, &["checkout", "--", "clash.txt"]);
+    click("[data-testid=tab-changes]").await?;
+    report("a stash can be restored and kept, and is deleted only after asking");
+    Ok(())
 }
 
 /// The agent chat: multi-turn conversation, streaming, tool-call activity,

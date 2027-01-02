@@ -77,11 +77,24 @@ Press the branch name in the toolbar (⌘B) to open the branch menu.
 
 - Type to filter, then press Enter or click to switch to a branch.
 - Type a name that does not exist yet and press Enter to create a branch from the current commit and switch to it.
+- If your uncommitted changes are in the way, the app names the files and offers "Stash and switch": the changes are set aside first, and wait in the Stashes tab.
 - "Delete" removes a local branch. If it holds commits that are on no other branch, the app warns before deleting.
 
 ## History
 
 The History tab (⌘2) lists the commits of the current branch, newest first. Select one to see its message and what it changed. "Load older commits" at the bottom fetches the next page.
+
+## Stashes
+
+A stash sets your uncommitted changes aside and leaves the files as the last commit has them, so you can work on something else. The Stashes tab (⌘4) lists them, newest first, and shows what each one holds.
+
+- "Stash changes" takes everything that is not committed: staged, unstaged and new files. Ignored files stay where they are. A name is optional. Repository > Stash Changes does the same from any tab.
+- "Restore" brings the changes back, on whichever branch you are, and removes the stash. What was staged is staged again when that still fits.
+- "Restore and keep" brings them back and leaves the stash in the list.
+- If the changes collide with newer commits, the files are marked as conflicted and the stash is kept. Resolve them in the Changes tab, then delete the stash.
+- "Delete…" throws a stash away. It asks first, since the changes are in no commit.
+
+While a merge is in progress the app does not stash, because Git would forget the merge. Commit or abort it first.
 
 ## Fetch, pull and push
 

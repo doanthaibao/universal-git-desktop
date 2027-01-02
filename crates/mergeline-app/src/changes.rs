@@ -199,7 +199,7 @@ fn FileRow(entry: StatusEntry, side: DiffSide, is_selected: bool) -> Element {
                         aria_label: "Resolve {entry.path} with ours",
                         onclick: move |e| {
                             e.stop_propagation();
-                            state.ask_resolve(for_ours.clone(), true);
+                            spawn(state.ask_resolve(for_ours.clone(), true));
                         },
                         "Ours"
                     }
@@ -211,7 +211,7 @@ fn FileRow(entry: StatusEntry, side: DiffSide, is_selected: bool) -> Element {
                         aria_label: "Resolve {entry.path} with theirs",
                         onclick: move |e| {
                             e.stop_propagation();
-                            state.ask_resolve(for_theirs.clone(), false);
+                            spawn(state.ask_resolve(for_theirs.clone(), false));
                         },
                         "Theirs"
                     }
