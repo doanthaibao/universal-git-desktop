@@ -4,6 +4,13 @@ What changed in each version of Universal Git Desktop. The section for a
 version is also its release notes, and what the app shows when it offers the
 update.
 
+## Unreleased
+
+- Changed files can be ignored from the list: "Ignore" on a file's row, or
+  i, adds a rule to `.gitignore` for that file, a folder it is in, or every
+  file of its type. For a file Git already tracks, the app explains that
+  ignoring it also stops tracking it, and keeps the file on disk.
+
 ## 0.24.2
 
 - Comparing a request's diff with an earlier version no longer hides its

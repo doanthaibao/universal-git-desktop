@@ -10,7 +10,7 @@ use dioxus::prelude::*;
 use mergeline_core::diff::{DiffFile, Hunk};
 use mergeline_core::repo::{Branch, Commit, Status, StatusEntry};
 use mergeline_forge::updates::{Release, is_newer};
-use mergeline_git::{DiffSide, GitResult, Repo};
+use mergeline_git::{DiffSide, GitResult, IgnoreRule, Repo, ignore_rules};
 use mergeline_view::rows::{self, DiffModel, Highlight};
 
 use crate::platform;
@@ -225,6 +225,8 @@ pub struct AppState {
     /// The remote operation in progress and its latest progress line.
     pub busy: Signal<Option<String>>,
     pub confirm: Signal<Option<Confirm>>,
+    /// The file whose ignore options are on screen.
+    pub ignoring: Signal<Option<StatusEntry>>,
     pub branch_menu: Signal<bool>,
     pub settings_open: Signal<bool>,
     /// The Settings page that is showing.
@@ -274,6 +276,7 @@ impl AppState {
             notice: Signal::new(None),
             busy: Signal::new(None),
             confirm: Signal::new(None),
+            ignoring: Signal::new(None),
             branch_menu: Signal::new(false),
             settings_open: Signal::new(false),
             section: Signal::new(crate::settings::Section::General),
@@ -672,6 +675,7 @@ impl AppState {
         self.amend.set(false);
         self.notice.set(None);
         self.confirm.set(None);
+        self.ignoring.set(None);
         self.branch_menu.set(false);
         self.branches.set(Vec::new());
         self.commits.set(Vec::new());
@@ -841,6 +845,35 @@ impl AppState {
             action_label,
             pending: Pending::DiscardFile(entry),
         }));
+    }
+
+    /// Shows the ways to ignore a changed file, when there are any.
+    pub fn ask_ignore(mut self, entry: StatusEntry) {
+        if !ignore_rules(&entry).is_empty() {
+            self.ignoring.set(Some(entry));
+        }
+    }
+
+    pub fn cancel_ignore(mut self) {
+        self.ignoring.set(None);
+    }
+
+    /// Ignores the file the options are on screen for, with the rule picked.
+    pub async fn ignore(mut self, rule: IgnoreRule) {
+        let Some(entry) = self.ignoring.take() else {
+            return;
+        };
+        let done = if entry.untracked {
+            format!("{} is now in .gitignore.", rule.pattern)
+        } else {
+            format!(
+                "{} is now ignored. Its removal from the repository is staged; the file stays on disk.",
+                entry.path
+            )
+        };
+        if self.change(move |repo| repo.ignore(&entry, &rule)).await {
+            self.say(done);
+        }
     }
 
     /// Applies a hunk button. Discarding asks first.

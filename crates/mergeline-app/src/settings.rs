@@ -39,6 +39,7 @@ pub const SHORTCUTS: &[(&str, &str, &str)] = &[
         "Delete",
         "Discard the file's changes (asks first)",
     ),
+    ("File list", "i", "Ignore the file, its folder or its type"),
     ("Commit message", "⌘↩", "Commit"),
     ("Diff", "↑  ↓  j  k", "Move by line"),
     (

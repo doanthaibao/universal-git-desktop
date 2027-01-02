@@ -3,7 +3,7 @@
 
 use dioxus::prelude::*;
 use mergeline_core::repo::{Status, StatusEntry};
-use mergeline_git::{DiffSide, supports_hunk_actions};
+use mergeline_git::{DiffSide, ignore_rules, supports_hunk_actions};
 
 use crate::diff_view::DiffView;
 use crate::state::{AppState, HunkOp, Selected};
@@ -78,6 +78,12 @@ pub fn ChangesTab() -> Element {
                             (Key::Backspace | Key::Delete, Some((DiffSide::Unstaged, entry))) => {
                                 e.prevent_default();
                                 state.ask_discard(entry.clone());
+                            }
+                            (Key::Character(key), Some((DiffSide::Unstaged, entry)))
+                                if key == "i" && !e.modifiers().meta() && !e.modifiers().ctrl() =>
+                            {
+                                e.prevent_default();
+                                state.ask_ignore(entry.clone());
                             }
                             _ => {}
                         }
@@ -162,6 +168,8 @@ fn FileRow(entry: StatusEntry, side: DiffSide, is_selected: bool) -> Element {
     };
     let for_toggle = entry.clone();
     let for_discard = entry.clone();
+    let for_ignore = entry.clone();
+    let can_ignore = side == DiffSide::Unstaged && !ignore_rules(&entry).is_empty();
     let for_ours = entry.clone();
     let for_theirs = entry.clone();
     rsx! {
@@ -206,6 +214,20 @@ fn FileRow(entry: StatusEntry, side: DiffSide, is_selected: bool) -> Element {
                             state.ask_resolve(for_theirs.clone(), false);
                         },
                         "Theirs"
+                    }
+                }
+                if can_ignore {
+                    button {
+                        class: "mini",
+                        tabindex: "-1",
+                        "data-testid": "ignore-file",
+                        title: "Ignore this file, its folder or its type",
+                        aria_label: "Ignore {entry.path}",
+                        onclick: move |e| {
+                            e.stop_propagation();
+                            state.ask_ignore(for_ignore.clone());
+                        },
+                        "Ignore"
                     }
                 }
                 if side == DiffSide::Unstaged && !entry.conflicted {

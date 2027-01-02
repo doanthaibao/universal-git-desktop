@@ -38,7 +38,7 @@ use crate::branches::BranchMenu;
 use crate::changes::ChangesTab;
 use crate::clone_screen::CloneScreen;
 use crate::clone_state::CloneState;
-use crate::dialog::ConfirmDialog;
+use crate::dialog::{ConfirmDialog, IgnoreDialog};
 use crate::guide::GuideScreen;
 use crate::history::HistoryTab;
 use crate::rail::Rail;
@@ -234,6 +234,7 @@ async fn handle_window_event(
             state.choose_and_open().await;
         }
         "escape" if state.confirm.peek().is_some() => state.cancel_confirm(),
+        "escape" if state.ignoring.peek().is_some() => state.cancel_ignore(),
         "escape" => state.branch_menu.set(false),
         _ if !open => {}
         "focus" | "r" => state.refresh().await,
@@ -458,6 +459,7 @@ fn App() -> Element {
                 }
             }
             ConfirmDialog {}
+            IgnoreDialog {}
             crate::dialog::ExplanationDialog {}
             tour::TourOverlay {}
         }

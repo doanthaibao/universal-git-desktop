@@ -5,9 +5,9 @@ use std::path::Path;
 use std::process::Command;
 
 use mergeline_core::diff::{FileStatus, LineKind};
-use mergeline_core::repo::Change;
+use mergeline_core::repo::{Change, StatusEntry};
 use mergeline_git::config::{GitConfig, PullMode};
-use mergeline_git::{DiffSide, GitError, Repo, supports_hunk_actions};
+use mergeline_git::{DiffSide, GitError, Repo, ignore_rules, supports_hunk_actions};
 use tempfile::TempDir;
 
 /// Runs plain `git` for test setup and returns its stdout.
@@ -775,4 +775,102 @@ fn staged_patch_holds_the_staged_change() {
     let shown = repo.commit_patch("HEAD").unwrap();
     assert!(shown.contains("first"), "the subject is in: {shown}");
     assert!(shown.contains("+one"), "the added line is in: {shown}");
+}
+
+/// The status entry of `path`, if it is listed.
+fn listed(repo: &Repo, path: &str) -> Option<StatusEntry> {
+    let entries = repo.status().unwrap().entries;
+    entries.into_iter().find(|e| e.path == path)
+}
+
+/// Ignores `path` with the rule at `index` of those offered.
+fn ignore(repo: &Repo, path: &str, index: usize) -> Result<(), GitError> {
+    let entry = listed(repo, path).expect("the file is listed");
+    repo.ignore(&entry, &ignore_rules(&entry)[index])
+}
+
+#[test]
+fn ignoring_covers_the_file_its_folder_or_its_type() {
+    let tmp = TempDir::new().unwrap();
+    let dir = tmp.path();
+    let repo = init(dir);
+    write(dir, ".gitignore", "*.bak");
+    commit_all(dir, "first");
+    for name in [
+        "a[1].txt",
+        "a1.txt",
+        "#x y",
+        "out/deep/a.o",
+        "out/b.o",
+        "c.o",
+    ] {
+        write(dir, name, "x\n");
+    }
+
+    ignore(&repo, "a[1].txt", 0).unwrap();
+    ignore(&repo, "#x y", 0).unwrap();
+    assert!(listed(&repo, "a[1].txt").is_none());
+    assert!(listed(&repo, "#x y").is_none());
+    assert!(listed(&repo, "a1.txt").is_some(), "only the named file");
+
+    ignore(&repo, "out/deep/a.o", 1).unwrap();
+    assert!(listed(&repo, "out/deep/a.o").is_none());
+    assert!(listed(&repo, "out/b.o").is_some());
+    ignore(&repo, "out/b.o", 2).unwrap();
+    assert!(listed(&repo, "out/b.o").is_none());
+    assert!(listed(&repo, "c.o").is_none());
+
+    assert_eq!(
+        text(dir, ".gitignore"),
+        "*.bak\n/a\\[1].txt\n/#x y\n/out/deep/\n*.o\n"
+    );
+}
+
+#[test]
+fn ignoring_a_tracked_file_stops_tracking_it_and_keeps_it_on_disk() {
+    let tmp = TempDir::new().unwrap();
+    let dir = tmp.path();
+    let repo = init(dir);
+    write(dir, "a[b].txt", "one\n");
+    write(dir, "ab.txt", "one\n");
+    commit_all(dir, "first");
+    write(dir, "a[b].txt", "two\n");
+
+    ignore(&repo, "a[b].txt", 0).unwrap();
+    let entry = listed(&repo, "a[b].txt").unwrap();
+    assert_eq!((entry.index, entry.worktree), (Some(Change::Deleted), None));
+    assert!(
+        listed(&repo, "ab.txt").is_none(),
+        "other files stay tracked"
+    );
+    assert_eq!(text(dir, "a[b].txt"), "two\n");
+}
+
+#[test]
+fn an_ignore_that_cannot_work_changes_nothing() {
+    let tmp = TempDir::new().unwrap();
+    let dir = tmp.path();
+    let repo = init(dir);
+    write(dir, "sub/.gitignore", "!keep.txt\n!tracked.txt\n");
+    write(dir, "sub/tracked.txt", "one\n");
+    write(dir, "half.txt", "one\n");
+    commit_all(dir, "first");
+
+    // A rule in the file's own folder outranks the one at the top.
+    write(dir, "sub/keep.txt", "x\n");
+    write(dir, "sub/tracked.txt", "two\n");
+    for path in ["sub/keep.txt", "sub/tracked.txt"] {
+        let before = listed(&repo, path);
+        assert!(ignore(&repo, path, 0).is_err());
+        assert_eq!(listed(&repo, path), before);
+    }
+
+    // What is staged would be lost if the file stopped being tracked.
+    write(dir, "half.txt", "two\n");
+    git(dir, &["add", "half.txt"]);
+    write(dir, "half.txt", "three\n");
+    let before = listed(&repo, "half.txt");
+    assert!(ignore(&repo, "half.txt", 0).is_err());
+    assert_eq!(listed(&repo, "half.txt"), before);
+    assert!(!dir.join(".gitignore").exists());
 }
